@@ -23,6 +23,10 @@ npm run dev                 # http://localhost:3000
 
 Local services: Studio http://127.0.0.1:54323 · Mailpit (all outgoing email) http://127.0.0.1:54324.
 
+To try the founder journey: open http://localhost:3000/join, create an account with any address, then open
+Mailpit to find the verification email. After changing `supabase/config.toml` or `supabase/templates/`,
+restart Supabase (`npm run db:stop && npm run db:start`). `npm run db:reset` wipes local data.
+
 ## Checks
 
 | Command            | What it runs                                                                                   |

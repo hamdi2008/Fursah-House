@@ -1,0 +1,181 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--white);
+  transition:
+    transform var(--dur-card) var(--ease),
+    box-shadow var(--dur-card) var(--ease);
+}
+
+.card:has(a:hover) {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.card:has(a:focus-visible) {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+/* The title link covers the whole card so the card is one click target. */
+.stretched {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.stretched:focus-visible {
+  outline: none;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.by {
+  margin: -6px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.excerpt {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.receive {
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.receiveLabel {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.receiveText {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.partOf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+}
+
+.partOfLead {
+  display: block;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.partOfName {
+  display: block;
+  font-weight: 600;
+}
+
+.projectRow {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+
+.projectMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.projectSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.projectRow .projectSide {
+  flex: none;
+  width: 190px;
+}
+
+.oppLine {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .projectRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .projectRow .projectSide {
+    width: auto;
+  }
+}
+
+.founderHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:has(a:hover) {
+    transform: none;
+  }
+}

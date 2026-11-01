@@ -183,3 +183,12 @@ a {
     transform: none;
   }
 }
+
+.status-text {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.status-text:empty {
+  display: none;
+}

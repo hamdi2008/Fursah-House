@@ -1,0 +1,136 @@
+// Client-side validation with the approved copy. The database re-checks everything that
+// matters on publish (supabase/migrations/*_founders_and_publishing.sql uses the same patterns).
+
+export const LIMITS = {
+  name: 80,
+  bio: 160,
+  location: 80,
+  url: 300,
+  projectName: 80,
+  shortDescription: 160,
+  category: 60,
+  about: 1200,
+  title: 100,
+  answer: 600,
+} as const;
+
+export function isEmail(v: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+}
+
+export function isUrl(v: string): boolean {
+  return /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v.trim());
+}
+
+export function normalizeUrl(v: string): string {
+  const t = v.trim();
+  if (!t) return "";
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+}
+
+export type Errors<K extends string> = Partial<Record<K, string>>;
+
+export function hasErrors(errors: Errors<string>): boolean {
+  return Object.values(errors).some(Boolean);
+}
+
+export type ProfileFields = {
+  name: string;
+  bio: string;
+  location: string;
+  websiteUrl: string;
+  socialUrl: string;
+};
+
+export function profileErrors(f: ProfileFields): Errors<keyof ProfileFields> {
+  return {
+    name: f.name.trim() ? undefined : "Add your name.",
+    bio: !f.bio.trim()
+      ? "Add a short bio. It’s needed to publish."
+      : f.bio.length > LIMITS.bio
+        ? "Keep your bio to 160 characters."
+        : undefined,
+    websiteUrl:
+      f.websiteUrl.trim() && !isUrl(f.websiteUrl)
+        ? "Enter a full web address, like example.com."
+        : undefined,
+    socialUrl:
+      f.socialUrl.trim() && !isUrl(f.socialUrl)
+        ? "Enter a full web address, like linkedin.com/in/you."
+        : undefined,
+  };
+}
+
+export type ProjectFields = {
+  name: string;
+  shortDescription: string;
+  stage: string;
+  category: string;
+  location: string;
+  websiteUrl: string;
+  about: string;
+};
+
+export function projectErrors(p: ProjectFields): Errors<keyof ProjectFields> {
+  return {
+    name: p.name.trim() ? undefined : "Add a project name.",
+    shortDescription: p.shortDescription.trim() ? undefined : "Add a short description.",
+    stage: p.stage ? undefined : "Choose a stage.",
+    websiteUrl:
+      p.websiteUrl.trim() && !isUrl(p.websiteUrl)
+        ? "Enter a full web address, like example.com."
+        : undefined,
+  };
+}
+
+export type OpportunityFields = {
+  projectId: string;
+  title: string;
+  category: string;
+  what: string;
+  involve: string;
+  gain: string;
+  compensation: string;
+  locationType: string;
+  locationText: string;
+  deadline: string;
+  responseType: "email" | "link";
+  responseDestination: string;
+};
+
+/**
+ * `accountEmail`: in M1 an email response destination must be the founder's own verified login
+ * email. Verified alternative addresses arrive in M3.
+ */
+export function opportunityErrors(
+  o: OpportunityFields,
+  accountEmail: string,
+): Errors<keyof OpportunityFields> {
+  const d = o.responseDestination.trim();
+  let resp: string | undefined;
+  if (!d) resp = "Add an email address or link for responses.";
+  else if (o.responseType === "email") {
+    if (!isEmail(d)) resp = "Enter a full email address, like name@example.com.";
+    else if (d.toLowerCase() !== accountEmail.toLowerCase())
+      resp = `For now, use the email you log in with (${accountEmail}) or choose Link.`;
+  } else if (!isUrl(d)) resp = "Enter a full web address, like forms.example.com/apply.";
+
+  return {
+    title: o.title.trim() ? undefined : "Add a title.",
+    category: o.category ? undefined : "Choose a category.",
+    what: o.what.trim() ? undefined : "Say what the opportunity is.",
+    involve: o.involve.trim() ? undefined : "Describe what taking part involves.",
+    gain: o.gain.trim() ? undefined : "Say what someone receives or gains.",
+    compensation: o.compensation ? undefined : "Choose how this is compensated.",
+    responseDestination: resp,
+  };
+}
+
+export const passwordError = (pw: string) =>
+  pw.length >= 8 ? undefined : "Use at least 8 characters.";
+export const emailError = (email: string) =>
+  !email.trim()
+    ? "Enter your email address."
+    : isEmail(email)
+      ? undefined
+      : "Enter a full email address, like name@example.com.";

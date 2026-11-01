@@ -1,0 +1,41 @@
+.note {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--mint-soft);
+}
+
+.noteTitle {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.noteText {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.linkButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.small {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}

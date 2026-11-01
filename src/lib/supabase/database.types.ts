@@ -1,0 +1,881 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      founder_profile_drafts: {
+        Row: {
+          bio: string;
+          founder_id: string;
+          location: string;
+          name: string;
+          social_url: string;
+          updated_at: string;
+          version: number;
+          website_url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bio?: string;
+          founder_id: string;
+          location?: string;
+          name?: string;
+          social_url?: string;
+          updated_at?: string;
+          version?: number;
+          website_url?: string;
+        };
+        Update: {
+          bio?: string;
+          founder_id?: string;
+          location?: string;
+          name?: string;
+          social_url?: string;
+          updated_at?: string;
+          version?: number;
+          website_url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "founder_profile_drafts_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: true;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "founder_profile_drafts_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: true;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      founder_profile_revisions: {
+        Row: {
+          bio: string;
+          founder_id: string;
+          id: string;
+          location: string;
+          name: string;
+          published_at: string;
+          social_url: string;
+          website_url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bio: string;
+          founder_id: string;
+          id?: string;
+          location: string;
+          name: string;
+          published_at?: string;
+          social_url: string;
+          website_url: string;
+        };
+        Update: {
+          bio?: string;
+          founder_id?: string;
+          id?: string;
+          location?: string;
+          name?: string;
+          published_at?: string;
+          social_url?: string;
+          website_url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "founder_profile_revisions_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "founder_profile_revisions_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      founders: {
+        Row: {
+          account_status: string;
+          avatar_tone: number;
+          created_at: string;
+          deletion_requested_at: string | null;
+          email_verified_at: string | null;
+          first_published_at: string | null;
+          id: string;
+          onboarding_opportunity_id: string | null;
+          onboarding_path: string | null;
+          onboarding_project_id: string | null;
+          onboarding_step: number;
+          presence_hidden: boolean;
+          published_profile_revision_id: string | null;
+          slug: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_status?: string;
+          avatar_tone?: number;
+          created_at?: string;
+          deletion_requested_at?: string | null;
+          email_verified_at?: string | null;
+          first_published_at?: string | null;
+          id: string;
+          onboarding_opportunity_id?: string | null;
+          onboarding_path?: string | null;
+          onboarding_project_id?: string | null;
+          onboarding_step?: number;
+          presence_hidden?: boolean;
+          published_profile_revision_id?: string | null;
+          slug?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          account_status?: string;
+          avatar_tone?: number;
+          created_at?: string;
+          deletion_requested_at?: string | null;
+          email_verified_at?: string | null;
+          first_published_at?: string | null;
+          id?: string;
+          onboarding_opportunity_id?: string | null;
+          onboarding_path?: string | null;
+          onboarding_project_id?: string | null;
+          onboarding_step?: number;
+          presence_hidden?: boolean;
+          published_profile_revision_id?: string | null;
+          slug?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "founders_onboarding_opportunity_fk";
+            columns: ["onboarding_opportunity_id", "id"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "founders_onboarding_opportunity_fk";
+            columns: ["onboarding_opportunity_id", "id"];
+            isOneToOne: false;
+            referencedRelation: "public_opportunities";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "founders_onboarding_project_fk";
+            columns: ["onboarding_project_id", "id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "founders_onboarding_project_fk";
+            columns: ["onboarding_project_id", "id"];
+            isOneToOne: false;
+            referencedRelation: "public_projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "founders_published_profile_revision_fk";
+            columns: ["published_profile_revision_id"];
+            isOneToOne: false;
+            referencedRelation: "founder_profile_revisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      opportunities: {
+        Row: {
+          created_at: string;
+          first_published_at: string | null;
+          founder_id: string;
+          id: string;
+          publication: string;
+          published_revision_id: string | null;
+          slug: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          first_published_at?: string | null;
+          founder_id: string;
+          id?: string;
+          publication?: string;
+          published_revision_id?: string | null;
+          slug?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          first_published_at?: string | null;
+          founder_id?: string;
+          id?: string;
+          publication?: string;
+          published_revision_id?: string | null;
+          slug?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "opportunities_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "opportunities_published_revision_fk";
+            columns: ["published_revision_id"];
+            isOneToOne: false;
+            referencedRelation: "opportunity_revisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      opportunity_drafts: {
+        Row: {
+          category: string | null;
+          compensation: string | null;
+          deadline: string | null;
+          founder_id: string;
+          gain: string;
+          involve: string;
+          location_text: string;
+          location_type: string | null;
+          opportunity_id: string;
+          project_id: string | null;
+          response_destination: string;
+          response_type: string;
+          title: string;
+          updated_at: string;
+          version: number;
+          what: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string | null;
+          compensation?: string | null;
+          deadline?: string | null;
+          founder_id: string;
+          gain?: string;
+          involve?: string;
+          location_text?: string;
+          location_type?: string | null;
+          opportunity_id: string;
+          project_id?: string | null;
+          response_destination?: string;
+          response_type?: string;
+          title?: string;
+          updated_at?: string;
+          version?: number;
+          what?: string;
+        };
+        Update: {
+          category?: string | null;
+          compensation?: string | null;
+          deadline?: string | null;
+          founder_id?: string;
+          gain?: string;
+          involve?: string;
+          location_text?: string;
+          location_type?: string | null;
+          opportunity_id?: string;
+          project_id?: string | null;
+          response_destination?: string;
+          response_type?: string;
+          title?: string;
+          updated_at?: string;
+          version?: number;
+          what?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_drafts_opportunity_id_founder_id_fkey";
+            columns: ["opportunity_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "opportunity_drafts_opportunity_id_founder_id_fkey";
+            columns: ["opportunity_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_opportunities";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "opportunity_drafts_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "opportunity_drafts_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+        ];
+      };
+      opportunity_revisions: {
+        Row: {
+          category: string;
+          compensation: string;
+          deadline: string | null;
+          founder_id: string;
+          gain: string;
+          id: string;
+          involve: string;
+          location_text: string;
+          location_type: string | null;
+          opportunity_id: string;
+          project_id: string | null;
+          published_at: string;
+          response_destination: string;
+          response_type: string;
+          title: string;
+          what: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category: string;
+          compensation: string;
+          deadline?: string | null;
+          founder_id: string;
+          gain: string;
+          id?: string;
+          involve: string;
+          location_text: string;
+          location_type?: string | null;
+          opportunity_id: string;
+          project_id?: string | null;
+          published_at?: string;
+          response_destination: string;
+          response_type: string;
+          title: string;
+          what: string;
+        };
+        Update: {
+          category?: string;
+          compensation?: string;
+          deadline?: string | null;
+          founder_id?: string;
+          gain?: string;
+          id?: string;
+          involve?: string;
+          location_text?: string;
+          location_type?: string | null;
+          opportunity_id?: string;
+          project_id?: string | null;
+          published_at?: string;
+          response_destination?: string;
+          response_type?: string;
+          title?: string;
+          what?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_revisions_opportunity_id_founder_id_fkey";
+            columns: ["opportunity_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "opportunity_revisions_opportunity_id_founder_id_fkey";
+            columns: ["opportunity_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_opportunities";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "opportunity_revisions_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "opportunity_revisions_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+        ];
+      };
+      project_drafts: {
+        Row: {
+          about: string;
+          category: string;
+          founder_id: string;
+          location: string;
+          name: string;
+          project_id: string;
+          short_description: string;
+          stage: string | null;
+          updated_at: string;
+          version: number;
+          website_url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          about?: string;
+          category?: string;
+          founder_id: string;
+          location?: string;
+          name?: string;
+          project_id: string;
+          short_description?: string;
+          stage?: string | null;
+          updated_at?: string;
+          version?: number;
+          website_url?: string;
+        };
+        Update: {
+          about?: string;
+          category?: string;
+          founder_id?: string;
+          location?: string;
+          name?: string;
+          project_id?: string;
+          short_description?: string;
+          stage?: string | null;
+          updated_at?: string;
+          version?: number;
+          website_url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "project_drafts_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "project_drafts_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+        ];
+      };
+      project_revisions: {
+        Row: {
+          about: string;
+          category: string;
+          founder_id: string;
+          id: string;
+          location: string;
+          name: string;
+          project_id: string;
+          published_at: string;
+          short_description: string;
+          stage: string;
+          website_url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          about: string;
+          category: string;
+          founder_id: string;
+          id?: string;
+          location: string;
+          name: string;
+          project_id: string;
+          published_at?: string;
+          short_description: string;
+          stage: string;
+          website_url: string;
+        };
+        Update: {
+          about?: string;
+          category?: string;
+          founder_id?: string;
+          id?: string;
+          location?: string;
+          name?: string;
+          project_id?: string;
+          published_at?: string;
+          short_description?: string;
+          stage?: string;
+          website_url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "project_revisions_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+          {
+            foreignKeyName: "project_revisions_project_id_founder_id_fkey";
+            columns: ["project_id", "founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_projects";
+            referencedColumns: ["id", "founder_id"];
+          },
+        ];
+      };
+      projects: {
+        Row: {
+          created_at: string;
+          first_published_at: string | null;
+          founder_id: string;
+          id: string;
+          publication: string;
+          published_revision_id: string | null;
+          slug: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          first_published_at?: string | null;
+          founder_id: string;
+          id?: string;
+          publication?: string;
+          published_revision_id?: string | null;
+          slug?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          first_published_at?: string | null;
+          founder_id?: string;
+          id?: string;
+          publication?: string;
+          published_revision_id?: string | null;
+          slug?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "projects_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "projects_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "projects_published_revision_fk";
+            columns: ["published_revision_id"];
+            isOneToOne: false;
+            referencedRelation: "project_revisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      public_founders: {
+        Row: {
+          avatar_tone: number;
+          bio: string;
+          first_published_at: string | null;
+          id: string;
+          location: string;
+          name: string;
+          slug: string | null;
+          social_url: string;
+          website_url: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      public_opportunities: {
+        Row: {
+          category: string;
+          compensation: string;
+          deadline: string | null;
+          first_published_at: string | null;
+          founder_id: string;
+          founder_slug: string | null;
+          gain: string;
+          id: string;
+          involve: string;
+          location_text: string;
+          location_type: string | null;
+          project_id: string | null;
+          project_name: string | null;
+          project_short_description: string | null;
+          project_slug: string | null;
+          project_stage: string | null;
+          response_destination: string | null;
+          response_type: string;
+          slug: string | null;
+          status: string;
+          title: string;
+          what: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "opportunities_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      public_projects: {
+        Row: {
+          about: string;
+          category: string;
+          first_published_at: string | null;
+          founder_id: string;
+          founder_slug: string | null;
+          id: string;
+          location: string;
+          name: string;
+          short_description: string;
+          slug: string | null;
+          stage: string;
+          website_url: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "projects_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "projects_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Functions: {
+      choose_onboarding_path: {
+        Args: { p_path: string };
+        Returns: {
+          opportunity_id: string;
+          project_id: string;
+        }[];
+      };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      publish_first: {
+        Args: { p_opportunity_id: string; p_project_id: string };
+        Returns: {
+          founder_slug: string;
+          opportunity_slug: string;
+          project_slug: string;
+        }[];
+      };
+      record_email_verification: { Args: Record<PropertyKey, never>; Returns: string };
+      save_opportunity_draft: {
+        Args: {
+          p_category: string;
+          p_compensation: string;
+          p_deadline: string;
+          p_expected_version: number;
+          p_gain: string;
+          p_involve: string;
+          p_location_text: string;
+          p_location_type: string;
+          p_opportunity_id: string;
+          p_project_id: string;
+          p_response_destination: string;
+          p_response_type: string;
+          p_title: string;
+          p_what: string;
+        };
+        Returns: {
+          updated_at: string;
+          version: number;
+        }[];
+      };
+      save_profile_draft: {
+        Args: {
+          p_bio: string;
+          p_expected_version: number;
+          p_location: string;
+          p_name: string;
+          p_social_url: string;
+          p_website_url: string;
+        };
+        Returns: {
+          updated_at: string;
+          version: number;
+        }[];
+      };
+      save_project_draft: {
+        Args: {
+          p_about: string;
+          p_category: string;
+          p_expected_version: number;
+          p_location: string;
+          p_name: string;
+          p_project_id: string;
+          p_short_description: string;
+          p_stage: string;
+          p_website_url: string;
+        };
+        Returns: {
+          updated_at: string;
+          version: number;
+        }[];
+      };
+      set_onboarding_step: { Args: { p_step: number }; Returns: undefined };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

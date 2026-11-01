@@ -1,0 +1,75 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+
+// Local Supabase's mail catcher. Every email Auth sends locally lands here.
+const MAILPIT = "http://127.0.0.1:54324";
+
+export const PASSWORD = "correct-horse-battery";
+
+export function uniqueEmail(tag: string) {
+  return `e2e-${tag}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
+}
+
+/** Path + query of the newest Fursah House link emailed to `email` (e.g. /auth/confirm?...). */
+export async function latestEmailLink(email: string, type: "email" | "recovery"): Promise<string> {
+  for (let i = 0; i < 40; i++) {
+    const res = await fetch(
+      `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
+    );
+    const list = (await res.json()) as { messages?: { ID: string }[] };
+    for (const m of list.messages ?? []) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as {
+        HTML: string;
+        Text: string;
+      };
+      const match = (msg.HTML + msg.Text).match(
+        /https?:\/\/[^\s"'<>)]+\/auth\/confirm\?[^\s"'<>)]+/,
+      );
+      if (match) {
+        const url = new URL(match[0].replace(/&amp;/g, "&"));
+        if (url.searchParams.get("type") === type) return url.pathname + url.search;
+      }
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`No ${type} email found for ${email}`);
+}
+
+export async function signUp(page: Page, email: string) {
+  await page.goto("/join");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: /Create account/ }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+}
+
+export async function verifyEmail(page: Page, email: string) {
+  await page.goto(await latestEmailLink(email, "email"));
+  await page.getByRole("button", { name: /Verify my email/ }).click();
+  await expect(page.getByRole("heading", { name: "Email verified" })).toBeVisible();
+}
+
+/** Waits until the header says every change has been acknowledged by the server. */
+export async function expectSaved(page: Page) {
+  await expect(
+    page.getByRole("status").filter({ hasText: /^(Saved|All changes saved)$/ }),
+  ).toBeVisible({
+    timeout: 10_000,
+  });
+}
+
+export async function fillProfile(page: Page, name: string, bio: string) {
+  await page.getByLabel("Your name").fill(name);
+  await page.getByLabel(/Short bio/).fill(bio);
+  await expectSaved(page);
+}
+
+/** Automated WCAG 2.2 A/AA scan of the current page. */
+export async function expectAccessible(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`),
+  ).toEqual([]);
+}

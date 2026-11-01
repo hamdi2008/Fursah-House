@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Readex_Pro, Reem_Kufi, Unbounded } from "next/font/google";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
 
 const readex = Readex_Pro({
@@ -37,16 +35,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${readex.variable} ${unbounded.variable} ${reemKufi.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${readex.variable} ${unbounded.variable} ${reemKufi.variable}`}
+    >
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

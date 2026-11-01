@@ -248,6 +248,16 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Fursah House sends verification through Supabase's one-time email link ("magic link" template),
+# pointed at our /auth/confirm route so it works on any device. Mirror these in the hosted project.
+[auth.email.template.magic_link]
+subject = "Verify your email for Fursah House"
+content_path = "./supabase/templates/verify-email.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Fursah House password"
+content_path = "./supabase/templates/reset-password.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
