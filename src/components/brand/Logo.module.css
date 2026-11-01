@@ -1,0 +1,52 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(9px, 1vw, 12px);
+  color: var(--ink);
+  min-width: 0;
+}
+
+.mark {
+  display: block;
+  flex: none;
+  width: clamp(25px, 2.4vw, 30px);
+  height: auto;
+}
+
+.word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(15px, 1.45vw, 18px);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.divider {
+  flex: none;
+  width: 1.5px;
+  height: clamp(20px, 1.9vw, 24px);
+  background: rgba(27, 23, 54, 0.28);
+}
+
+.arabic {
+  font-family: var(--font-arabic-logo);
+  font-weight: 700;
+  font-size: clamp(19px, 1.8vw, 23px);
+  line-height: 1;
+  color: var(--coral);
+  transform: translateY(-1px);
+}
+
+.dark {
+  color: var(--cream);
+}
+
+.dark .divider {
+  background: rgba(251, 245, 234, 0.3);
+}
+
+/* Footer uses a lighter coral for the Arabic logotype on navy (from the approved footer). */
+.dark .arabic {
+  color: #f06a54;
+}

@@ -1,0 +1,56 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(251, 245, 234, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.nav {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background var(--dur-ui) var(--ease);
+}
+
+.link:hover {
+  background: rgba(27, 23, 54, 0.06);
+}
+
+/* The approved compact header shows only a menu button; that menu arrives in M2.
+   Until then the hero and footer carry Join and Log In on narrow screens. */
+@media (max-width: 760px) {
+  .links {
+    display: none;
+  }
+}
