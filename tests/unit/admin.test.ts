@@ -3,7 +3,12 @@ import { csvCell, toCsv } from "@/lib/admin/csv";
 import { founderVisibility, heldKind, itemVisibility } from "@/lib/admin/visibility";
 import { renderOutboxEmail } from "@/lib/email/templates";
 
-const active = { restricted: false, presenceHidden: false, deletionRequested: false };
+const active = {
+  restricted: false,
+  profileRemoved: false,
+  presenceHidden: false,
+  deletionRequested: false,
+};
 const item = {
   publication: "published",
   removed: false,
@@ -22,6 +27,18 @@ describe("admin visibility labels", () => {
       itemVisibility({ ...item, isPublic: false, founder: { ...active, restricted: true } }).label,
     ).toBe("Hidden: account restricted");
     expect(itemVisibility({ ...item, held: "first", isPublic: false }).label).toBe("In review");
+    expect(
+      itemVisibility({ ...item, isPublic: false, founder: { ...active, profileRemoved: true } })
+        .label,
+    ).toBe("Hidden: profile removed");
+    expect(
+      founderVisibility({
+        hasProfile: true,
+        held: null,
+        isPublic: false,
+        founder: { ...active, profileRemoved: true },
+      }).label,
+    ).toBe("Profile removed");
     expect(itemVisibility({ ...item, isPublic: false }).label).toBe("Hidden: profile not public");
   });
 

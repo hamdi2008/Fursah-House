@@ -1238,7 +1238,10 @@ export type Database = {
       deletions_due: { Args: Record<PropertyKey, never>; Returns: string[] };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       link_appeal_view: { Args: { p_decision: string }; Returns: Json };
-      link_submit_appeal: { Args: { p_decision: string; p_explanation: string }; Returns: number };
+      link_submit_appeal: {
+        Args: { p_decision: string; p_explanation: string; p_kind?: string };
+        Returns: number;
+      };
       my_appeal_view: { Args: { p_decision: string }; Returns: Json };
       my_deletion_date: { Args: Record<PropertyKey, never>; Returns: string };
       my_holds: {
@@ -1363,7 +1366,10 @@ export type Database = {
       set_presence_hidden: { Args: { p_hidden: boolean }; Returns: undefined };
       set_profile_photo: { Args: { p_path: string }; Returns: undefined };
       set_project_logo: { Args: { p_path: string; p_project_id: string }; Returns: undefined };
-      submit_appeal: { Args: { p_decision: string; p_explanation: string }; Returns: number };
+      submit_appeal: {
+        Args: { p_decision: string; p_explanation: string; p_kind?: string };
+        Returns: number;
+      };
       submit_report: {
         Args: {
           p_details: string;

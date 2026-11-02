@@ -1,65 +1,62 @@
-# Fursah House — launch checklist
+# Fursah House — production readiness checklist
 
-Nothing in this list has been done in a hosted environment. Every step marked **(approval)**
-creates a hosted resource, costs money, sends something outside this machine, or publishes
-content, so it needs the owner's explicit go-ahead first.
+Nothing here has been done in a hosted environment. Steps marked **(approval)** create a hosted
+resource, cost money, send something outside this machine, or publish content. Each needs the
+owner's explicit go-ahead first.
 
-## 1. Decisions still open
+Decisions are settled:
 
-- [ ] **D2** Profile problems: is restricting the account enough, or add a separate "remove profile" action?
-- [ ] **D4** One "I have new information" request after an upheld decision, or one request per decision only?
-- [ ] **D5 / D6** Approve the deletion and retention rules as built (30-day grace; moderation records 3 years; other reports 12 months; connection codes 24 hours; email records 30 days). They live in `private.retention_policy`, so changing them is one SQL update.
-- [ ] **D7** Jurisdiction and audience, so the Privacy Policy and Terms can be finished.
+- D2: Remove profile, built.
+- D4: one new-information request, built.
+- D5: 30-day cancellation window, then permanent deletion.
+- D6: current retention periods, subject to legal review.
+- D7: Minnesota, United States.
+- Deleted images are not kept as evidence.
 
-## 2. Legal text
+## A. True launch blockers (must be done before real users)
 
-- [ ] Fill every `[square bracket]` in `/privacy` and `/terms`: legal name and address, contact emails, minimum age, legal bases, user rights, data transfer safeguards, warranty, liability, governing law, and the policy on payment requests in opportunities.
-- [ ] Legal review of both pages.
-- [ ] Remove the "Draft for review" notice and set the "Last updated" date.
-- [ ] Remove `robots: NOINDEX` from both pages when indexing is turned on.
+1. **Legal text:** fill every `[bracket]` in `/privacy` and `/terms` (14 placeholders, listed in `IMPLEMENTATION_PLAN.md` §18), have a lawyer review both, remove the "Draft for review" notice, and set the date.
+2. **Hosting plan that allows the use:** Vercel Hobby is for non-commercial personal use only. If Fursah House counts as commercial, Vercel Pro is required (see C). Confirm with Vercel's terms before launch.
+3. **A production database that doesn't pause and has backups.** Supabase Free pauses after a week of inactivity and has no backups. Either accept that for a private soft launch, or move to Supabase Pro (see C).
+4. **Email deliverability:** verify the sending domain in Resend (SPF, DKIM, DMARC), and send Supabase Auth emails through it (custom SMTP). Without this, sign-up and verification emails won't reliably arrive.
+5. **Production secrets:** new values for `FINGERPRINT_SECRET`, `APPEAL_LINK_SECRET` and `CRON_SECRET` (32+ random characters each, never reused from local), plus `SUPABASE_SECRET_KEY`, `RESEND_API_KEY` and `ADMIN_ALERT_EMAIL`.
+6. **Auth settings matching local:**
+   - "Confirm email" off (the app does its own verification)
+   - TOTP MFA on
+   - Site URL and redirect URLs set to the production domain
+   - minimum password length 8
+   - the templates from `supabase/templates/`
+7. **Admin account:** sign up, grant admin with the SQL in `scripts/grant-admin.mjs` (run in the SQL editor), then set up two-step sign-in.
+8. **No sample content:** apply migrations with `supabase db push` only (never `db reset`, which seeds), then confirm Explore is empty.
+9. **Arabic proofread** of the homepage hadith (Sahih al-Bukhari 2446) and فرصة, by a qualified reader.
+10. **A full journey on the real deployment** with a real inbox: sign up → verify → publish → report → admin decision → email → reconsideration → deletion.
 
-## 3. Content
+## B. Free requirements (no cost, but must be done)
 
-- [ ] Arabic proofread by a qualified reader: the hadith on the homepage (Sahih al-Bukhari 2446: chain and wording) and فرصة in the logo.
-- [ ] No sample content in production. `supabase/seed.sql` runs only on a local `db reset`; `supabase db push` never seeds. After the first deploy, confirm that Explore is empty.
-
-## 4. Production services (approval)
-
-- [ ] **Supabase project.** Choose a region close to your users; the paid plan is needed for point-in-time recovery.
-  - [ ] Apply migrations with `supabase db push` (never `db reset`).
-  - [ ] Auth: turn "Confirm email" off, as locally (verification is the app's own). Set the Site URL and redirect URLs to the production domain, and the minimum password length to 8.
-  - [ ] Auth: turn on TOTP MFA.
-  - [ ] Auth email templates: copy from `supabase/templates/`.
-  - [ ] Auth SMTP: send through Resend from the production domain.
-  - [ ] Storage: check that the `drafts` bucket is private and `public-media` is public.
-  - [ ] Backups: turn on point-in-time recovery, then do a test restore into a scratch project.
-  - [ ] Optional: session inactivity timeout (on plans that offer it).
-- [ ] **Resend.** Verify the sending domain with SPF, DKIM and DMARC records, and set `EMAIL_FROM`.
-- [ ] **Vercel project.** Connect the repository, set the production domain, and add the environment variables:
-  - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-  - `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`
-  - `FINGERPRINT_SECRET`, `APPEAL_LINK_SECRET`, `CRON_SECRET` (each a new random value of 32+ characters, never reused from local)
-  - `ADMIN_ALERT_EMAIL`, and `ALLOW_INDEXING=false` until public launch
-- [ ] **Cron jobs** (`vercel.json`): `/api/cron/outbox` daily at 07:00 and `/api/cron/maintenance` daily at 03:30 UTC. Check the plan's cron limits. More frequent email retries would need a paid plan or Supabase `pg_cron`.
-- [ ] **Admin account.** Sign up, then run the INSERT from `scripts/grant-admin.mjs` in the Supabase SQL editor. Sign in at `/admin/signin` and set up the authenticator app.
-
-## 5. Monitoring (approval for any new service)
-
-- [ ] Uptime check on `/api/health` (returns 200 or 503, with no details).
+- [ ] Create the Supabase project (Free plan) **(approval)**. Apply migrations and set the Auth settings above.
+- [ ] Check storage buckets: `drafts` private, `public-media` public.
+- [ ] Create the Vercel project (Hobby, if the use qualifies) **(approval)**. Connect the repository, add the domain and environment variables, and set `ALLOW_INDEXING=false`.
+- [ ] Create a Resend account (Free) **(approval)** and verify the domain with DNS records.
+- [ ] Cron jobs from `vercel.json`: `/api/cron/outbox` daily at 07:00 and `/api/cron/maintenance` daily at 03:30 UTC. Hobby allows daily runs.
+- [ ] Uptime check on `/api/health` with a free monitor (e.g. UptimeRobot) **(approval: new service)**.
 - [ ] Vercel log alerts for 5xx responses and for "Outbox delivery deferred" / "Account deletion deferred".
-- [ ] Weekly look at failed outbox emails (`private.email_outbox where status = 'failed'`) until there's an admin view for them.
-- [ ] Optional error tracking (e.g. Sentry), if wanted; this is a new processor, so add it to the Privacy Policy.
-
-## 6. Checks on the real deployment
-
-- [ ] Full journey on the production URL with a real inbox: sign up → verify → publish → report → admin decision → email → reconsideration.
+- [ ] Weekly check of failed emails: `select * from private.email_outbox where status = 'failed'`.
 - [ ] Real devices: iPhone Safari, Android Chrome, desktop Safari, Firefox and Chrome.
-- [ ] Screen readers: VoiceOver (macOS and iOS) and NVDA (Windows) through the founder journeys and the admin decision dialog.
-- [ ] Contrast spot-check on real screens. The tokens are verified by unit tests, and pages by axe at both widths.
-- [ ] Security headers and HTTPS on the domain; `robots.txt` disallows everything while `ALLOW_INDEXING=false`.
+- [ ] Screen readers: VoiceOver (macOS and iOS) and NVDA (Windows), through the founder journeys and the admin decision dialog.
+- [ ] HTTPS, security headers, and `robots.txt` disallowing everything while indexing is off.
 
-## 7. Soft launch
+## C. Optional paid upgrades
 
-- [ ] Invite a small group of founders; leave indexing off.
-- [ ] Watch reports, holds and the outbox daily for the first two weeks.
-- [ ] When ready: finish the legal text, set `ALLOW_INDEXING=true`, redeploy and submit the sitemap.
+| Upgrade                      | Why                                                                           | Approx. cost                              |
+| ---------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
+| Supabase Pro                 | No pausing, 7 days of daily backups, higher limits                            | ~$25/month                                |
+| Supabase PITR add-on         | Restore to any point in the last 7 days                                       | ~$100/month on top of Pro                 |
+| Vercel Pro                   | Required for commercial use; cron down to every minute (faster email retries) | ~$20/month per seat                       |
+| Resend Pro                   | Above 3,000 emails a month or 100 a day                                       | ~$20/month for 50,000 emails              |
+| Error tracking (e.g. Sentry) | Alerts with stack traces; a new processor, so add it to the Privacy Policy    | Free tier available; paid from ~$26/month |
+
+## D. Soft launch, then public launch
+
+- [ ] Invite a small group of founders. Indexing stays off.
+- [ ] Watch reports, holds, reconsideration requests and failed emails daily for two weeks.
+- [ ] When ready **(approval)**: finish the legal text, set `ALLOW_INDEXING=true`, remove `NOINDEX` from `/privacy` and `/terms`, redeploy, and submit the sitemap.

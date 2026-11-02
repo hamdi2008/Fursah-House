@@ -16,7 +16,8 @@ export default async function DashboardOverview() {
   const d = await getDashboard();
   const site = publicEnv().siteUrl;
   const name = firstName(d.profile.draft.fields.name);
-  const live = d.setupDone && !d.presenceHidden && !d.restricted && !d.deletionRequested;
+  const live =
+    d.setupDone && !d.presenceHidden && !d.restricted && !d.profile.removed && !d.deletionRequested;
 
   // Held first publications aren't public yet; removed items aren't public at all.
   const liveProjects = d.projects.filter(

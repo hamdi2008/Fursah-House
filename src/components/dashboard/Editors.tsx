@@ -241,6 +241,7 @@ export function ProfileEditor({
             blocked={common.blocked}
             flush={save.flush}
             held={profile.held}
+            removed={profile.removed}
           />
           <PreviewBox
             label="Founder card"

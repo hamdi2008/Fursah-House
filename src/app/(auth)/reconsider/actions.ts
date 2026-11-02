@@ -15,7 +15,10 @@ const MESSAGES: Record<string, string> = {
   nothing_to_reconsider: "There’s nothing to reconsider any more. Refresh to see the latest.",
   rate_limited: "You’ve sent several requests recently. Please try again tomorrow.",
   not_found: "This link isn’t valid.",
+  not_eligible: "You can send new information only after we’ve upheld a decision.",
 };
+
+export type AppealKind = "standard" | "new_information";
 
 function result(data: unknown, error: { message: string } | null): AppealResult {
   if (error)
@@ -32,6 +35,7 @@ function result(data: unknown, error: { message: string } | null): AppealResult 
 export async function submitAppealViaLink(
   token: string,
   explanation: string,
+  kind: AppealKind = "standard",
 ): Promise<AppealResult> {
   const check = verifyAppealToken(token, appealSecret());
   if (!check.ok) return { ok: false, message: MESSAGES.not_found };
@@ -40,6 +44,7 @@ export async function submitAppealViaLink(
   const { data, error } = await createSupabaseServiceClient().rpc("link_submit_appeal", {
     p_decision: check.decisionId,
     p_explanation: explanation.slice(0, 1000),
+    p_kind: kind,
   });
   return result(data, error);
 }
@@ -48,11 +53,13 @@ export async function submitAppealViaLink(
 export async function submitAppealSignedIn(
   decisionId: string,
   explanation: string,
+  kind: AppealKind = "standard",
 ): Promise<AppealResult> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("submit_appeal", {
     p_decision: decisionId,
     p_explanation: explanation.slice(0, 1000),
+    p_kind: kind,
   });
   const r = result(data, error);
   if (r.ok) revalidatePath("/dashboard", "layout");

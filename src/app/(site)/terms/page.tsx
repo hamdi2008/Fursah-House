@@ -104,7 +104,10 @@ const sections: LegalSection[] = [
       <ul>
         <li>Fursah House is free to use. We may change or pause features.</li>
         <li>[Warranty disclaimer and limitation of liability to be confirmed in legal review.]</li>
-        <li>[Governing law and where disputes are handled to be confirmed.]</li>
+        <li>
+          These terms are governed by the laws of the State of Minnesota, United States. [Where
+          disputes are heard, and any dispute-resolution terms, to be confirmed in legal review.]
+        </li>
       </ul>
     ),
   },

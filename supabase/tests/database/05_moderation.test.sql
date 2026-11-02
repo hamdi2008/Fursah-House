@@ -159,8 +159,8 @@ select is((select count(*)::int from private.email_outbox where founder_id = '00
 select pg_temp.as_admin();
 select public.admin_decide('remove_content', 'opportunity', (select v from t where k = 'o1'), 'Unclear offer.', null, null, false);
 select public.admin_decide('restrict_account', 'founder', '00000000-0000-0000-0000-0000000005b0', 'Repeated spam.', null, null, false);
-select throws_ok($$select public.admin_decide('remove_content', 'founder', '00000000-0000-0000-0000-0000000005b0', 'x', null, null, false)$$,
-  'FH422', 'use_restrict', 'profiles are hidden by restricting the account');
+select throws_ok($$select public.admin_decide('restore_content', 'founder', '00000000-0000-0000-0000-0000000005b0', 'x', null, null, false)$$,
+  'FH409', 'not_removed', 'a profile that was not removed cannot be restored');
 reset role;
 set local role anon;
 select is((select count(*)::int from public.public_founders where id = '00000000-0000-0000-0000-0000000005b0')

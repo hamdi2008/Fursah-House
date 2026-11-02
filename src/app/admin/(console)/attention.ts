@@ -37,11 +37,11 @@ export function reportItem(data: AdminData, r: ReportRow): AttentionItem {
   };
 }
 
-const DECISION_NOUN: Record<string, string> = {
-  project: "project removed",
-  opportunity: "opportunity removed",
-  founder: "account restricted",
-};
+/** "project removed", "profile removed", "account restricted". */
+export function decisionNoun(action: string | undefined, targetType: string) {
+  if (action === "restrict_account") return "account restricted";
+  return `${targetType === "founder" ? "profile" : targetType} removed`;
+}
 
 export function appealItem(data: AdminData, a: AppealRow): AttentionItem {
   const founder = data.founders.find((f) => f.id === a.founder_id);
@@ -49,7 +49,7 @@ export function appealItem(data: AdminData, a: AppealRow): AttentionItem {
     key: a.id,
     source: "reconsideration",
     status: a.status,
-    title: `C-${a.number} · Request to reconsider: ${DECISION_NOUN[a.target_type] ?? "decision"}`,
+    title: `C-${a.number} · ${a.kind === "new_information" ? "New information" : "Request to reconsider"}: ${decisionNoun(data.decisionAction.get(a.decision_id), a.target_type)}`,
     meta: `${founder?.name ?? "Founder"} · ${targetLabel(data, a.target_type, a.target_id)}`,
     at: a.created_at,
     href: `/admin/reconsideration/${a.id}`,

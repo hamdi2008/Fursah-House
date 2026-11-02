@@ -43,6 +43,8 @@
 }
 
 .nav ul {
+  /* Contains the visually hidden badge text, so it can't widen the page from the scroll strip. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -268,6 +270,8 @@
 }
 
 .panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 24px;
   border-radius: var(--radius-panel);
   background: var(--white);
@@ -312,6 +316,7 @@
 }
 
 .attentionItem {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

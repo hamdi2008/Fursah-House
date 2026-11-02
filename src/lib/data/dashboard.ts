@@ -30,6 +30,8 @@ export type DashProfile = {
   photoUrl: string | null;
   /** "first": not public until reviewed; "changes": the live version stays while changes wait. */
   held: Held;
+  /** D2: removed by an admin; the profile and every item are hidden until it's restored. */
+  removed: Moderation;
 };
 
 export type DashProject = {
@@ -147,8 +149,14 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
     return h.revision_id === publishedRevision ? "first" : "changes";
   };
   const modRows = moderation.data ?? [];
-  const moderationOf = (type: string, id: string): Moderation => {
-    const m = modRows.find((r) => r.target_type === type && r.target_id === id);
+  const moderationOf = (
+    type: string,
+    id: string,
+    action: "remove_content" | "restrict_account" = "remove_content",
+  ): Moderation => {
+    const m = modRows.find(
+      (r) => r.target_type === type && r.target_id === id && r.action === action,
+    );
     return m ? { decisionId: m.decision_id, appealStatus: m.appeal_status } : null;
   };
   const projectRevs = new Map((pRevs.data ?? []).map((r) => [r.id, r]));
@@ -210,7 +218,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
     avatarTone: founder.avatar_tone,
     presenceHidden: founder.presence_hidden,
     restricted: founder.account_status !== "active",
-    restriction: moderationOf("founder", user.id),
+    restriction: moderationOf("founder", user.id, "restrict_account"),
     deletionRequested: !!founder.deletion_requested_at,
     deletionDate: (deletion.data as string | null) ?? null,
     profile: {
@@ -222,6 +230,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
       photoPath: pd.data.photo_path,
       photoUrl: await signedDraftUrl(pd.data.photo_path),
       held: heldState("founder_profile", user.id, founder.published_profile_revision_id),
+      removed: moderationOf("founder", user.id),
     },
     projects: dashProjects,
     opportunities: dashOpps,

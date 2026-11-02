@@ -31,6 +31,7 @@ export type AdminFounder = {
   slug: string | null;
   avatarTone: number;
   restricted: boolean;
+  profileRemoved: boolean;
   verified: boolean;
   presenceHidden: boolean;
   deletionRequested: boolean;
@@ -145,6 +146,13 @@ const loadAll = cache(async () => {
     AppealRow[],
   ];
 
+  // What each reconsideration request is about (removal of a profile/item, or a restriction).
+  const decisionIds = [...new Set(appeals.map((a) => a.decision_id))];
+  const { data: appealDecisions } = decisionIds.length
+    ? await supabase.from("moderation_decisions").select("id, action").in("id", decisionIds)
+    : { data: [] as { id: string; action: string }[] };
+  const decisionAction = new Map((appealDecisions ?? []).map((d) => [d.id, d.action]));
+
   const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
   const profileRev = byId(profileRevs);
   const projectRev = byId(projectRevs);
@@ -202,7 +210,7 @@ const loadAll = cache(async () => {
         removed: isRemoved,
         held,
         isPublic: isPublic.has(`project:${p.id}`),
-        founder: founderState(f),
+        founder: founderState(f, removed),
       }),
       live: held === "first" ? null : live,
       heldRevision: h ? (projectRev.get(h.revision_id) ?? null) : null,
@@ -240,7 +248,7 @@ const loadAll = cache(async () => {
         held,
         isPublic: isPublic.has(`opportunity:${o.id}`),
         status: o.status as OpportunityStatus,
-        founder: founderState(f),
+        founder: founderState(f, removed),
       }),
       live: held === "first" ? null : live,
       heldRevision: h ? (oppRev.get(h.revision_id) ?? null) : null,
@@ -266,6 +274,7 @@ const loadAll = cache(async () => {
       slug: f.slug,
       avatarTone: f.avatar_tone,
       restricted: f.account_status === "restricted",
+      profileRemoved: removed.has(`founder:${f.id}`),
       verified: !!f.email_verified_at,
       presenceHidden: f.presence_hidden,
       deletionRequested: !!f.deletion_requested_at,
@@ -278,7 +287,7 @@ const loadAll = cache(async () => {
         hasProfile: !!profile,
         held,
         isPublic: isPublic.has(`founder:${f.id}`),
-        founder: founderState(f),
+        founder: founderState(f, removed),
       }),
       publishedProjects: mine(projectList),
       publishedOpportunities: mine(oppList),
@@ -295,12 +304,14 @@ const loadAll = cache(async () => {
     holds,
     reports,
     appeals,
+    decisionAction,
   };
 });
 
-function founderState(f: Tables<"founders">) {
+function founderState(f: Tables<"founders">, removed: Set<string>) {
   return {
     restricted: f.account_status === "restricted",
+    profileRemoved: removed.has(`founder:${f.id}`),
     presenceHidden: f.presence_hidden,
     deletionRequested: !!f.deletion_requested_at,
   };
@@ -355,8 +366,11 @@ export async function getDecision(id: string) {
 /** Is this decision still the newest on its axis with its effect applied? (Reversal guard.) */
 export async function decisionInEffect(data: AdminData, d: DecisionRow) {
   if (d.action === "remove_content") {
-    const item = [...data.projects, ...data.opportunities].find((i) => i.id === d.target_id);
-    if (!item?.removed) return false;
+    const stillRemoved =
+      d.target_type === "founder"
+        ? data.founders.find((f) => f.id === d.target_id)?.profileRemoved
+        : [...data.projects, ...data.opportunities].find((i) => i.id === d.target_id)?.removed;
+    if (!stillRemoved) return false;
   }
   const newer = (await getDecisions(d.target_type, d.target_id)).find(
     (x) =>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appealToken, LINK_DAYS, verifyAppealToken } from "@/lib/appeals/link";
-import { appealState, type AppealView } from "@/lib/appeals/view";
+import { appealState, decisionSummary, type AppealView } from "@/lib/appeals/view";
 import { renderOutboxEmail } from "@/lib/email/templates";
 
 const SECRET = "test-secret-that-is-long-enough-to-use-here";
@@ -65,6 +65,16 @@ describe("reconsideration page states", () => {
     expect(
       appealState({ ...base, appeal: { number: 1, status: "upheld", final_reason: "x" } }),
     ).toBe("decided");
+  });
+
+  it("names what was decided", () => {
+    expect(decisionSummary(base)).toBe("Your project “Tools” was removed from public view");
+    expect(decisionSummary({ ...base, target_type: "founder" })).toBe(
+      "Your profile was removed from public view",
+    );
+    expect(decisionSummary({ ...base, action: "restrict_account", target_type: "founder" })).toBe(
+      "Your account was restricted",
+    );
   });
 });
 

@@ -8,6 +8,8 @@ export type Held = null | "first" | "changes";
 
 export type FounderState = {
   restricted: boolean;
+  /** D2: the profile was removed by an admin (the account stays active). */
+  profileRemoved: boolean;
   presenceHidden: boolean;
   deletionRequested: boolean;
 };
@@ -24,6 +26,7 @@ export function itemVisibility(s: {
   if (s.publication === "unpublished") return { label: "Unpublished by founder", tone: "muted" };
   if (s.removed) return { label: "Removed", tone: "hidden" };
   if (s.founder.restricted) return { label: "Hidden: account restricted", tone: "hidden" };
+  if (s.founder.profileRemoved) return { label: "Hidden: profile removed", tone: "hidden" };
   if (s.founder.deletionRequested) return { label: "Hidden: deletion requested", tone: "muted" };
   if (s.founder.presenceHidden) return { label: "Hidden by founder", tone: "muted" };
   if (s.held === "first") return { label: "In review", tone: "review" };
@@ -42,6 +45,7 @@ export function founderVisibility(s: {
   founder: FounderState;
 }): Visibility {
   if (s.founder.restricted) return { label: "Restricted", tone: "hidden" };
+  if (s.founder.profileRemoved) return { label: "Profile removed", tone: "hidden" };
   if (s.founder.deletionRequested) return { label: "Deletion requested", tone: "muted" };
   if (!s.hasProfile) return { label: "Not published", tone: "muted" };
   if (s.founder.presenceHidden) return { label: "Hidden by founder", tone: "muted" };

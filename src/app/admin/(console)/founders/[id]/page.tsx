@@ -127,7 +127,8 @@ export default async function AdminFounderPage({ params }: PageProps<"/admin/fou
         <Panel title="Account actions">
           <AccountActions founder={founder} removedItems={removedItems} />
           <p className={styles.note}>
-            Restriction emails the founder. Restrict only when the account itself is the problem.
+            Removing the profile hides it and the founder&rsquo;s items but leaves the account
+            active. Restrict only when the account itself is the problem. Both email the founder.
           </p>
         </Panel>
       </div>

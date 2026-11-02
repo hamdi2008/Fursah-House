@@ -11,7 +11,15 @@ export type AppealView =
       reason: string;
       decided_at: string;
       in_effect: boolean;
-      appeal: { number: number; status: string; final_reason: string | null } | null;
+      /** The latest request on this decision. */
+      appeal: {
+        number: number;
+        status: string;
+        final_reason: string | null;
+        kind?: "standard" | "new_information";
+      } | null;
+      /** D4: the first request was upheld; one request with new information is allowed. */
+      can_add_information?: boolean;
     };
 
 export type AppealState = "invalid" | "form" | "pending" | "decided" | "nothing";
@@ -25,5 +33,6 @@ export function appealState(v: AppealView | null): AppealState {
 
 export function decisionSummary(v: Extract<AppealView, { found: true }>) {
   if (v.action === "restrict_account") return "Your account was restricted";
+  if (v.target_type === "founder") return "Your profile was removed from public view";
   return `Your ${v.target_type} “${v.label}” was removed from public view`;
 }

@@ -34,6 +34,17 @@ export function attentionItems(d: Dashboard) {
       : appealStatus
         ? "Removed by Fursah House · we’ve reviewed your request."
         : "Removed by Fursah House · we emailed you the reason.";
+  if (d.profile.removed)
+    items.push({
+      key: "profile-removed",
+      badge: "removed",
+      title: "Your founder profile",
+      note: removedNote(d.profile.removed.appealStatus),
+      href: d.profile.removed.appealStatus
+        ? `/dashboard/reconsider/${d.profile.removed.decisionId}`
+        : "/dashboard/profile",
+      action: d.profile.removed.appealStatus ? "View request" : "View",
+    });
   for (const [kind, list] of [
     ["projects", d.projects],
     ["opportunities", d.opportunities],

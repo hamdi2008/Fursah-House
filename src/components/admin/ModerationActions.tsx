@@ -87,7 +87,9 @@ export function ContentActions({
           effects={[
             founder.restricted
               ? "The founder’s account is still restricted, so it stays hidden until they’re reinstated."
-              : "It becomes visible again and returns to Explore if it’s open.",
+              : founder.profileRemoved
+                ? "The founder’s profile is removed, so it stays hidden until the profile is restored."
+                : "It becomes visible again and returns to Explore if it’s open.",
             ...(item.held
               ? ["Its held changes stay held. Releasing them is a separate decision."]
               : []),
@@ -146,6 +148,48 @@ export function AccountActions({
           }}
         />
       )}
+      {founder.profile && !founder.profileRemoved && (
+        <DecisionButton
+          {...common}
+          action="remove_content"
+          trigger="Remove profile"
+          variant="danger"
+          title={`Remove ${founder.name}’s profile?`}
+          effects={[
+            "Their profile page stops working, and their projects and opportunities are hidden with it.",
+            "Their account stays active: they can sign in, edit and publish, but nothing shows until the profile is restored.",
+            "Each project and opportunity keeps its own status. Nothing is deleted.",
+          ]}
+          confirmLabel="Remove profile"
+          danger
+          reasonLabel="Reason (sent to the founder)"
+          email={{
+            subject: "Your profile on Fursah House was removed",
+            lines: [
+              `We removed “${founder.name}” from public view.`,
+              "Reason: {reason}",
+              "If you think this was a mistake, you can ask us to reconsider. (Button: Request reconsideration)",
+            ],
+          }}
+        />
+      )}
+      {founder.profileRemoved && (
+        <DecisionButton
+          {...common}
+          action="restore_content"
+          trigger="Restore profile"
+          variant="outline"
+          title={`Restore ${founder.name}’s profile?`}
+          effects={[
+            founder.restricted
+              ? "The account is still restricted, so everything stays hidden until it’s reinstated."
+              : "Their profile and items become visible again, except items removed separately.",
+          ]}
+          confirmLabel="Restore"
+          reasonLabel="Reason (recorded in activity)"
+          email={null}
+        />
+      )}
       {founder.restricted ? (
         <DecisionButton
           {...common}
@@ -154,7 +198,9 @@ export function AccountActions({
           variant="dark"
           title={`Reinstate ${founder.name}’s account?`}
           effects={[
-            "Their published profile and content become visible again.",
+            founder.profileRemoved
+              ? "Their profile stays removed, so their content stays hidden until it’s restored."
+              : "Their published profile and content become visible again.",
             ...(removedItems > 0
               ? [
                   `${plural(removedItems, "item stays", "items stay")} removed. Restore them separately if needed.`,

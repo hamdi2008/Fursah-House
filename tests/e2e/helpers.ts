@@ -140,21 +140,24 @@ export async function publishedFounder(page: Page, tag: string) {
 }
 
 /** The newest email to `to` whose subject contains `subject`: its subject and plain text. */
-export async function latestEmail(to: string, subject: string) {
+export async function latestEmail(to: string, subject: string, containing?: string) {
   for (let i = 0; i < 60; i++) {
     const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
     const list = (await res.json()) as { messages?: { ID: string; Subject: string }[] };
-    const m = list.messages?.find((x) => x.Subject.includes(subject));
-    if (m) {
+    for (const m of list.messages?.filter((x) => x.Subject.includes(subject)) ?? []) {
       const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as {
         Subject: string;
         Text: string;
       };
-      return { subject: msg.Subject, text: msg.Text };
+      // Several emails can share a subject; wait for the one with the expected text.
+      if (!containing || msg.Text.includes(containing))
+        return { subject: msg.Subject, text: msg.Text };
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error(`No email "${subject}" found for ${to}`);
+  throw new Error(
+    `No email "${subject}"${containing ? ` containing "${containing}"` : ""} for ${to}`,
+  );
 }
 
 /** RFC 6238 code (SHA-1, 30 s, 6 digits) from a base32 secret, as an authenticator app shows. */

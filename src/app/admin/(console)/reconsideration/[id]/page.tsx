@@ -13,6 +13,7 @@ import {
   VisBadge,
 } from "@/components/admin/Bits";
 import { Field } from "@/components/admin/Detail";
+import { decisionNoun } from "../../attention";
 import {
   decisionInEffect,
   getAdminData,
@@ -22,11 +23,6 @@ import {
 } from "@/lib/admin/data";
 
 export const metadata: Metadata = { title: "Reconsideration request" };
-
-const DECISION: Record<string, string> = {
-  remove_content: "Removed from public view",
-  restrict_account: "Account restricted",
-};
 
 export default async function AdminAppealPage({
   params,
@@ -51,25 +47,35 @@ export default async function AdminAppealPage({
       final ? REPORT_STATUS[appeal.status] : "Decision",
     ],
   ];
+  const earlier = data.appeals.filter(
+    (a) => a.decision_id === appeal.decision_id && a.id !== appeal.id,
+  );
   const reverseEffects =
-    decision.action === "restrict_account"
+    decision.action === "remove_content" && decision.target_type === "founder"
       ? [
-          "The account is reinstated and published content becomes visible again, except items removed separately.",
+          founder?.restricted
+            ? "The profile is restored, but stays hidden while the account is restricted."
+            : "The profile and the founder’s items become visible again, except items removed separately.",
           "The founder is emailed the outcome.",
         ]
-      : [
-          founder?.restricted
-            ? "The content is restored, but stays hidden while the account is restricted."
-            : "The content becomes visible again and returns to Explore if it’s open.",
-          "Holds stay as they are. The founder is emailed the outcome.",
-        ];
+      : decision.action === "restrict_account"
+        ? [
+            "The account is reinstated and published content becomes visible again, except items removed separately.",
+            "The founder is emailed the outcome.",
+          ]
+        : [
+            founder?.restricted
+              ? "The content is restored, but stays hidden while the account is restricted."
+              : "The content becomes visible again and returns to Explore if it’s open.",
+            "Holds stay as they are. The founder is emailed the outcome.",
+          ];
 
   return (
     <>
       <PageHead
         back={{ href: "/admin/reports?tab=reconsideration", label: "Reconsideration requests" }}
         eyebrow={`C-${appeal.number} · ${formatWhen(appeal.created_at)}`}
-        title={`Request to reconsider: ${DECISION[decision.action]?.toLowerCase() ?? "decision"}`}
+        title={`${appeal.kind === "new_information" ? "New information" : "Request to reconsider"}: ${decisionNoun(decision.action, decision.target_type)}`}
         badges={
           <>
             <ReportStatusBadge status={appeal.status} />
@@ -91,7 +97,11 @@ export default async function AdminAppealPage({
         <div className={styles.stack}>
           <Panel title="Original decision">
             <dl className={styles.kv}>
-              <Field label="Decision">{DECISION[decision.action] ?? decision.action}</Field>
+              <Field label="Decision">
+                {decisionNoun(decision.action, decision.target_type).replace(/^./, (c) =>
+                  c.toUpperCase(),
+                )}
+              </Field>
               <Field label="Made">{formatWhen(decision.created_at)}</Field>
               <Field label="Applies to">
                 <Link href={targetHref(decision.target_type, decision.target_id)}>
@@ -111,7 +121,31 @@ export default async function AdminAppealPage({
               </p>
             )}
           </Panel>
-          <Panel title="The founder’s explanation">
+          {earlier.length > 0 && (
+            <Panel title="Earlier request on this decision">
+              <ul className={styles.feed}>
+                {earlier.map((e) => (
+                  <li key={e.id}>
+                    <p className={styles.feedTitle}>
+                      <Link href={`/admin/reconsideration/${e.id}`}>
+                        C-{e.number} · {REPORT_STATUS[e.status]}
+                      </Link>
+                    </p>
+                    {e.final_reason && (
+                      <p className={styles.feedMeta}>Reason given: {e.final_reason}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+          <Panel
+            title={
+              appeal.kind === "new_information"
+                ? "The founder’s new information"
+                : "The founder’s explanation"
+            }
+          >
             <div className={styles.quote} style={{ marginTop: 0 }}>
               {appeal.explanation}
             </div>

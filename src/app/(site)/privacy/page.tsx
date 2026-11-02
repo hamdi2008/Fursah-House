@@ -12,8 +12,8 @@ const sections: LegalSection[] = [
     title: "Who we are",
     body: (
       <p>
-        Fursah House (fursahhouse.com) is run by [legal name and address]. For anything about your
-        data, contact us at [privacy contact email].
+        Fursah House (fursahhouse.com) is run by [legal name and mailing address] from Minnesota,
+        United States. For anything about your data, contact us at [privacy contact email].
       </p>
     ),
   },
@@ -95,7 +95,10 @@ const sections: LegalSection[] = [
         </li>
         <li>To keep Fursah House safe: rate limits, link checks, reports and moderation.</li>
         <li>To show founders and us simple totals of views and Respond clicks.</li>
-        <li>[Legal bases for each use to be confirmed in legal review for your jurisdiction.]</li>
+        <li>
+          [Any further disclosures required under Minnesota or other applicable law to be confirmed
+          in legal review.]
+        </li>
       </ul>
     ),
   },
@@ -107,7 +110,8 @@ const sections: LegalSection[] = [
         <p>
           We don&rsquo;t sell your data. We use these service providers to run Fursah House:
           Supabase (database, sign-in and file storage), Vercel (hosting) and Resend (sending
-          email). [Their locations and the safeguards for international transfers to be confirmed.]
+          email). We operate from the United States, and your data is stored with these providers
+          [in regions to be confirmed when production is set up].
         </p>
         <p>
           Anything you publish is public. Anyone can see it, and others may copy or archive it
@@ -130,7 +134,10 @@ const sections: LegalSection[] = [
         <tbody>
           <tr>
             <td>Your account and everything you created</td>
-            <td>Until you delete your account, then 30 days before permanent deletion</td>
+            <td>
+              Until you delete your account, then 30 days before permanent deletion. Images are
+              deleted with your account; we don&rsquo;t keep them as moderation evidence.
+            </td>
           </tr>
           <tr>
             <td>Moderation decisions, reconsideration requests and admin records</td>
@@ -175,9 +182,9 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          [Rights under applicable law, such as access, correction, portability, objection and
-          complaint to a supervisory authority, to be confirmed in legal review.] To use any of
-          them, contact [privacy contact email].
+          [Privacy rights that apply to you under Minnesota and other applicable law, and how to
+          appeal our response, to be confirmed in legal review.] To use any of them, contact
+          [privacy contact email].
         </p>
       </>
     ),
