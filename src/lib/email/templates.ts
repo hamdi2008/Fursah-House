@@ -29,6 +29,19 @@ function compose(subject: string, paragraphs: string[], cta?: { label: string; u
 
 const RECONSIDER = "If you think this was a mistake, you can ask us to reconsider.";
 
+/** "2026-12-02" → "2 December 2026" (dates are calendar days; no time zone shift). */
+function formatDay(iso: string) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+}
+
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const noun = (kind: string) => (kind === "founder" ? "profile" : kind);
 
@@ -86,6 +99,21 @@ export function renderOutboxEmail(m: OutboxMessage, siteUrl: string): Rendered |
         ],
         dashboard,
       );
+    case "deletion_requested":
+      return compose(
+        "Your Fursah House account will be deleted",
+        [
+          "We’ve taken your public pages down.",
+          `Your account, drafts and images will be permanently deleted on ${formatDay(str(p.delete_on))}. Until then you can change your mind from your dashboard.`,
+          "If you didn’t ask for this, sign in and cancel it, then change your password.",
+        ],
+        dashboard,
+      );
+    case "account_deleted":
+      return compose("Your Fursah House account has been deleted", [
+        "Your account, profile, projects, opportunities, drafts and images have been permanently deleted.",
+        "Records of moderation decisions are kept for a limited time, as our Privacy Policy explains.",
+      ]);
     case "admin_appeal_alert":
       return compose(
         "Reconsideration request on Fursah House",

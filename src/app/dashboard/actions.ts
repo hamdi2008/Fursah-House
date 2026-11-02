@@ -2,6 +2,7 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
+import { deliverSoon } from "@/lib/email/outbox";
 import { escapeHtml, sendEmail } from "@/lib/email/send";
 import { publicEnv } from "@/lib/env";
 import {
@@ -282,7 +283,14 @@ export async function requestDeletion(_prev: AccountState, form: FormData): Prom
   if (!(await checkPassword(user.email ?? "", password)))
     return { field: { password: "That password isn’t right." } };
   const { error } = await supabase.rpc("set_deletion_requested", { p_requested: true });
-  if (error) return { message: "We couldn’t record the request. Try again." };
+  if (error)
+    return {
+      message:
+        error.message === "admin_account"
+          ? "Admin accounts can’t be deleted here."
+          : "We couldn’t record the request. Try again.",
+    };
+  deliverSoon();
   redirect("/dashboard/settings");
 }
 

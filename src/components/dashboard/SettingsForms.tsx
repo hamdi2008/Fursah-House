@@ -145,8 +145,9 @@ export function DeleteAccountForm() {
   return (
     <form action={action} className={styles.settingsForm} noValidate>
       <p className={styles.muted}>
-        Your public pages are taken down straight away. Your account, drafts and images are then
-        permanently deleted. Until that happens you can cancel from your dashboard.
+        {/* The period matches private.retention_policy.deletion_grace_days. */}
+        Your public pages are taken down straight away. After 30 days your account, drafts and
+        images are permanently deleted. Until then you can cancel from your dashboard.
       </p>
       <Result state={state} />
       <TextField

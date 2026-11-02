@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CancelDeletionButton } from "@/components/dashboard/Controls";
@@ -42,7 +43,10 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <div className={styles.alert} role="note">
             <p>
               <strong>You asked us to delete your account.</strong> Your public pages have been
-              taken down. Until it&rsquo;s permanently deleted, you can change your mind.
+              taken down.{" "}
+              {d.deletionDate
+                ? `It will be permanently deleted on ${formatDate(d.deletionDate)}. Until then, you can change your mind.`
+                : "Until it’s permanently deleted, you can change your mind."}
             </p>
             <CancelDeletionButton />
           </div>

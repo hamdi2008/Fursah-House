@@ -993,7 +993,7 @@ export type Database = {
           created_at: string;
           details: string | null;
           fingerprint_hash: string | null;
-          founder_id: string;
+          founder_id: string | null;
           id: string;
           important: boolean;
           last_reported_at: string;
@@ -1011,7 +1011,7 @@ export type Database = {
           created_at?: string;
           details?: string | null;
           fingerprint_hash?: string | null;
-          founder_id: string;
+          founder_id?: string | null;
           id?: string;
           important?: boolean;
           last_reported_at?: string;
@@ -1028,7 +1028,7 @@ export type Database = {
           created_at?: string;
           details?: string | null;
           fingerprint_hash?: string | null;
-          founder_id?: string;
+          founder_id?: string | null;
           id?: string;
           important?: boolean;
           last_reported_at?: string;
@@ -1235,10 +1235,12 @@ export type Database = {
       create_opportunity_draft: { Args: { p_project_id: string }; Returns: string };
       create_project_draft: { Args: Record<PropertyKey, never>; Returns: string };
       delete_draft: { Args: { p_id: string; p_kind: string }; Returns: undefined };
+      deletions_due: { Args: Record<PropertyKey, never>; Returns: string[] };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       link_appeal_view: { Args: { p_decision: string }; Returns: Json };
       link_submit_appeal: { Args: { p_decision: string; p_explanation: string }; Returns: number };
       my_appeal_view: { Args: { p_decision: string }; Returns: Json };
+      my_deletion_date: { Args: Record<PropertyKey, never>; Returns: string };
       my_holds: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1291,6 +1293,7 @@ export type Database = {
       publish_opportunity: { Args: { p_opportunity_id: string }; Returns: Json };
       publish_profile: { Args: Record<PropertyKey, never>; Returns: Json };
       publish_project: { Args: { p_project_id: string }; Returns: Json };
+      purge_founder: { Args: { p_founder: string }; Returns: boolean };
       record_email_verification: { Args: Record<PropertyKey, never>; Returns: string };
       record_opportunity_event: {
         Args: { p_kind: string; p_opportunity_id: string; p_viewer: string };
@@ -1300,6 +1303,7 @@ export type Database = {
         Args: { p_email: string; p_token_hash: string };
         Returns: string;
       };
+      run_retention: { Args: Record<PropertyKey, never>; Returns: Json };
       save_opportunity_draft: {
         Args: {
           p_category: string;

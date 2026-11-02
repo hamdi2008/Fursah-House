@@ -109,4 +109,15 @@ describe("moderation emails", () => {
   it("ignores unknown templates", () => {
     expect(renderOutboxEmail({ template: "nope", payload: {} }, site)).toBeNull();
   });
+
+  it("tells founders when deletion happens, and confirms it afterwards", () => {
+    const req = renderOutboxEmail(
+      { template: "deletion_requested", payload: { delete_on: "2026-12-02" } },
+      site,
+    )!;
+    expect(req.subject).toBe("Your Fursah House account will be deleted");
+    expect(req.text).toContain("permanently deleted on 2 December 2026");
+    const done = renderOutboxEmail({ template: "account_deleted", payload: {} }, site)!;
+    expect(done.subject).toBe("Your Fursah House account has been deleted");
+  });
 });

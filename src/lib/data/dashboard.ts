@@ -70,6 +70,8 @@ export type Dashboard = {
   restricted: boolean;
   restriction: Moderation;
   deletionRequested: boolean;
+  /** When a requested deletion becomes permanent (yyyy-mm-dd). */
+  deletionDate: string | null;
   profile: DashProfile;
   projects: DashProject[];
   opportunities: DashOpportunity[];
@@ -81,28 +83,41 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
   const user = await requireUser();
   const db = await createSupabaseServerClient();
 
-  const [f, pd, projects, pDrafts, pRevs, opps, oDrafts, oRevs, emails, holds, moderation] =
-    await Promise.all([
-      db.from("founders").select("*").eq("id", user.id).single(),
-      db.from("founder_profile_drafts").select("*").eq("founder_id", user.id).single(),
-      db
-        .from("projects")
-        .select("*")
-        .eq("founder_id", user.id)
-        .order("created_at", { ascending: false }),
-      db.from("project_drafts").select("*").eq("founder_id", user.id),
-      db.from("project_revisions").select("*").eq("founder_id", user.id),
-      db
-        .from("opportunities")
-        .select("*")
-        .eq("founder_id", user.id)
-        .order("created_at", { ascending: false }),
-      db.from("opportunity_drafts").select("*").eq("founder_id", user.id),
-      db.from("opportunity_revisions").select("*").eq("founder_id", user.id),
-      db.rpc("my_verified_response_emails"),
-      db.rpc("my_holds"),
-      db.rpc("my_moderation"),
-    ]);
+  const [
+    f,
+    pd,
+    projects,
+    pDrafts,
+    pRevs,
+    opps,
+    oDrafts,
+    oRevs,
+    emails,
+    holds,
+    moderation,
+    deletion,
+  ] = await Promise.all([
+    db.from("founders").select("*").eq("id", user.id).single(),
+    db.from("founder_profile_drafts").select("*").eq("founder_id", user.id).single(),
+    db
+      .from("projects")
+      .select("*")
+      .eq("founder_id", user.id)
+      .order("created_at", { ascending: false }),
+    db.from("project_drafts").select("*").eq("founder_id", user.id),
+    db.from("project_revisions").select("*").eq("founder_id", user.id),
+    db
+      .from("opportunities")
+      .select("*")
+      .eq("founder_id", user.id)
+      .order("created_at", { ascending: false }),
+    db.from("opportunity_drafts").select("*").eq("founder_id", user.id),
+    db.from("opportunity_revisions").select("*").eq("founder_id", user.id),
+    db.rpc("my_verified_response_emails"),
+    db.rpc("my_holds"),
+    db.rpc("my_moderation"),
+    db.rpc("my_deletion_date"),
+  ]);
   if (f.error || !f.data || !pd.data) throw new Error("Could not load your dashboard");
   const founder = f.data;
 
@@ -197,6 +212,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
     restricted: founder.account_status !== "active",
     restriction: moderationOf("founder", user.id),
     deletionRequested: !!founder.deletion_requested_at,
+    deletionDate: (deletion.data as string | null) ?? null,
     profile: {
       draft: { id: user.id, version: pd.data.version, fields: draftFields },
       published: pubProfile,

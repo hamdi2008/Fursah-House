@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
 
@@ -196,4 +197,13 @@ export async function signedInAdmin(page: Page) {
   await page.getByRole("button", { name: "Verify and continue" }).click();
   await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
   return { email, secret };
+}
+
+/** Local only: runs SQL against the local database (e.g. to fast-forward a grace period). */
+export function localSql(sql: string) {
+  execFileSync("npx", ["supabase", "db", "query", "--local", sql], { stdio: "ignore" });
+}
+
+export function cronSecret() {
+  return readFileSync(".env.local", "utf8").match(/^CRON_SECRET=(.+)$/m)?.[1] ?? "";
 }

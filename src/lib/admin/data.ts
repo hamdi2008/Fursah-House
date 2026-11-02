@@ -165,7 +165,9 @@ const loadAll = cache(async () => {
   for (const r of reports.filter((r) => OPEN_REPORT.has(r.status))) {
     const k = `${r.target_type}:${r.target_id}`;
     openReports.set(k, (openReports.get(k) ?? 0) + 1);
-    openReportsByFounder.set(r.founder_id, (openReportsByFounder.get(r.founder_id) ?? 0) + 1);
+    // Reports outlive deleted accounts (founder_id becomes null).
+    if (r.founder_id)
+      openReportsByFounder.set(r.founder_id, (openReportsByFounder.get(r.founder_id) ?? 0) + 1);
   }
   const adminIds = new Set(
     accounts.filter((a) => a.id === admin.id).map((a) => a.id), // only the signed-in admin is known

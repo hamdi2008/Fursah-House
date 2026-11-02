@@ -1,0 +1,118 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 88px) var(--gutter) 96px;
+  line-height: 1.65;
+}
+
+.draft {
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--yellow-soft);
+  border: 1px solid rgba(27, 23, 54, 0.12);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -0.02em;
+}
+
+.updated {
+  margin: 8px 0 24px;
+  color: var(--ink-2);
+}
+
+.intro p {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.contents {
+  margin: 24px 0 36px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: var(--white);
+}
+
+.contentsTitle {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.contents ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.contents a {
+  display: inline-block;
+  min-height: 32px;
+  padding: 4px 0;
+}
+
+.section {
+  scroll-margin-top: 96px;
+  margin-bottom: 32px;
+}
+
+.h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.section p,
+.section li {
+  margin: 0 0 10px;
+}
+
+.section ul {
+  padding-left: 22px;
+}
+
+.section table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.section th,
+.section td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (max-width: 560px) {
+  .section table,
+  .section tbody,
+  .section tr,
+  .section td,
+  .section th {
+    display: block;
+    width: 100%;
+  }
+
+  .section thead {
+    display: none;
+  }
+
+  .section tr {
+    border-bottom: 1px solid var(--hairline);
+    padding: 6px 0;
+  }
+
+  .section td {
+    border: 0;
+    padding: 2px 12px;
+  }
+}
