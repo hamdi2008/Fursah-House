@@ -55,7 +55,7 @@ export function ExploreCard({ item }: { item: ExploreItem }) {
     return (
       <article className={styles.card}>
         <div className={styles.founderHead}>
-          <Avatar name={f.name} tone={f.avatarTone} size={52} />
+          <Avatar name={f.name} tone={f.avatarTone} imageUrl={f.photoUrl} size={52} />
           <div>
             <h3 className={styles.cardTitle}>
               <Link href={`/founders/${f.slug}`} className={styles.stretched}>
@@ -93,7 +93,7 @@ export function ExploreCard({ item }: { item: ExploreItem }) {
   return (
     <article className={styles.card}>
       <div className={styles.founderHead}>
-        <Monogram name={p.name} tone={toneFor(p.id)} size={48} />
+        <Monogram name={p.name} tone={toneFor(p.id)} imageUrl={p.logoUrl} size={48} />
         <div>
           <h3 className={styles.cardTitle}>
             <Link href={`/projects/${p.slug}`} className={styles.stretched}>

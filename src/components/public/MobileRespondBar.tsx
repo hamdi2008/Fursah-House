@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trackRespond } from "@/lib/track";
 import { host } from "@/lib/content";
 import type { PublicOpportunity } from "@/lib/data/public";
 import { CompensationPill } from "./Bits";
@@ -49,6 +50,7 @@ export function MobileRespondBar({ opportunity: o }: { opportunity: PublicOpport
               href={href}
               tabIndex={cardVisible ? -1 : 0}
               {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              onClick={() => trackRespond(o.id)}
             >
               Respond to Opportunity <span aria-hidden="true">↗</span>
               <span className="visually-hidden">

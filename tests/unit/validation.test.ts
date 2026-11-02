@@ -71,16 +71,21 @@ describe("validation", () => {
     expect(Object.values(e).filter(Boolean)).toHaveLength(3);
   });
 
-  it("only allows the login email as an email response destination (M1)", () => {
-    expect(opportunityErrors(opp, "ME@example.com").responseDestination).toBeUndefined();
+  it("only allows the login email or a confirmed address for email responses", () => {
+    const allowed = ["me@example.com", "orders@example.com"];
+    expect(opportunityErrors(opp, ["ME@example.com"]).responseDestination).toBeUndefined();
     expect(
-      opportunityErrors({ ...opp, responseDestination: "other@example.com" }, "me@example.com")
+      opportunityErrors({ ...opp, responseDestination: "Orders@example.com" }, allowed)
         .responseDestination,
-    ).toMatch(/use the email you log in with/);
+    ).toBeUndefined();
+    expect(
+      opportunityErrors({ ...opp, responseDestination: "other@example.com" }, allowed)
+        .responseDestination,
+    ).toMatch(/Verify this address before publishing/);
     expect(
       opportunityErrors(
         { ...opp, responseType: "link", responseDestination: "forms.example.com/x" },
-        "me@example.com",
+        allowed,
       ).responseDestination,
     ).toBeUndefined();
   });

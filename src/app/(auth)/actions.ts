@@ -123,11 +123,15 @@ export async function startOverWithDifferentEmail() {
  */
 export async function confirmEmailLink(form: FormData) {
   const tokenHash = String(form.get("token_hash") ?? "");
-  const type = form.get("type") === "recovery" ? "recovery" : "email";
+  const raw = form.get("type");
+  const type = raw === "recovery" ? "recovery" : raw === "email_change" ? "email_change" : "email";
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
 
   if (type === "recovery") redirect(error ? "/reset/expired" : "/reset");
+  // Email changes need both links; the new address is then verified separately to publish.
+  if (type === "email_change")
+    redirect(error ? "/verify/expired" : "/dashboard/settings?email=confirmed");
   if (error) redirect("/verify/expired");
 
   // The session just created carries amr "otp"; the database checks that before recording it.

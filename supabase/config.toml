@@ -254,6 +254,10 @@ otp_expiry = 3600
 subject = "Verify your email for Fursah House"
 content_path = "./supabase/templates/verify-email.html"
 
+[auth.email.template.email_change]
+subject = "Confirm your new email for Fursah House"
+content_path = "./supabase/templates/email-change.html"
+
 [auth.email.template.recovery]
 subject = "Reset your Fursah House password"
 content_path = "./supabase/templates/reset-password.html"

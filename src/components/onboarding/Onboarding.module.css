@@ -233,54 +233,6 @@
   color: var(--ink-2);
 }
 
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: clamp(20px, 3vw, 32px);
-  border-radius: var(--radius-panel);
-  background: var(--white);
-}
-
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  margin-bottom: -10px;
-}
-
-.sectionTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 20px;
-}
-
-.sectionDesc {
-  margin: -8px 0 0;
-  color: var(--ink-2);
-}
-
-.shownOn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--sand);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.shownDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--cobalt);
-}
-
 .swatch {
   flex: none;
   display: inline-block;

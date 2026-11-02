@@ -1,75 +1,205 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { logOut } from "@/app/(auth)/actions";
 import { ResendButton } from "@/components/auth/ResendButton";
-import { AppHeader } from "@/components/layout/AppHeader";
-import { CopyLink } from "@/components/public/CopyLink";
+import { Badge } from "@/components/dashboard/Badge";
+import {
+  CopyLinkButton,
+  NewOpportunityButton,
+  NewProjectButton,
+} from "@/components/dashboard/Controls";
+import styles from "@/components/dashboard/Dashboard.module.css";
 import { firstName } from "@/lib/content";
-import { getWorkspace } from "@/lib/data/founder";
+import { getDashboard } from "@/lib/data/dashboard";
+import { attentionItems, opportunityTitle, projectTitle } from "@/lib/dashboardItems";
 import { publicEnv } from "@/lib/env";
-import styles from "./dashboard.module.css";
 
-export const metadata: Metadata = { title: "Dashboard" };
-
-// M1 placeholder: setup status and public links. Full management (lists, edits, pause/close,
-// unpublish, Activity) arrives in M3.
-export default async function DashboardPage() {
-  const ws = await getWorkspace();
+export default async function DashboardOverview() {
+  const d = await getDashboard();
   const site = publicEnv().siteUrl;
-  const name = firstName(ws.profile.fields.name);
+  const name = firstName(d.profile.draft.fields.name);
+  const live = d.setupDone && !d.presenceHidden && !d.restricted && !d.deletionRequested;
+
+  const liveProjects = d.projects.filter((p) => p.publication === "published");
+  const liveOpps = d.opportunities.filter((o) => o.publication === "published");
+  const openOpps = liveOpps.filter((o) => o.status === "open");
+  const drafts = [...d.projects, ...d.opportunities].filter(
+    (x) => x.publication === "never",
+  ).length;
+  const attention = attentionItems(d);
+
   return (
-    <>
-      <AppHeader>
-        <span className={styles.account}>{ws.user.email}</span>
-        <form action={logOut}>
-          <button type="submit" className={styles.logout}>
-            Log out
-          </button>
-        </form>
-      </AppHeader>
-      <main id="main" tabIndex={-1} className={styles.main}>
-        <h1 className={styles.title}>{name ? `Welcome, ${name}` : "Welcome"}</h1>
-        {!ws.verified && (
-          <div className={styles.verify} role="note">
-            <p>
-              <strong>Verify your email to publish.</strong> We sent a link to {ws.user.email}. You
-              can keep editing and saving drafts in the meantime.
-            </p>
-            <ResendButton />
+    <div className={styles.page}>
+      <div className={styles.pageHead}>
+        <h1 className={styles.h1}>{name ? `Welcome back, ${name}` : "Welcome"}</h1>
+        <p className={styles.lead}>Here&rsquo;s what&rsquo;s on your page and what needs you.</p>
+      </div>
+
+      {!d.verified && (
+        <div className={styles.notice} role="note">
+          <p>
+            <strong>Verify your email to publish.</strong> We sent a link to {d.user.email}. You can
+            keep editing and saving drafts in the meantime.
+          </p>
+          <ResendButton />
+        </div>
+      )}
+
+      {!d.setupDone ? (
+        <section className={styles.setup} aria-labelledby="setup-h">
+          <p className={styles.setupEyebrow}>Your page isn&rsquo;t public yet</p>
+          <h2 id="setup-h" className={styles.setupTitle}>
+            {d.onboardingStep > 1 ? `Continue from step ${d.onboardingStep}` : "Finish setting up"}
+          </h2>
+          <p>Everything you&rsquo;ve entered is saved. It takes a few minutes to finish.</p>
+          <Link href="/onboarding" className="btn btn-primary">
+            Continue setup <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      ) : (
+        <>
+          <ul className={styles.counts} aria-label="Summary">
+            <li className={styles.count}>
+              <span className={`${styles.countNum} ${styles.numCobalt}`}>
+                {liveProjects.length}
+              </span>
+              <span>
+                <span className={styles.countLabel}>Projects</span>
+                <span className={styles.countSub}>
+                  {d.projects.filter((p) => p.publication === "never").length} drafts
+                </span>
+              </span>
+            </li>
+            <li className={styles.count}>
+              <span className={`${styles.countNum} ${styles.numCoral}`}>{openOpps.length}</span>
+              <span>
+                <span className={styles.countLabel}>Open opportunities</span>
+                <span className={styles.countSub}>
+                  {liveOpps.length - openOpps.length} paused or closed
+                </span>
+              </span>
+            </li>
+            <li className={styles.count}>
+              <span className={`${styles.countNum} ${styles.numYellow}`}>{drafts}</span>
+              <span>
+                <span className={styles.countLabel}>Drafts</span>
+                <span className={styles.countSub}>Not public yet</span>
+              </span>
+            </li>
+          </ul>
+
+          <div className={styles.overviewGrid}>
+            <div className={styles.stack}>
+              <section aria-labelledby="add-h">
+                <h2 id="add-h" className={styles.h2}>
+                  Add something new
+                </h2>
+                <div className={styles.quick}>
+                  <NewProjectButton className={styles.quickBtn} label="+ Add Project" />
+                  <NewOpportunityButton className={styles.quickBtn} label="+ Post Opportunity" />
+                  <Link href="/dashboard/profile" className={styles.quickBtn}>
+                    + Edit profile
+                  </Link>
+                </div>
+              </section>
+              <section className={styles.panel} aria-labelledby="attention-h">
+                <h2 id="attention-h" className={styles.h2}>
+                  Needs your attention
+                </h2>
+                {attention.length === 0 ? (
+                  <p className={styles.muted}>
+                    Nothing right now. Drafts, paused opportunities and unpublished changes will
+                    show up here.
+                  </p>
+                ) : (
+                  <ul className={styles.attention}>
+                    {attention.map((a) => (
+                      <li key={a.key} className={styles.attentionItem}>
+                        <Badge kind={a.badge} />
+                        <span className={styles.attentionText}>
+                          <span className={styles.attentionTitle}>{a.title}</span>
+                          <span className={styles.attentionNote}>{a.note}</span>
+                        </span>
+                        <Link href={a.href} className={styles.smallLink}>
+                          {a.action}
+                          <span className="visually-hidden">: {a.title}</span>{" "}
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+            <section className={styles.panel} aria-labelledby="pages-h">
+              <h2 id="pages-h" className={styles.h2}>
+                Your public pages
+              </h2>
+              {!live ? (
+                <p className={styles.muted}>Your pages aren&rsquo;t public right now.</p>
+              ) : (
+                <>
+                  <ul className={styles.pages}>
+                    <PageRow
+                      kind="Founder Profile"
+                      color="var(--yellow)"
+                      title={d.profile.published?.name ?? ""}
+                      url={`${site}/founders/${d.slug}`}
+                    />
+                    {liveProjects.map((p) => (
+                      <PageRow
+                        key={p.id}
+                        kind="Project"
+                        color="var(--cobalt)"
+                        title={p.published?.name ?? projectTitle(p)}
+                        url={`${site}/projects/${p.slug}`}
+                      />
+                    ))}
+                    {liveOpps.map((o) => (
+                      <PageRow
+                        key={o.id}
+                        kind={`Opportunity · ${o.status[0].toUpperCase()}${o.status.slice(1)}`}
+                        color="var(--coral)"
+                        title={o.published?.title ?? opportunityTitle(o)}
+                        url={`${site}/opportunities/${o.slug}`}
+                      />
+                    ))}
+                  </ul>
+                  <p className={styles.muted}>
+                    Edits you publish update these pages and their Explore cards.
+                  </p>
+                </>
+              )}
+            </section>
           </div>
-        )}
-        {!ws.published ? (
-          <section className={styles.setup} aria-labelledby="setup">
-            <p className={styles.eyebrow}>Your page isn&rsquo;t public yet</p>
-            <h2 id="setup" className={styles.setupTitle}>
-              Continue setting up
-            </h2>
-            <p>Everything you&rsquo;ve entered is saved. It takes a few minutes to finish.</p>
-            <Link href="/onboarding" className="btn btn-primary">
-              Continue setup <span aria-hidden="true">→</span>
-            </Link>
-          </section>
-        ) : (
-          <section className={styles.card} aria-labelledby="public-pages">
-            <h2 id="public-pages" className={styles.cardTitle}>
-              Your public pages
-            </h2>
-            <CopyLink url={`${site}/founders/${ws.founderSlug}`} label="Founder profile" />
-            {ws.publishedProjectSlug && (
-              <CopyLink url={`${site}/projects/${ws.publishedProjectSlug}`} label="Project" />
-            )}
-            {ws.publishedOpportunitySlug && (
-              <CopyLink
-                url={`${site}/opportunities/${ws.publishedOpportunitySlug}`}
-                label="Opportunity"
-              />
-            )}
-            <p className={styles.note}>
-              Editing, pausing and adding more pages from your dashboard is coming next.
-            </p>
-          </section>
-        )}
-      </main>
-    </>
+        </>
+      )}
+    </div>
+  );
+}
+
+function PageRow({
+  kind,
+  color,
+  title,
+  url,
+}: {
+  kind: string;
+  color: string;
+  title: string;
+  url: string;
+}) {
+  return (
+    <li className={styles.pageRow}>
+      <span aria-hidden="true" className={styles.pageDot} style={{ background: color }} />
+      <span className={styles.pageText}>
+        <span className={styles.pageKind}>{kind}</span>
+        <span className={styles.pageTitle}>{title}</span>
+      </span>
+      <CopyLinkButton url={url} />
+      <a href={url} target="_blank" rel="noopener noreferrer" className={styles.rowBtn}>
+        View<span className="visually-hidden"> {title} (opens in a new tab)</span>{" "}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </li>
   );
 }

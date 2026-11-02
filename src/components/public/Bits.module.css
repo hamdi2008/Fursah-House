@@ -129,6 +129,17 @@
   white-space: nowrap;
 }
 
+.avatar,
+.monogram {
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .avatar {
   flex: none;
   display: inline-grid;

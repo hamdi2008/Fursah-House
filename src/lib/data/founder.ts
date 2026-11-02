@@ -1,6 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { signedDraftUrl } from "@/lib/media/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { opportunityFields, profileFields, projectFields } from "./mappers";
 import type { OpportunityFields, ProfileFields, ProjectFields } from "@/lib/validation";
 
 // Reads for the signed-in founder. RLS limits every query to the caller's own rows.
@@ -32,7 +34,11 @@ export type Workspace = {
   onboardingStep: 1 | 2 | 3;
   onboardingPath: "project" | "opportunity" | "both" | null;
   profile: Draft<ProfileFields>;
-  project: Draft<ProjectFields> | null;
+  /** Signed preview URL of the draft profile photo. */
+  photoUrl: string | null;
+  /** Alternative response addresses this founder has confirmed. */
+  verifiedEmails: string[];
+  project: (Draft<ProjectFields> & { logoUrl: string | null }) | null;
   opportunity: Draft<OpportunityFields> | null;
   publishedProjectSlug: string | null;
   publishedOpportunitySlug: string | null;
@@ -64,15 +70,8 @@ export async function getWorkspace(): Promise<Workspace> {
       project = {
         id: d.project_id,
         version: d.version,
-        fields: {
-          name: d.name,
-          shortDescription: d.short_description,
-          stage: d.stage ?? "",
-          category: d.category,
-          location: d.location,
-          websiteUrl: d.website_url,
-          about: d.about,
-        },
+        fields: projectFields(d),
+        logoUrl: await signedDraftUrl(d.logo_path),
       };
     }
     const { data: p } = await supabase
@@ -92,24 +91,7 @@ export async function getWorkspace(): Promise<Workspace> {
       .eq("opportunity_id", f.onboarding_opportunity_id)
       .single();
     if (d) {
-      opportunity = {
-        id: d.opportunity_id,
-        version: d.version,
-        fields: {
-          projectId: d.project_id ?? "",
-          title: d.title,
-          category: d.category ?? "",
-          what: d.what,
-          involve: d.involve,
-          gain: d.gain,
-          compensation: d.compensation ?? "",
-          locationType: d.location_type ?? "",
-          locationText: d.location_text,
-          deadline: d.deadline ?? "",
-          responseType: d.response_type === "link" ? "link" : "email",
-          responseDestination: d.response_destination,
-        },
-      };
+      opportunity = { id: d.opportunity_id, version: d.version, fields: opportunityFields(d) };
     }
     const { data: o } = await supabase
       .from("opportunities")
@@ -127,17 +109,10 @@ export async function getWorkspace(): Promise<Workspace> {
     avatarTone: f.avatar_tone,
     onboardingStep: Math.min(3, Math.max(1, f.onboarding_step)) as 1 | 2 | 3,
     onboardingPath: (f.onboarding_path as Workspace["onboardingPath"]) ?? null,
-    profile: {
-      id: user.id,
-      version: pd.version,
-      fields: {
-        name: pd.name,
-        bio: pd.bio,
-        location: pd.location,
-        websiteUrl: pd.website_url,
-        socialUrl: pd.social_url,
-      },
-    },
+    profile: { id: user.id, version: pd.version, fields: profileFields(pd) },
+    photoUrl: await signedDraftUrl(pd.photo_path),
+    verifiedEmails:
+      ((await supabase.rpc("my_verified_response_emails")).data as string[] | null) ?? [],
     project,
     opportunity,
     publishedProjectSlug,

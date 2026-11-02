@@ -33,7 +33,7 @@ export function ProjectDetailView({
       <div className={styles.twoCol}>
         <div className={styles.mainCol}>
           <div className={styles.projectHead}>
-            <Monogram name={p.name} tone={toneFor(p.id)} size={72} />
+            <Monogram name={p.name} tone={toneFor(p.id)} imageUrl={p.logoUrl} size={72} />
             <div>
               <Eyebrow>Project</Eyebrow>
               <h1 className={styles.h1}>{p.name}</h1>
@@ -111,7 +111,12 @@ export function ProjectDetailView({
           <aside className={styles.respond} aria-label="Built by">
             <Eyebrow>Built by</Eyebrow>
             <div className={styles.personHead}>
-              <Avatar name={founder.name} tone={founder.avatarTone} size={48} />
+              <Avatar
+                name={founder.name}
+                tone={founder.avatarTone}
+                imageUrl={founder.photoUrl}
+                size={48}
+              />
               <div>
                 <p className={styles.personName}>{founder.name}</p>
                 {founder.location && <p className={styles.small}>{founder.location}</p>}

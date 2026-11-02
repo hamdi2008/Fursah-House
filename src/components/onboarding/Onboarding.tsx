@@ -19,27 +19,25 @@ import {
   saveProjectDraft,
 } from "@/app/onboarding/actions";
 import { ResendButton } from "@/components/auth/ResendButton";
-import { Banner, ChoiceGroup, TextArea, TextField } from "@/components/forms/Field";
+import {
+  ImageField,
+  OpportunitySections,
+  ProfileSections,
+  ProjectSections,
+  Section,
+  Swatch,
+} from "@/components/forms/ContentFields";
+import { Banner, ChoiceGroup } from "@/components/forms/Field";
 import { AppHeader } from "@/components/layout/AppHeader";
-import { Avatar, StageShape } from "@/components/public/Bits";
+import { Avatar } from "@/components/public/Bits";
 import { FounderCard, OpportunityCard, ProjectCard } from "@/components/public/Cards";
 import { FounderProfileView } from "@/components/public/FounderProfileView";
 import { OpportunityDetailView } from "@/components/public/OpportunityDetailView";
 import { ProjectDetailView } from "@/components/public/ProjectDetailView";
-import {
-  CATEGORIES,
-  CATEGORY_STYLE,
-  COMPENSATION,
-  COMPENSATIONS,
-  STAGE,
-  STAGES,
-  VERIFIED_NOTE,
-  plural,
-} from "@/lib/content";
+import { VERIFIED_NOTE, plural, toneFor } from "@/lib/content";
 import type { Workspace } from "@/lib/data/founder";
 import { combineStatus, useAutosave } from "@/lib/useAutosave";
 import {
-  LIMITS,
   opportunityErrors,
   profileErrors,
   projectErrors,
@@ -105,9 +103,12 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
 
   const pErr = profileErrors(profile);
   const prErr = projectErrors(project);
-  const oErr = opp ? opportunityErrors(opp, ws.user.email) : {};
+  const allowedEmails = [ws.user.email, ...ws.verifiedEmails];
+  const oErr = opp ? opportunityErrors(opp, allowedEmails) : {};
   const show = (id: string) => showAll || !!touched[id];
   const blur = (id: string) => () => setTouched((t) => ({ ...t, [id]: true }));
+  const ui = { show, blur };
+  const [photoUrl, setPhotoUrl] = useState(ws.photoUrl);
 
   // "Fix" links from step 3 land here with a field id in the hash.
   useEffect(() => {
@@ -201,7 +202,7 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
           : null;
 
   // Previews use the same components as the public pages.
-  const fPreview = previewFounder(profile, ws.avatarTone, ws.founderSlug);
+  const fPreview = previewFounder(profile, ws.avatarTone, ws.founderSlug, photoUrl);
   const pPreview =
     includesProject && projectId ? previewProject(projectId, project, fPreview.slug) : null;
   const oPreview =
@@ -273,77 +274,23 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
                 title="Introduce yourself"
                 lead="This becomes your Founder Profile. Keep it short and friendly. You can change it any time."
               />
-              <Section title="About you" shownOn="Founder Profile">
-                <TextField
-                  id="f-name"
-                  label="Your name"
-                  value={profile.name}
-                  onChange={(v) => updateProfile({ name: v })}
-                  onBlur={blur("f-name")}
-                  error={pErr.name}
-                  showError={show("f-name")}
-                  placeholder="e.g. Yusuf K."
-                  autoComplete="name"
-                  maxLength={LIMITS.name}
-                  required
-                />
-                <TextArea
-                  id="f-bio"
-                  label="Short bio"
-                  marker="publish"
-                  hint="One or two sentences about you and what you care about. Not a résumé."
-                  value={profile.bio}
-                  onChange={(v) => updateProfile({ bio: v })}
-                  onBlur={blur("f-bio")}
-                  error={pErr.bio}
-                  showError={show("f-bio")}
-                  max={LIMITS.bio}
-                  rows={3}
-                />
-                <TextField
-                  id="f-loc"
-                  label="Location"
-                  marker="optional"
-                  value={profile.location}
-                  onChange={(v) => updateProfile({ location: v })}
-                  placeholder="e.g. Minneapolis, MN"
-                  autoComplete="address-level2"
-                  maxLength={LIMITS.location}
-                />
-              </Section>
-              <Section
-                title="Links"
-                description="Shown on your profile. Each opens in a new tab."
-                shownOn="Founder Profile"
-              >
-                <TextField
-                  id="f-web"
-                  label="Website"
-                  marker="optional"
-                  value={profile.websiteUrl}
-                  onChange={(v) => updateProfile({ websiteUrl: v })}
-                  onBlur={blur("f-web")}
-                  error={pErr.websiteUrl}
-                  showError={show("f-web")}
-                  placeholder="example.com"
-                  inputMode="url"
-                  autoComplete="url"
-                  maxLength={LIMITS.url}
-                />
-                <TextField
-                  id="f-social"
-                  label="Social link"
-                  marker="optional"
-                  value={profile.socialUrl}
-                  onChange={(v) => updateProfile({ socialUrl: v })}
-                  onBlur={blur("f-social")}
-                  error={pErr.socialUrl}
-                  showError={show("f-social")}
-                  placeholder="e.g. linkedin.com/in/you"
-                  inputMode="url"
-                  maxLength={LIMITS.url}
-                />
-              </Section>
+              <ProfileSections
+                fields={profile}
+                onChange={updateProfile}
+                errors={pErr}
+                ui={ui}
+                photo={
+                  <ImageField
+                    target="profile"
+                    label="Profile photo"
+                    hint="Without a photo, your initials are shown."
+                    name={profile.name}
+                    tone={ws.avatarTone}
+                    url={photoUrl}
+                    onChange={setPhotoUrl}
+                  />
+                }
+              />
               <div className={styles.nav}>
                 <button
                   type="button"
@@ -375,7 +322,7 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
             <PreviewPanel label="Your founder profile" url={`${siteUrl}/founders/${fPreview.slug}`}>
               <div className={styles.previewCard}>
                 <div className={styles.previewHead}>
-                  <Avatar name={profile.name} tone={ws.avatarTone} size={60} />
+                  <Avatar name={profile.name} tone={ws.avatarTone} imageUrl={photoUrl} size={60} />
                   <div>
                     <p className={styles.previewEyebrow}>Founder</p>
                     <p className={styles.previewName}>{fPreview.name}</p>
@@ -435,299 +382,40 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
               </Section>
 
               {includesProject && projectId && (
-                <>
-                  <Section title="Project · The basics" shownOn="Project page and project cards">
-                    <TextField
-                      id="p-name"
-                      label="Project name"
-                      value={project.name}
-                      onChange={(v) => updateProject({ name: v })}
-                      onBlur={blur("p-name")}
-                      error={prErr.name}
-                      showError={show("p-name")}
-                      placeholder="e.g. Northside Coffee Cart"
-                      maxLength={LIMITS.projectName}
-                      required
+                <ProjectSections
+                  fields={project}
+                  onChange={updateProject}
+                  errors={prErr}
+                  ui={ui}
+                  prefix="Project · "
+                  logo={
+                    <ImageField
+                      target={{ projectId }}
+                      label="Logo or image"
+                      name={project.name}
+                      tone={toneFor(projectId)}
+                      url={ws.project?.logoUrl ?? null}
+                      square
                     />
-                    <TextArea
-                      id="p-desc"
-                      label="Short description"
-                      hint="One sentence about what it is. A product, business, service, initiative or idea."
-                      value={project.shortDescription}
-                      onChange={(v) => updateProject({ shortDescription: v })}
-                      onBlur={blur("p-desc")}
-                      error={prErr.shortDescription}
-                      showError={show("p-desc")}
-                      max={LIMITS.shortDescription}
-                      rows={2}
-                      required
-                    />
-                    <ChoiceGroup
-                      id="p-stage"
-                      label="Stage"
-                      hint="Where it is today. Every stage is welcome."
-                      value={project.stage}
-                      onChange={(v) => updateProject({ stage: v })}
-                      onBlur={blur("p-stage")}
-                      error={prErr.stage}
-                      showError={show("p-stage")}
-                      columns={4}
-                      required
-                      options={STAGES.map((s) => ({
-                        value: s,
-                        label: s,
-                        description: STAGE[s].meaning,
-                        swatch: <StageShape stage={s} />,
-                      }))}
-                    />
-                  </Section>
-                  <Section
-                    title="Project · More details"
-                    description="All optional. Leave out anything that doesn’t apply."
-                    shownOn="Project page"
-                  >
-                    <TextField
-                      id="p-cat"
-                      label="Category"
-                      marker="optional"
-                      value={project.category}
-                      onChange={(v) => updateProject({ category: v })}
-                      placeholder="e.g. Food & dining"
-                      maxLength={LIMITS.category}
-                    />
-                    <TextField
-                      id="p-loc"
-                      label="Location or service area"
-                      marker="optional"
-                      value={project.location}
-                      onChange={(v) => updateProject({ location: v })}
-                      placeholder="e.g. Minnesota, or Online"
-                      maxLength={LIMITS.location}
-                    />
-                    <TextField
-                      id="p-site"
-                      label="Website or link"
-                      marker="optional"
-                      value={project.websiteUrl}
-                      onChange={(v) => updateProject({ websiteUrl: v })}
-                      onBlur={blur("p-site")}
-                      error={prErr.websiteUrl}
-                      showError={show("p-site")}
-                      placeholder="example.com"
-                      inputMode="url"
-                      maxLength={LIMITS.url}
-                    />
-                    <TextArea
-                      id="p-about"
-                      label="Additional description"
-                      marker="optional"
-                      hint="Shown as “About” on the project page."
-                      value={project.about}
-                      onChange={(v) => updateProject({ about: v })}
-                      max={LIMITS.about}
-                      rows={4}
-                    />
-                  </Section>
-                </>
+                  }
+                />
               )}
 
               {includesOpp && oppId && opp && (
-                <>
-                  <Section
-                    title="Opportunity · The basics"
-                    description={
-                      path === "both"
-                        ? `This opportunity will be linked to ${project.name.trim() || "your project"}. You can change that later.`
-                        : "Shown on your founder profile. You can link it to a project later."
-                    }
-                    shownOn="Opportunity page and cards"
-                  >
-                    <TextField
-                      id="o-title"
-                      label="Title"
-                      hint="Say who or what you’re looking for."
-                      value={opp.title}
-                      onChange={(v) => updateOpp({ title: v })}
-                      onBlur={blur("o-title")}
-                      error={oErr.title}
-                      showError={show("o-title")}
-                      placeholder="e.g. Weekend helper for a coffee cart"
-                      maxLength={LIMITS.title}
-                      required
-                    />
-                    <ChoiceGroup
-                      id="o-cat"
-                      label="Category"
-                      value={opp.category}
-                      onChange={(v) => updateOpp({ category: v })}
-                      onBlur={blur("o-cat")}
-                      error={oErr.category}
-                      showError={show("o-cat")}
-                      required
-                      options={CATEGORIES.map((c) => ({
-                        value: c,
-                        label: c,
-                        swatch: <Swatch color={CATEGORY_STYLE[c].bg} />,
-                      }))}
-                    />
-                  </Section>
-                  <Section
-                    title="Opportunity · The three questions"
-                    description="These make up the main part of your opportunity page."
-                    shownOn="Opportunity page"
-                  >
-                    <TextArea
-                      id="o-what"
-                      label="1. What is the opportunity?"
-                      hint="What you’re looking for or offering."
-                      value={opp.what}
-                      onChange={(v) => updateOpp({ what: v })}
-                      onBlur={blur("o-what")}
-                      error={oErr.what}
-                      showError={show("o-what")}
-                      max={LIMITS.answer}
-                      required
-                    />
-                    <TextArea
-                      id="o-involve"
-                      label="2. What does participation involve?"
-                      hint="Time, responsibilities and next steps."
-                      value={opp.involve}
-                      onChange={(v) => updateOpp({ involve: v })}
-                      onBlur={blur("o-involve")}
-                      error={oErr.involve}
-                      showError={show("o-involve")}
-                      max={LIMITS.answer}
-                      required
-                    />
-                    <TextArea
-                      id="o-gain"
-                      label="3. What does someone receive or gain?"
-                      hint="Its first sentence is shown on cards as “You receive”."
-                      value={opp.gain}
-                      onChange={(v) => updateOpp({ gain: v })}
-                      onBlur={blur("o-gain")}
-                      error={oErr.gain}
-                      showError={show("o-gain")}
-                      max={LIMITS.answer}
-                      required
-                    />
-                  </Section>
-                  <Section
-                    title="Opportunity · Compensation"
-                    description="Shown on the page next to your answer above, using exactly this wording."
-                    shownOn="Opportunity page, cards, Respond card"
-                  >
-                    <ChoiceGroup
-                      id="o-pay"
-                      label="How is this compensated?"
-                      value={opp.compensation}
-                      onChange={(v) => updateOpp({ compensation: v })}
-                      onBlur={blur("o-pay")}
-                      error={oErr.compensation}
-                      showError={show("o-pay")}
-                      columns={2}
-                      required
-                      options={COMPENSATIONS.map((c) => ({
-                        value: c,
-                        label: c,
-                        description: COMPENSATION[c].definition,
-                        swatch: <Swatch color={COMPENSATION[c].swatch} round />,
-                      }))}
-                    />
-                  </Section>
-                  <Section
-                    title="Opportunity · Where and when"
-                    description="Optional. Leave these out if they don’t apply."
-                    shownOn="Opportunity page and cards"
-                  >
-                    <ChoiceGroup
-                      id="o-loctype"
-                      label="Remote or in person"
-                      marker="optional"
-                      value={opp.locationType}
-                      onChange={(v) => updateOpp({ locationType: v })}
-                      columns={2}
-                      allowClear
-                      options={[
-                        { value: "remote", label: "Remote" },
-                        { value: "in_person", label: "In person" },
-                      ]}
-                    />
-                    {opp.locationType === "in_person" && (
-                      <TextField
-                        id="o-loctext"
-                        label="City or area"
-                        marker="optional"
-                        value={opp.locationText}
-                        onChange={(v) => updateOpp({ locationText: v })}
-                        placeholder="e.g. North Minneapolis"
-                        maxLength={LIMITS.location}
-                      />
-                    )}
-                    <TextField
-                      id="o-deadline"
-                      label="Deadline"
-                      marker="optional"
-                      type="date"
-                      hint="Shown as “Closes …” on the page."
-                      value={opp.deadline}
-                      onChange={(v) => updateOpp({ deadline: v })}
-                    />
-                  </Section>
-                  <Section
-                    title="Opportunity · How people respond"
-                    description="Responses go straight to you. Fursah House doesn’t receive them."
-                    shownOn="Respond button"
-                  >
-                    <ChoiceGroup
-                      id="o-resptype"
-                      label="Response method"
-                      value={opp.responseType}
-                      onChange={(v) =>
-                        updateOpp({
-                          responseType: v as "email" | "link",
-                          responseDestination: v === "email" ? ws.user.email : "",
-                        })
-                      }
-                      columns={2}
-                      required
-                      options={[
-                        {
-                          value: "email",
-                          label: "Email",
-                          description: "Opens the visitor’s email app",
-                        },
-                        { value: "link", label: "Link", description: "A form or page you choose" },
-                      ]}
-                    />
-                    <TextField
-                      id="o-resp"
-                      label={
-                        opp.responseType === "email" ? "Email for responses" : "Link for responses"
-                      }
-                      type={opp.responseType === "email" ? "email" : "text"}
-                      inputMode={opp.responseType === "email" ? "email" : "url"}
-                      hint={
-                        opp.responseType === "email"
-                          ? "For now, responses by email go to the address you log in with. Other addresses will be possible once they can be verified."
-                          : "Visitors open this link in a new tab."
-                      }
-                      value={opp.responseDestination}
-                      onChange={(v) => updateOpp({ responseDestination: v })}
-                      onBlur={blur("o-resp")}
-                      error={oErr.responseDestination}
-                      showError={show("o-resp")}
-                      placeholder={
-                        opp.responseType === "email"
-                          ? "name@example.com"
-                          : "forms.example.com/apply"
-                      }
-                      maxLength={LIMITS.url}
-                      required
-                    />
-                  </Section>
-                </>
+                <OpportunitySections
+                  fields={opp}
+                  onChange={updateOpp}
+                  errors={oErr}
+                  ui={ui}
+                  prefix="Opportunity · "
+                  basicsDescription={
+                    path === "both"
+                      ? `This opportunity will be linked to ${project.name.trim() || "your project"}. You can change that later.`
+                      : "Shown on your founder profile. You can link it to a project later."
+                  }
+                  accountEmail={ws.user.email}
+                  allowedEmails={allowedEmails}
+                />
               )}
 
               <div className={`${styles.nav} ${styles.navSplit}`}>
@@ -814,46 +502,6 @@ function PageHeading({ title, lead }: { title: string; lead: string }) {
       <h1 className={styles.h1}>{title}</h1>
       <p className={styles.lead}>{lead}</p>
     </div>
-  );
-}
-
-function Section({
-  title,
-  description,
-  shownOn,
-  children,
-}: {
-  title?: string;
-  description?: string;
-  shownOn?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={styles.section}>
-      {(title || shownOn) && (
-        <div className={styles.sectionHead}>
-          {title && <h2 className={styles.sectionTitle}>{title}</h2>}
-          {shownOn && (
-            <span className={styles.shownOn}>
-              <span aria-hidden="true" className={styles.shownDot} />
-              Shown on: {shownOn}
-            </span>
-          )}
-        </div>
-      )}
-      {description && <p className={styles.sectionDesc}>{description}</p>}
-      {children}
-    </section>
-  );
-}
-
-function Swatch({ color, round }: { color: string; round?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={styles.swatch}
-      style={{ background: color, borderRadius: round ? "50%" : 3 }}
-    />
   );
 }
 

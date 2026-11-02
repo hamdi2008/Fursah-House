@@ -27,6 +27,7 @@ export function previewFounder(
   f: ProfileFields,
   avatarTone: number,
   slug?: string | null,
+  photoUrl?: string | null,
 ): PublicFounder {
   return {
     id: "preview",
@@ -37,10 +38,16 @@ export function previewFounder(
     websiteUrl: link(f.websiteUrl),
     socialUrl: link(f.socialUrl),
     avatarTone,
+    photoUrl,
   };
 }
 
-export function previewProject(id: string, p: ProjectFields, founderSlug: string): PublicProject {
+export function previewProject(
+  id: string,
+  p: ProjectFields,
+  founderSlug: string,
+  logoUrl?: string | null,
+): PublicProject {
   return {
     id,
     slug: previewSlug(p.name, "your-project"),
@@ -53,6 +60,7 @@ export function previewProject(id: string, p: ProjectFields, founderSlug: string
     location: p.location.trim(),
     websiteUrl: link(p.websiteUrl),
     about: p.about.trim(),
+    logoUrl,
   };
 }
 

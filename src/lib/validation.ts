@@ -99,20 +99,20 @@ export type OpportunityFields = {
 };
 
 /**
- * `accountEmail`: in M1 an email response destination must be the founder's own verified login
- * email. Verified alternative addresses arrive in M3.
+ * `allowedEmails`: addresses this founder may show publicly: the login email plus any
+ * alternative address verified through its emailed link.
  */
 export function opportunityErrors(
   o: OpportunityFields,
-  accountEmail: string,
+  allowedEmails: string[],
 ): Errors<keyof OpportunityFields> {
   const d = o.responseDestination.trim();
   let resp: string | undefined;
   if (!d) resp = "Add an email address or link for responses.";
   else if (o.responseType === "email") {
     if (!isEmail(d)) resp = "Enter a full email address, like name@example.com.";
-    else if (d.toLowerCase() !== accountEmail.toLowerCase())
-      resp = `For now, use the email you log in with (${accountEmail}) or choose Link.`;
+    else if (!allowedEmails.some((e) => e.toLowerCase() === d.toLowerCase()))
+      resp = "Verify this address before publishing. We’ll email it a link.";
   } else if (!isUrl(d)) resp = "Enter a full web address, like forms.example.com/apply.";
 
   return {

@@ -1,9 +1,71 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CancelDeletionButton } from "@/components/dashboard/Controls";
+import { AccountMenu } from "@/components/dashboard/AccountMenu";
+import { DashNav } from "@/components/dashboard/DashNav";
+import styles from "@/components/dashboard/Dashboard.module.css";
+import { AppHeader } from "@/components/layout/AppHeader";
+import { getDashboard } from "@/lib/data/dashboard";
+import { publicEnv } from "@/lib/env";
 import { NOINDEX } from "@/lib/seo";
 
-// Account pages are never indexed, whatever the site-wide setting.
-export const metadata: Metadata = { robots: NOINDEX };
+export const metadata: Metadata = { title: "Dashboard", robots: NOINDEX };
 
-export default function PrivateLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+  const d = await getDashboard();
+  const isPublic =
+    d.setupDone && !!d.slug && !d.presenceHidden && !d.restricted && !d.deletionRequested;
+  const publicUrl = isPublic ? `${publicEnv().siteUrl}/founders/${d.slug}` : null;
+  return (
+    <>
+      <AppHeader>
+        {publicUrl && (
+          <a
+            href={publicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.headerLink}
+          >
+            View public profile <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        <AccountMenu
+          email={d.user.email}
+          name={d.profile.draft.fields.name}
+          tone={d.avatarTone}
+          photoUrl={d.profile.photoUrl}
+          publicUrl={publicUrl}
+        />
+      </AppHeader>
+      <main id="main" tabIndex={-1} className={styles.main}>
+        {d.deletionRequested && (
+          <div className={styles.alert} role="note">
+            <p>
+              <strong>You asked us to delete your account.</strong> Your public pages have been
+              taken down. Until it&rsquo;s permanently deleted, you can change your mind.
+            </p>
+            <CancelDeletionButton />
+          </div>
+        )}
+        {d.restricted && (
+          <div className={styles.alert} role="note">
+            <p>
+              <strong>Your account is restricted.</strong> Your pages are hidden and you can&rsquo;t
+              publish right now. Check your email for the reason and how to ask us to reconsider.
+            </p>
+          </div>
+        )}
+        {d.presenceHidden && !d.deletionRequested && (
+          <div className={styles.notice} role="note">
+            <p>
+              <strong>Your public pages are hidden.</strong> Nothing is deleted.{" "}
+              <Link href="/dashboard/settings">Show them again in Account settings</Link>.
+            </p>
+          </div>
+        )}
+        <DashNav />
+        {children}
+      </main>
+    </>
+  );
 }

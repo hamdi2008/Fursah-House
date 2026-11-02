@@ -39,7 +39,7 @@ export function FounderProfileView({
       />
       <div className={styles.profileGrid}>
         <aside className={styles.founderPanel} aria-label="About this founder">
-          <Avatar name={f.name} tone={f.avatarTone} size={92} />
+          <Avatar name={f.name} tone={f.avatarTone} imageUrl={f.photoUrl} size={92} />
           <div>
             <Eyebrow>Founder</Eyebrow>
             <h1 className={styles.h1Profile}>{f.name}</h1>

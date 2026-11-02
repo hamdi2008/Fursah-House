@@ -82,7 +82,17 @@ export function CompensationPill({ compensation }: { compensation: Compensation 
   );
 }
 
-export function Avatar({ name, tone, size = 56 }: { name: string; tone: number; size?: number }) {
+export function Avatar({
+  name,
+  tone,
+  imageUrl,
+  size = 56,
+}: {
+  name: string;
+  tone: number;
+  imageUrl?: string | null;
+  size?: number;
+}) {
   const [bg, fg] = TONES[tone % TONES.length];
   return (
     <span
@@ -96,12 +106,28 @@ export function Avatar({ name, tone, size = 56 }: { name: string; tone: number; 
         fontSize: Math.round(size * 0.36),
       }}
     >
-      {initials(name) || "?"}
+      {imageUrl ? (
+        // Published media from our own storage, already resized server-side.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt="" className={styles.image} />
+      ) : (
+        initials(name) || "?"
+      )}
     </span>
   );
 }
 
-export function Monogram({ name, tone, size = 48 }: { name: string; tone: number; size?: number }) {
+export function Monogram({
+  name,
+  tone,
+  imageUrl,
+  size = 48,
+}: {
+  name: string;
+  tone: number;
+  imageUrl?: string | null;
+  size?: number;
+}) {
   const [bg, fg] = TONES[tone % TONES.length];
   return (
     <span
@@ -115,7 +141,13 @@ export function Monogram({ name, tone, size = 48 }: { name: string; tone: number
         fontSize: Math.round(size * 0.34),
       }}
     >
-      {initials(name) || "?"}
+      {imageUrl ? (
+        // Published media from our own storage, already resized server-side.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt="" className={styles.image} />
+      ) : (
+        initials(name) || "?"
+      )}
     </span>
   );
 }

@@ -9,6 +9,7 @@ export type Database = {
           founder_id: string;
           location: string;
           name: string;
+          photo_path: string | null;
           social_url: string;
           updated_at: string;
           version: number;
@@ -20,6 +21,7 @@ export type Database = {
           founder_id: string;
           location?: string;
           name?: string;
+          photo_path?: string | null;
           social_url?: string;
           updated_at?: string;
           version?: number;
@@ -30,6 +32,7 @@ export type Database = {
           founder_id?: string;
           location?: string;
           name?: string;
+          photo_path?: string | null;
           social_url?: string;
           updated_at?: string;
           version?: number;
@@ -59,6 +62,7 @@ export type Database = {
           id: string;
           location: string;
           name: string;
+          photo_path: string | null;
           published_at: string;
           social_url: string;
           website_url: string;
@@ -70,6 +74,7 @@ export type Database = {
           id?: string;
           location: string;
           name: string;
+          photo_path?: string | null;
           published_at?: string;
           social_url: string;
           website_url: string;
@@ -80,6 +85,7 @@ export type Database = {
           id?: string;
           location?: string;
           name?: string;
+          photo_path?: string | null;
           published_at?: string;
           social_url?: string;
           website_url?: string;
@@ -247,6 +253,43 @@ export type Database = {
             columns: ["published_revision_id"];
             isOneToOne: false;
             referencedRelation: "opportunity_revisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      opportunity_daily_stats: {
+        Row: {
+          day: string;
+          opportunity_id: string;
+          respond_clicks: number;
+          views: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          day?: string;
+          opportunity_id: string;
+          respond_clicks?: number;
+          views?: number;
+        };
+        Update: {
+          day?: string;
+          opportunity_id?: string;
+          respond_clicks?: number;
+          views?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_daily_stats_opportunity_id_fkey";
+            columns: ["opportunity_id"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "opportunity_daily_stats_opportunity_id_fkey";
+            columns: ["opportunity_id"];
+            isOneToOne: false;
+            referencedRelation: "public_opportunities";
             referencedColumns: ["id"];
           },
         ];
@@ -431,6 +474,7 @@ export type Database = {
           category: string;
           founder_id: string;
           location: string;
+          logo_path: string | null;
           name: string;
           project_id: string;
           short_description: string;
@@ -445,6 +489,7 @@ export type Database = {
           category?: string;
           founder_id: string;
           location?: string;
+          logo_path?: string | null;
           name?: string;
           project_id: string;
           short_description?: string;
@@ -458,6 +503,7 @@ export type Database = {
           category?: string;
           founder_id?: string;
           location?: string;
+          logo_path?: string | null;
           name?: string;
           project_id?: string;
           short_description?: string;
@@ -490,6 +536,7 @@ export type Database = {
           founder_id: string;
           id: string;
           location: string;
+          logo_path: string | null;
           name: string;
           project_id: string;
           published_at: string;
@@ -504,6 +551,7 @@ export type Database = {
           founder_id: string;
           id?: string;
           location: string;
+          logo_path?: string | null;
           name: string;
           project_id: string;
           published_at?: string;
@@ -517,6 +565,7 @@ export type Database = {
           founder_id?: string;
           id?: string;
           location?: string;
+          logo_path?: string | null;
           name?: string;
           project_id?: string;
           published_at?: string;
@@ -607,6 +656,7 @@ export type Database = {
           id: string;
           location: string;
           name: string;
+          photo_path: string | null;
           search_text: string | null;
           slug: string | null;
           social_url: string;
@@ -672,6 +722,7 @@ export type Database = {
           founder_slug: string | null;
           id: string;
           location: string;
+          logo_path: string | null;
           name: string;
           search_text: string | null;
           short_description: string;
@@ -706,7 +757,12 @@ export type Database = {
           project_id: string;
         }[];
       };
+      confirm_response_email: { Args: { p_token_hash: string }; Returns: string };
+      create_opportunity_draft: { Args: { p_project_id: string }; Returns: string };
+      create_project_draft: { Args: Record<PropertyKey, never>; Returns: string };
+      delete_draft: { Args: { p_id: string; p_kind: string }; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_verified_response_emails: { Args: Record<PropertyKey, never>; Returns: string[] };
       publish_first: {
         Args: { p_opportunity_id: string; p_project_id: string };
         Returns: {
@@ -715,7 +771,18 @@ export type Database = {
           project_slug: string;
         }[];
       };
+      publish_opportunity: { Args: { p_opportunity_id: string }; Returns: string };
+      publish_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
+      publish_project: { Args: { p_project_id: string }; Returns: string };
       record_email_verification: { Args: Record<PropertyKey, never>; Returns: string };
+      record_opportunity_event: {
+        Args: { p_kind: string; p_opportunity_id: string };
+        Returns: undefined;
+      };
+      request_response_email_verification: {
+        Args: { p_email: string; p_token_hash: string };
+        Returns: string;
+      };
       save_opportunity_draft: {
         Args: {
           p_category: string;
@@ -769,7 +836,13 @@ export type Database = {
           version: number;
         }[];
       };
+      set_deletion_requested: { Args: { p_requested: boolean }; Returns: undefined };
       set_onboarding_step: { Args: { p_step: number }; Returns: undefined };
+      set_opportunity_status: { Args: { p_id: string; p_status: string }; Returns: undefined };
+      set_presence_hidden: { Args: { p_hidden: boolean }; Returns: undefined };
+      set_profile_photo: { Args: { p_path: string }; Returns: undefined };
+      set_project_logo: { Args: { p_path: string; p_project_id: string }; Returns: undefined };
+      unpublish_item: { Args: { p_id: string; p_kind: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

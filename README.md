@@ -28,7 +28,11 @@ Mailpit to find the verification email. After changing `supabase/config.toml` or
 restart Supabase (`npm run db:stop && npm run db:start`). `npm run db:reset` rebuilds the local database and
 loads `supabase/seed.sql` (sample listings, local only).
 
-Search indexing is off until launch: set `ALLOW_INDEXING=true` only in production, after approval.
+Search indexing is off until launch: set `ALLOW_INDEXING=true` only in production, after approval (robots.txt
+is generated at build time, so set it before building).
+
+Server-only settings in `.env.local` (see `.env.example`): `SUPABASE_SECRET_KEY` (copies published images to the
+public bucket, nothing else) and `MAILPIT_URL` (local email). Production email uses `RESEND_API_KEY` + `EMAIL_FROM`.
 
 ## Checks
 

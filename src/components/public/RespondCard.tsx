@@ -1,5 +1,6 @@
 "use client";
 
+import { trackRespond } from "@/lib/track";
 import { useEffect, useState } from "react";
 import {
   CATEGORY_STYLE,
@@ -105,6 +106,7 @@ export function RespondCard({
               className={`btn btn-primary ${styles.respondButton}`}
               href={href}
               {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              onClick={() => trackRespond(o.id)}
             >
               Respond to Opportunity <span aria-hidden="true">↗</span>
               <span className="visually-hidden">

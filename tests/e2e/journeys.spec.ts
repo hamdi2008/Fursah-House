@@ -96,12 +96,13 @@ test("Journey D: a founder publishes an opportunity without a project", async ({
   await page.getByLabel("3. What does someone receive or gain?").fill("Free pastries. And coffee.");
   await page.getByRole("radio", { name: /^Other benefit/ }).check();
 
-  // Only the verified login email may be shown publicly in M1.
+  // A different address must be confirmed before it can be shown; the login email works straight away.
   const resp = page.getByLabel("Email for responses");
   await expect(resp).toHaveValue(email);
   await resp.fill("someone-else@example.test");
-  await resp.blur();
-  await expect(page.getByText(/For now, use the email you log in with/)).toBeVisible();
+  await expect(
+    page.getByText("Confirm someone-else@example.test before it’s shown."),
+  ).toBeVisible();
   await resp.fill(email);
   await expectSaved(page);
 

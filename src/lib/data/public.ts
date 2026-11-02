@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Category, Compensation, OpportunityStatus, Stage } from "@/lib/content";
+import { publicMediaUrl } from "@/lib/media/urls";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -21,6 +22,7 @@ export type PublicFounder = {
   websiteUrl: string;
   socialUrl: string;
   avatarTone: number;
+  photoUrl?: string | null;
 };
 
 export type PublicProject = {
@@ -35,6 +37,7 @@ export type PublicProject = {
   location: string;
   websiteUrl: string;
   about: string;
+  logoUrl?: string | null;
 };
 
 export type PublicOpportunity = {
@@ -73,6 +76,7 @@ export const founder = (r: FounderRow): PublicFounder => ({
   websiteUrl: r.website_url ?? "",
   socialUrl: r.social_url ?? "",
   avatarTone: r.avatar_tone ?? 0,
+  photoUrl: publicMediaUrl(r.photo_path),
 });
 
 export const project = (r: ProjectRow): PublicProject => ({
@@ -87,6 +91,7 @@ export const project = (r: ProjectRow): PublicProject => ({
   location: r.location ?? "",
   websiteUrl: r.website_url ?? "",
   about: r.about ?? "",
+  logoUrl: publicMediaUrl(r.logo_path),
 });
 
 export const opportunity = (r: OpportunityRow): PublicOpportunity => ({

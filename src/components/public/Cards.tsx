@@ -88,7 +88,12 @@ export function ProjectCard({
 }) {
   return (
     <article className={`${styles.card} ${layout === "row" ? styles.projectRow : ""}`}>
-      <Monogram name={p.name} tone={toneFor(p.id)} size={layout === "row" ? 56 : 48} />
+      <Monogram
+        name={p.name}
+        tone={toneFor(p.id)}
+        imageUrl={p.logoUrl}
+        size={layout === "row" ? 56 : 48}
+      />
       <div className={styles.projectMain}>
         <h3 className={styles.title}>
           <MaybeLink href={`/projects/${p.slug}`} preview={preview} className={styles.stretched}>
@@ -122,7 +127,7 @@ export function FounderCard({
   return (
     <article className={styles.card}>
       <div className={styles.founderHead}>
-        <Avatar name={f.name} tone={f.avatarTone} size={52} />
+        <Avatar name={f.name} tone={f.avatarTone} imageUrl={f.photoUrl} size={52} />
         <div>
           <h3 className={styles.title}>
             <MaybeLink href={`/founders/${f.slug}`} preview={preview} className={styles.stretched}>

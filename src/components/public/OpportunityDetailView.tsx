@@ -15,6 +15,7 @@ import { OpportunityCard, opportunityLocation } from "./Cards";
 import { Breadcrumbs, KeepExploring } from "./Common";
 import { MobileRespondBar } from "./MobileRespondBar";
 import { RespondCard } from "./RespondCard";
+import { ViewTracker } from "./ViewTracker";
 import styles from "./Detail.module.css";
 
 const QUESTIONS = [
@@ -161,7 +162,12 @@ export function OpportunityDetailView({
         <div className={styles.behind}>
           <article className={styles.personCard}>
             <div className={styles.personHead}>
-              <Avatar name={founder.name} tone={founder.avatarTone} size={52} />
+              <Avatar
+                name={founder.name}
+                tone={founder.avatarTone}
+                imageUrl={founder.photoUrl}
+                size={52}
+              />
               <div>
                 <Eyebrow>Founder</Eyebrow>
                 <p className={styles.personName}>{founder.name}</p>
@@ -216,6 +222,7 @@ export function OpportunityDetailView({
 
       {!preview && <KeepExploring />}
       {!preview && <MobileRespondBar opportunity={o} />}
+      {!preview && <ViewTracker opportunityId={o.id} />}
     </div>
   );
 }
