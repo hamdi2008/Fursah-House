@@ -72,7 +72,7 @@ export function ContentActions({
             lines: [
               `We removed “${item.name}” from public view.`,
               "Reason: {reason}",
-              "Nothing has been deleted. You can still see it in your dashboard.",
+              "If you think this was a mistake, you can ask us to reconsider. (Button: Request reconsideration)",
             ],
           }}
         />
@@ -191,7 +191,7 @@ export function AccountActions({
             lines: [
               "Your profile and published content are hidden while your account is restricted.",
               "Reason: {reason}",
-              "You can still sign in, but you can’t publish.",
+              "If you think this was a mistake, you can ask us to reconsider. (Button: Request reconsideration)",
             ],
           }}
         />

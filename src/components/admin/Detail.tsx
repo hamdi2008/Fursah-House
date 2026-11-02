@@ -73,6 +73,7 @@ const DECISION_LABEL: Record<string, string> = {
   restrict_account: "Account restricted",
   reinstate_account: "Account reinstated",
   release_hold: "Released from review",
+  uphold_appeal: "Reconsideration: decision upheld",
 };
 
 export function DecisionsPanel({ decisions }: { decisions: DecisionRow[] }) {
@@ -85,7 +86,11 @@ export function DecisionsPanel({ decisions }: { decisions: DecisionRow[] }) {
           {decisions.map((d) => (
             <li key={d.id}>
               <p>
-                <strong>{DECISION_LABEL[d.action] ?? d.action}</strong> · {formatWhen(d.created_at)}
+                <strong>
+                  {DECISION_LABEL[d.action] ?? d.action}
+                  {d.reverses_decision_id && " (reconsideration reversed the decision)"}
+                </strong>{" "}
+                · {formatWhen(d.created_at)}
               </p>
               <p className={styles.small}>Reason: {d.founder_reason}</p>
               {d.internal_note && <p className={styles.small}>Internal note: {d.internal_note}</p>}

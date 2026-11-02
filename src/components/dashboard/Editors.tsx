@@ -340,6 +340,7 @@ export function ProjectEditor({
             blocked={common.blocked}
             flush={save.flush}
             held={project.held}
+            removed={project.removed}
           />
           <PreviewBox
             label="Project card"
@@ -458,6 +459,7 @@ export function OpportunityEditor({
             blocked={common.blocked}
             flush={save.flush}
             held={opportunity.held}
+            removed={opportunity.removed}
           />
           <PreviewBox
             label="Opportunity card"

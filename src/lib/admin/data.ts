@@ -21,6 +21,7 @@ export type ReportRow = Tables<"reports">;
 export type HoldRow = Tables<"publishing_holds">;
 export type DecisionRow = Tables<"moderation_decisions">;
 export type ActivityRow = Tables<"admin_activity">;
+export type AppealRow = Tables<"appeals">;
 type Kind = "founder" | "project" | "opportunity";
 
 export type AdminFounder = {
@@ -106,6 +107,7 @@ const loadAll = cache(async () => {
     supabase.from("public_opportunities").select("id"),
     supabase.rpc("admin_founder_accounts"),
     supabase.rpc("admin_draft_titles"),
+    supabase.from("appeals").select("*").order("created_at", { ascending: false }),
   ] as const);
   const failed = all.find((r) => r.error);
   if (failed?.error) throw new Error(`Admin data failed to load: ${failed.error.message}`);
@@ -124,6 +126,7 @@ const loadAll = cache(async () => {
     pubOpps,
     accounts,
     drafts,
+    appeals,
   ] = all.map((r) => r.data ?? []) as [
     Tables<"founders">[],
     Tables<"founder_profile_revisions">[],
@@ -139,6 +142,7 @@ const loadAll = cache(async () => {
     { id: string }[],
     { id: string; email: string; created_at: string; last_sign_in_at: string | null }[],
     { kind: string; id: string; founder_id: string; title: string; updated_at: string }[],
+    AppealRow[],
   ];
 
   const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
@@ -288,6 +292,7 @@ const loadAll = cache(async () => {
     opportunities: oppList.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
     holds,
     reports,
+    appeals,
   };
 });
 
@@ -326,10 +331,53 @@ export const getMetrics = cache(async () => {
   return data as Record<string, number>;
 });
 
-/** Counts for the sidebar badge: open reports plus held items. */
+export const OPEN_APPEAL = new Set(["received", "under_review"]);
+
+/** Counts for the sidebar badge: open reports, held items and open reconsideration requests. */
 export async function needsActionCount() {
   const data = await getAdminData();
-  return data.reports.filter((r) => OPEN_REPORT.has(r.status)).length + data.holds.length;
+  return (
+    data.reports.filter((r) => OPEN_REPORT.has(r.status)).length +
+    data.holds.length +
+    data.appeals.filter((a) => OPEN_APPEAL.has(a.status)).length
+  );
+}
+
+export async function getDecision(id: string) {
+  await requireAdmin();
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("moderation_decisions").select("*").eq("id", id).single();
+  return data;
+}
+
+/** Is this decision still the newest on its axis with its effect applied? (Reversal guard.) */
+export async function decisionInEffect(data: AdminData, d: DecisionRow) {
+  if (d.action === "remove_content") {
+    const item = [...data.projects, ...data.opportunities].find((i) => i.id === d.target_id);
+    if (!item?.removed) return false;
+  }
+  const newer = (await getDecisions(d.target_type, d.target_id)).find(
+    (x) =>
+      x.seq > d.seq &&
+      (d.action === "remove_content"
+        ? x.action === "restore_content" || x.action === "remove_content"
+        : x.action === "reinstate_account" || x.action === "restrict_account"),
+  );
+  if (newer) return false;
+  if (d.action === "restrict_account")
+    return !!data.founders.find((f) => f.id === d.target_id)?.restricted;
+  return true;
+}
+
+export async function getAppealEvents(appealId: string) {
+  await requireAdmin();
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("appeal_events")
+    .select("*")
+    .eq("appeal_id", appealId)
+    .order("at", { ascending: false });
+  return data ?? [];
 }
 
 export async function getDecisions(type: string, id: string) {

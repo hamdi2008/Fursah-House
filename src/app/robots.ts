@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
         "/reset",
         "/verify",
         "/verified",
+        "/reconsider",
       ],
     },
     sitemap: `${publicEnv().siteUrl}/sitemap.xml`,

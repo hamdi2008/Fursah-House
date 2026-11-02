@@ -1,7 +1,15 @@
 import styles from "./Dashboard.module.css";
 
 export type BadgeKind =
-  "draft" | "published" | "unpublished" | "open" | "paused" | "closed" | "changes" | "review";
+  | "draft"
+  | "published"
+  | "unpublished"
+  | "open"
+  | "paused"
+  | "closed"
+  | "changes"
+  | "review"
+  | "removed";
 
 const LABEL: Record<BadgeKind, string> = {
   draft: "Draft",
@@ -12,6 +20,7 @@ const LABEL: Record<BadgeKind, string> = {
   closed: "Closed",
   changes: "Unpublished changes",
   review: "In review",
+  removed: "Removed",
 };
 
 /** Status is never colour alone: every badge has a text label (and a glyph where approved). */

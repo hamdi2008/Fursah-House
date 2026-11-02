@@ -1,10 +1,10 @@
-import type { AdminData, ReportRow } from "@/lib/admin/data";
+import type { AdminData, AppealRow, ReportRow } from "@/lib/admin/data";
 import { targetHref, targetLabel } from "@/lib/admin/data";
 import { HOLD_LABEL, REASON_LABEL } from "@/components/admin/Bits";
 
 export type AttentionItem = {
   key: string;
-  source: "visitor" | "auto";
+  source: "visitor" | "auto" | "reconsideration";
   status: string;
   title: string;
   meta: string;
@@ -37,7 +37,28 @@ export function reportItem(data: AdminData, r: ReportRow): AttentionItem {
   };
 }
 
-/** Open reports and held publications, important first, then newest. */
+const DECISION_NOUN: Record<string, string> = {
+  project: "project removed",
+  opportunity: "opportunity removed",
+  founder: "account restricted",
+};
+
+export function appealItem(data: AdminData, a: AppealRow): AttentionItem {
+  const founder = data.founders.find((f) => f.id === a.founder_id);
+  return {
+    key: a.id,
+    source: "reconsideration",
+    status: a.status,
+    title: `C-${a.number} · Request to reconsider: ${DECISION_NOUN[a.target_type] ?? "decision"}`,
+    meta: `${founder?.name ?? "Founder"} · ${targetLabel(data, a.target_type, a.target_id)}`,
+    at: a.created_at,
+    href: `/admin/reconsideration/${a.id}`,
+    cta: a.status === "under_review" ? "Continue" : a.status === "received" ? "Review" : "Open",
+    important: false,
+  };
+}
+
+/** Open reports, held publications and reconsideration requests, important first, then newest. */
 export function attentionItems(data: AdminData): AttentionItem[] {
   const reports = data.reports
     .filter((r) => r.status === "new" || r.status === "in_review")
@@ -56,7 +77,10 @@ export function attentionItems(data: AdminData): AttentionItem[] {
       important: false,
     };
   });
-  return [...reports, ...holds].sort(
+  const appeals = data.appeals
+    .filter((a) => a.status === "received" || a.status === "under_review")
+    .map((a) => appealItem(data, a));
+  return [...reports, ...holds, ...appeals].sort(
     (a, b) => Number(b.important) - Number(a.important) || b.at.localeCompare(a.at),
   );
 }

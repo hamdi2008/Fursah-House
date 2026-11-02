@@ -21,7 +21,8 @@ export async function connectionFingerprint(): Promise<string> {
     .digest("hex");
 }
 
-export type LimitedAction = "signup" | "report" | "track" | "verify_send" | "admin_signin";
+export type LimitedAction =
+  "signup" | "report" | "track" | "verify_send" | "admin_signin" | "appeal";
 
 /** True if the action is allowed (and counts it). Fails closed if the check itself fails. */
 export async function withinRateLimit(action: LimitedAction, subject: string): Promise<boolean> {

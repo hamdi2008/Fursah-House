@@ -10,7 +10,7 @@ import {
   SourceBadge,
 } from "@/components/admin/Bits";
 import { getAdminData } from "@/lib/admin/data";
-import { attentionItems, reportItem, type AttentionItem } from "../attention";
+import { appealItem, attentionItems, reportItem, type AttentionItem } from "../attention";
 
 export const metadata: Metadata = { title: "Reports & Moderation" };
 
@@ -20,11 +20,13 @@ const TABS = [
   { key: "in_review", label: "In review" },
   { key: "resolved", label: "Resolved" },
   { key: "dismissed", label: "Dismissed" },
+  { key: "reconsideration", label: "Reconsideration" },
 ];
 const SOURCES = [
   { key: "all", label: "All sources" },
   { key: "visitor", label: "Visitor reports" },
   { key: "auto", label: "Automated flags" },
+  { key: "reconsideration", label: "Reconsideration" },
 ];
 
 export default async function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
@@ -36,7 +38,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
   const byTab = (key: string): AttentionItem[] =>
     key === "needs"
       ? attentionItems(data)
-      : data.reports.filter((r) => r.status === key).map((r) => reportItem(data, r));
+      : key === "reconsideration"
+        ? data.appeals.map((a) => appealItem(data, a))
+        : data.reports.filter((r) => r.status === key).map((r) => reportItem(data, r));
   const rows = byTab(tab).filter((i) => source === "all" || i.source === source);
   const href = (t: string, s: string) => {
     const p = new URLSearchParams();
@@ -50,7 +54,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
     <>
       <PageHead
         title="Reports & Moderation"
-        lead="Visitor reports and automated flags. Report status and content decisions are separate."
+        lead="Visitor reports, automated flags and reconsideration requests. Report status and content decisions are separate."
       />
       <div className={styles.toolbar}>
         <ul className={styles.chips} aria-label="Report status">

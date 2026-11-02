@@ -1,0 +1,61 @@
+.decision {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--cream);
+}
+
+.decision p,
+.reason {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.what {
+  margin-bottom: 6px !important;
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.label {
+  display: block;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--cream);
+  font: inherit;
+  resize: vertical;
+}
+
+.textarea[aria-invalid="true"] {
+  border: 2px solid var(--danger-border);
+}
+
+.error {
+  margin: 6px 0 0;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.submit {
+  width: 100%;
+  min-height: 52px;
+}

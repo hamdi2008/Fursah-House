@@ -14,6 +14,7 @@ import {
 import { ResendButton } from "@/components/auth/ResendButton";
 import { CopyLink } from "@/components/public/CopyLink";
 import { Banner } from "@/components/forms/Field";
+import type { Moderation } from "@/lib/data/dashboard";
 import { Badge, type BadgeKind } from "./Badge";
 import { ConfirmDialog, NewOpportunityButton, useAction } from "./Controls";
 import styles from "./Dashboard.module.css";
@@ -44,6 +45,7 @@ export function PublishPanel({
   flush,
   extra,
   held = null,
+  removed = null,
 }: {
   item: PanelItem;
   publication: "never" | "published" | "unpublished";
@@ -58,6 +60,8 @@ export function PublishPanel({
   extra?: ReactNode;
   /** An automated check is holding the first publication or the latest changes for review. */
   held?: "first" | "changes" | null;
+  /** Removed by an admin: hidden whatever the founder does, until restored. */
+  removed?: Moderation;
 }) {
   const { run, pending, error } = useAction();
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
@@ -65,17 +69,20 @@ export function PublishPanel({
   const isOpp = item.kind === "opportunity";
   const noun = item.kind === "profile" ? "profile" : item.kind;
 
-  const badge: BadgeKind = held
-    ? "review"
-    : publication === "never"
-      ? "draft"
-      : !live
-        ? "unpublished"
-        : isOpp
-          ? item.status
-          : "published";
-  const head =
-    held === "first"
+  const badge: BadgeKind = removed
+    ? "removed"
+    : held
+      ? "review"
+      : publication === "never"
+        ? "draft"
+        : !live
+          ? "unpublished"
+          : isOpp
+            ? item.status
+            : "published";
+  const head = removed
+    ? "Removed by Fursah House"
+    : held === "first"
       ? "In review"
       : held === "changes" && !changed
         ? "Changes in review"
@@ -86,8 +93,9 @@ export function PublishPanel({
             : changed
               ? "You have unpublished changes"
               : "Live";
-  const body =
-    held === "first"
+  const body = removed
+    ? "It’s hidden from public view. We emailed you the reason. You can still edit and publish changes; they stay hidden until it’s restored."
+    : held === "first"
       ? HELD_FIRST
       : held === "changes" && !changed
         ? HELD_CHANGES
@@ -141,7 +149,14 @@ export function PublishPanel({
       </div>
       <p className={styles.panelBody}>{body}</p>
 
-      {url && live && <CopyLink url={url} label="Public link" />}
+      {removed && (
+        <Link href={`/dashboard/reconsider/${removed.decisionId}`} className={styles.panelLink}>
+          {removed.appealStatus ? "See your reconsideration request" : "Ask us to reconsider"}{" "}
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
+
+      {url && live && !removed && <CopyLink url={url} label="Public link" />}
 
       {needsPublish && (
         <>
@@ -185,7 +200,7 @@ export function PublishPanel({
         </>
       )}
 
-      {live && url && (
+      {live && url && !removed && (
         <a href={url} target="_blank" rel="noopener noreferrer" className={styles.panelLink}>
           View public page <span aria-hidden="true">↗</span>
           <span className="visually-hidden"> (opens in a new tab)</span>

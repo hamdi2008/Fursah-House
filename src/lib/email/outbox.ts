@@ -1,5 +1,6 @@
 import "server-only";
 import { after } from "next/server";
+import { appealSecret, appealToken } from "@/lib/appeals/link";
 import { publicEnv } from "@/lib/env";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { sendEmail } from "./send";
@@ -20,10 +21,18 @@ export async function drainOutbox(limit = 20): Promise<{ sent: number; failed: n
     let problem: string | null = null;
     try {
       const to = m.to_admin ? process.env.ADMIN_ALERT_EMAIL : m.to_email;
-      const email = renderOutboxEmail(
-        { template: m.template, payload: (m.payload ?? {}) as Record<string, unknown> },
-        publicEnv().siteUrl,
-      );
+      const payload = { ...((m.payload ?? {}) as Record<string, unknown>) };
+      // Removal and restriction emails carry a signed 30-day reconsideration link.
+      if (
+        (m.template === "remove_content" || m.template === "restrict_account") &&
+        typeof payload.decision_id === "string"
+      )
+        payload.reconsider_url = `${publicEnv().siteUrl}/reconsider/${appealToken(
+          payload.decision_id,
+          new Date(m.created_at),
+          appealSecret(),
+        )}`;
+      const email = renderOutboxEmail({ template: m.template, payload }, publicEnv().siteUrl);
       if (!to) problem = m.to_admin ? "ADMIN_ALERT_EMAIL is not set" : "Recipient has no email";
       else if (!email) problem = `Unknown template ${m.template}`;
       else await sendEmail({ to, ...email });

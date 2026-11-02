@@ -1123,3 +1123,8 @@
 .dangerPanel {
   border: 1.5px solid var(--coral-soft);
 }
+
+.badge_removed {
+  background: var(--coral-soft);
+  color: #8a2716;
+}

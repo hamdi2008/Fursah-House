@@ -18,12 +18,12 @@ export default async function DashboardOverview() {
   const name = firstName(d.profile.draft.fields.name);
   const live = d.setupDone && !d.presenceHidden && !d.restricted && !d.deletionRequested;
 
-  // Held first publications aren't public yet.
+  // Held first publications aren't public yet; removed items aren't public at all.
   const liveProjects = d.projects.filter(
-    (p) => p.publication === "published" && p.held !== "first",
+    (p) => p.publication === "published" && p.held !== "first" && !p.removed,
   );
   const liveOpps = d.opportunities.filter(
-    (o) => o.publication === "published" && o.held !== "first",
+    (o) => o.publication === "published" && o.held !== "first" && !o.removed,
   );
   const openOpps = liveOpps.filter((o) => o.status === "open");
   const drafts = [...d.projects, ...d.opportunities].filter(

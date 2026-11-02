@@ -46,6 +46,106 @@ export type Database = {
         };
         Relationships: [];
       };
+      appeal_events: {
+        Row: {
+          appeal_id: string;
+          at: string;
+          id: string;
+          kind: string;
+          note: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          appeal_id: string;
+          at?: string;
+          id?: string;
+          kind: string;
+          note?: string | null;
+        };
+        Update: {
+          appeal_id?: string;
+          at?: string;
+          id?: string;
+          kind?: string;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appeal_events_appeal_id_fkey";
+            columns: ["appeal_id"];
+            isOneToOne: false;
+            referencedRelation: "appeals";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      appeals: {
+        Row: {
+          created_at: string;
+          decision_id: string;
+          explanation: string;
+          final_decision_id: string | null;
+          final_reason: string | null;
+          founder_id: string;
+          id: string;
+          kind: string;
+          number: number;
+          status: string;
+          target_id: string;
+          target_type: string;
+          updated_at: string;
+          via: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decision_id: string;
+          explanation: string;
+          final_decision_id?: string | null;
+          final_reason?: string | null;
+          founder_id: string;
+          id?: string;
+          kind?: string;
+          number?: never;
+          status?: string;
+          target_id: string;
+          target_type: string;
+          updated_at?: string;
+          via: string;
+        };
+        Update: {
+          created_at?: string;
+          decision_id?: string;
+          explanation?: string;
+          final_decision_id?: string | null;
+          final_reason?: string | null;
+          founder_id?: string;
+          id?: string;
+          kind?: string;
+          number?: never;
+          status?: string;
+          target_id?: string;
+          target_type?: string;
+          updated_at?: string;
+          via?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appeals_decision_id_fkey";
+            columns: ["decision_id"];
+            isOneToOne: false;
+            referencedRelation: "moderation_decisions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appeals_final_decision_id_fkey";
+            columns: ["final_decision_id"];
+            isOneToOne: false;
+            referencedRelation: "moderation_decisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       founder_profile_drafts: {
         Row: {
           bio: string;
@@ -246,6 +346,7 @@ export type Database = {
           action: string;
           admin_id: string;
           affected_revision_id: string | null;
+          appeal_id: string | null;
           created_at: string;
           founder_id: string;
           founder_reason: string;
@@ -264,6 +365,7 @@ export type Database = {
           action: string;
           admin_id: string;
           affected_revision_id?: string | null;
+          appeal_id?: string | null;
           created_at?: string;
           founder_id: string;
           founder_reason: string;
@@ -281,6 +383,7 @@ export type Database = {
           action?: string;
           admin_id?: string;
           affected_revision_id?: string | null;
+          appeal_id?: string | null;
           created_at?: string;
           founder_id?: string;
           founder_reason?: string;
@@ -1059,6 +1162,7 @@ export type Database = {
       };
     };
     Functions: {
+      admin_appeal_start_review: { Args: { p_appeal: string }; Returns: undefined };
       admin_decide: {
         Args: {
           p_action: string;
@@ -1093,6 +1197,10 @@ export type Database = {
       admin_membership: { Args: Record<PropertyKey, never>; Returns: boolean };
       admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_record_event: { Args: { p_action: string }; Returns: undefined };
+      admin_resolve_appeal: {
+        Args: { p_appeal: string; p_internal_note: string; p_outcome: string; p_reason: string };
+        Returns: undefined;
+      };
       admin_set_report_status: {
         Args: { p_reason: string; p_report_id: string; p_status: string };
         Returns: undefined;
@@ -1128,6 +1236,9 @@ export type Database = {
       create_project_draft: { Args: Record<PropertyKey, never>; Returns: string };
       delete_draft: { Args: { p_id: string; p_kind: string }; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      link_appeal_view: { Args: { p_decision: string }; Returns: Json };
+      link_submit_appeal: { Args: { p_decision: string; p_explanation: string }; Returns: number };
+      my_appeal_view: { Args: { p_decision: string }; Returns: Json };
       my_holds: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1137,11 +1248,25 @@ export type Database = {
           target_type: string;
         }[];
       };
+      my_moderation: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          action: string;
+          appeal_status: string;
+          decided_at: string;
+          decision_id: string;
+          label: string;
+          reason: string;
+          target_id: string;
+          target_type: string;
+        }[];
+      };
       my_verified_response_emails: { Args: Record<PropertyKey, never>; Returns: string[] };
       outbox_claim: {
         Args: { p_limit: number };
         Returns: {
           attempts: number;
+          created_at: string;
           id: string;
           payload: Json;
           template: string;
@@ -1234,6 +1359,7 @@ export type Database = {
       set_presence_hidden: { Args: { p_hidden: boolean }; Returns: undefined };
       set_profile_photo: { Args: { p_path: string }; Returns: undefined };
       set_project_logo: { Args: { p_path: string; p_project_id: string }; Returns: undefined };
+      submit_appeal: { Args: { p_decision: string; p_explanation: string }; Returns: number };
       submit_report: {
         Args: {
           p_details: string;

@@ -236,7 +236,7 @@ test("settings save and are recorded", async ({ browser }) => {
   await context.close();
 });
 
-test("a held opportunity is released from Needs attention", async ({ browser }) => {
+test("a held opportunity is released from Needs action", async ({ browser }) => {
   test.setTimeout(120_000);
   const founderContext = await newIsolatedContext(browser);
   const founderPage = await founderContext.newPage();
@@ -260,6 +260,8 @@ test("a held opportunity is released from Needs attention", async ({ browser }) 
   const adminContext = await newIsolatedContext(browser);
   const page = await adminContext.newPage();
   await signedInAdmin(page);
+  // Needs action lists everything (the overview shows the first 8).
+  await page.getByRole("link", { name: /Reports & Moderation/ }).click();
   await page
     .getByRole("listitem")
     .filter({ hasText: title })

@@ -8,6 +8,8 @@ import type { Database } from "./database.types";
  *   - copying re-encoded images into the public media bucket on publish
  *   - checking rate limits
  *   - visitor report intake and page-view / Respond-click counting (after rate limiting)
+ *   - reconsideration requests through a signed email link (after the signature is verified)
+ *   - delivering the email outbox
  * Never use it to read or change founder content; the database functions called with the
  * user's own session are the only path for that.
  */

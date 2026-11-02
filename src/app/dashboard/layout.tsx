@@ -51,7 +51,14 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <div className={styles.alert} role="note">
             <p>
               <strong>Your account is restricted.</strong> Your pages are hidden and you can&rsquo;t
-              publish right now. We&rsquo;ve emailed you the reason.
+              publish right now. We&rsquo;ve emailed you the reason.{" "}
+              {d.restriction && (
+                <Link href={`/dashboard/reconsider/${d.restriction.decisionId}`}>
+                  {d.restriction.appealStatus
+                    ? "See your reconsideration request"
+                    : "Ask us to reconsider"}
+                </Link>
+              )}
             </p>
           </div>
         )}

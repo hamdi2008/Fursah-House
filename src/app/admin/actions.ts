@@ -23,6 +23,10 @@ const MESSAGES: Record<string, string> = {
   no_active_hold: "Nothing is held for review here any more.",
   not_published: "Only published content can be removed.",
   not_found: "This no longer exists.",
+  newer_decision:
+    "A newer decision exists for this. Reversing this one would undo it, so act on the newer decision instead.",
+  already_decided: "This request has already been decided. Refresh to see the outcome.",
+  invalid: "That didn’t work. Refresh the page and try again.",
 };
 
 function fail(error: { message: string }): ActionResult {
@@ -92,4 +96,34 @@ export async function updateSettings(_prev: SettingsState, form: FormData): Prom
     return { ok: false, message: MESSAGES[error.message] ?? "Settings weren’t saved. Try again." };
   revalidatePath("/admin", "layout");
   return { ok: true, message: "Settings saved." };
+}
+
+export async function startAppealReview(appealId: string): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_appeal_start_review", { p_appeal: appealId });
+  if (error) return fail(error);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function resolveAppeal(
+  appealId: string,
+  outcome: "upheld" | "reversed",
+  reason: string,
+  note: string,
+): Promise<ActionResult> {
+  await requireAdmin();
+  if (!reason.trim()) return { ok: false, message: MESSAGES.reason_required };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_resolve_appeal", {
+    p_appeal: appealId,
+    p_outcome: outcome,
+    p_reason: reason.slice(0, 1000),
+    p_internal_note: note.slice(0, 2000),
+  });
+  if (error) return fail(error);
+  deliverSoon();
+  revalidatePath("/admin", "layout");
+  return { ok: true };
 }

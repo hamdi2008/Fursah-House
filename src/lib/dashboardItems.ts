@@ -21,13 +21,38 @@ export const opportunityTitle = (o: DashOpportunity) =>
 export function attentionItems(d: Dashboard) {
   const items: {
     key: string;
-    badge: "draft" | "paused" | "changes" | "review";
+    badge: "draft" | "paused" | "changes" | "review" | "removed";
     title: string;
     note: string;
     href: string;
     action: string;
   }[] = [];
   const review = "Waiting for a quick review. We’ll email you.";
+  const removedNote = (appealStatus: string | null) =>
+    appealStatus === "received" || appealStatus === "under_review"
+      ? "Removed by Fursah House · your reconsideration request is with us."
+      : appealStatus
+        ? "Removed by Fursah House · we’ve reviewed your request."
+        : "Removed by Fursah House · we emailed you the reason.";
+  for (const [kind, list] of [
+    ["projects", d.projects],
+    ["opportunities", d.opportunities],
+  ] as const)
+    for (const i of list)
+      if (i.removed)
+        items.push({
+          key: `${i.id}-removed`,
+          badge: "removed",
+          title:
+            "name" in i.draft.fields
+              ? projectTitle(i as DashProject)
+              : opportunityTitle(i as DashOpportunity),
+          note: removedNote(i.removed.appealStatus),
+          href: i.removed.appealStatus
+            ? `/dashboard/reconsider/${i.removed.decisionId}`
+            : `/dashboard/${kind}/${i.id}`,
+          action: i.removed.appealStatus ? "View request" : "View",
+        });
   if (d.profile.held)
     items.push({
       key: "profile-held",

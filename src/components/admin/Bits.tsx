@@ -20,6 +20,10 @@ export const REPORT_STATUS: Record<string, string> = {
   in_review: "In review",
   resolved: "Resolved",
   dismissed: "Dismissed",
+  received: "Received",
+  under_review: "Under review",
+  upheld: "Upheld",
+  reversed: "Reversed",
 };
 
 /** Times are shown in UTC so every record lines up with the activity export. */
@@ -50,15 +54,28 @@ export function Badge({
 }
 
 export function ReportStatusBadge({ status }: { status: string }) {
-  const tone = status === "new" ? "new" : status === "in_review" ? "review" : "muted";
+  const tone =
+    status === "new" || status === "received"
+      ? "new"
+      : status === "in_review" || status === "under_review"
+        ? "review"
+        : status === "reversed"
+          ? "public"
+          : "muted";
   return <Badge tone={tone}>{REPORT_STATUS[status] ?? status}</Badge>;
 }
 
-export function SourceBadge({ source }: { source: "visitor" | "auto" }) {
+const SOURCE = {
+  visitor: ["▲", "Visitor report"],
+  auto: ["⚙", "Automated flag"],
+  reconsideration: ["↺", "Reconsideration"],
+} as const;
+
+export function SourceBadge({ source }: { source: keyof typeof SOURCE }) {
   return (
     <Badge tone="source">
-      <span aria-hidden="true">{source === "visitor" ? "▲" : "⚙"}</span>
-      {source === "visitor" ? "Visitor report" : "Automated flag"}
+      <span aria-hidden="true">{SOURCE[source][0]}</span>
+      {SOURCE[source][1]}
     </Badge>
   );
 }
