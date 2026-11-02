@@ -39,7 +39,7 @@ select throws_ok($$select public.submit_report('opportunity', (select v from t w
 select throws_ok('select * from public.reports', '42501', null, 'visitors cannot read reports');
 reset role;
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000e1', 'esra@example.test');
-select throws_ok('select * from public.reports', '42501', null, 'founders cannot read reports about them');
+select is((select count(*)::int from public.reports), 0, 'founders cannot read reports about them (RLS: admins only)');
 reset role;
 
 set local role service_role;
@@ -103,7 +103,7 @@ select public.save_opportunity_draft((select v from t where k = 'o1'), 2, null, 
 select is((public.publish_opportunity((select v from t where k = 'o1')) ->> 'held')::boolean, true,
   'a link shortener holds the change for review');
 select is((select count(*)::int from public.my_holds()), 1, 'the founder can see that something is in review');
-select throws_ok('select * from public.publishing_holds', '42501', null, 'but not the internal reason');
+select is((select count(*)::int from public.publishing_holds), 0, 'but not the internal reason (RLS: admins only)');
 reset role;
 set local role anon;
 select is((select title from public.public_opportunities where id = (select v from t where k = 'o1')), 'Bread testers',

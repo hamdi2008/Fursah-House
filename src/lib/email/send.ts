@@ -5,7 +5,7 @@ export type Email = { to: string; subject: string; text: string; html: string };
 /**
  * Sends one transactional email. Production uses Resend (RESEND_API_KEY + EMAIL_FROM); local
  * development and CI deliver to Mailpit (MAILPIT_URL), so nothing leaves the machine.
- * The moderation outbox with retries arrives in M5; these are user-initiated, retryable sends.
+ * Moderation and admin emails go through the outbox (outbox.ts), which retries failed sends.
  */
 export async function sendEmail(email: Email): Promise<void> {
   const from = process.env.EMAIL_FROM ?? "Fursah House <no-reply@fursahhouse.test>";

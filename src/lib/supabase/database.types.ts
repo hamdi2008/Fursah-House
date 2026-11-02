@@ -3,6 +3,49 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      admin_activity: {
+        Row: {
+          action: string;
+          admin_id: string;
+          at: string;
+          id: string;
+          internal_note: string | null;
+          outcome: string | null;
+          reason: string | null;
+          seq: number;
+          target_id: string | null;
+          target_label: string | null;
+          target_type: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          admin_id: string;
+          at?: string;
+          id?: string;
+          internal_note?: string | null;
+          outcome?: string | null;
+          reason?: string | null;
+          seq?: never;
+          target_id?: string | null;
+          target_label?: string | null;
+          target_type?: string | null;
+        };
+        Update: {
+          action?: string;
+          admin_id?: string;
+          at?: string;
+          id?: string;
+          internal_note?: string | null;
+          outcome?: string | null;
+          reason?: string | null;
+          seq?: never;
+          target_id?: string | null;
+          target_label?: string | null;
+          target_type?: string | null;
+        };
+        Relationships: [];
+      };
       founder_profile_drafts: {
         Row: {
           bio: string;
@@ -194,6 +237,105 @@ export type Database = {
             columns: ["published_profile_revision_id"];
             isOneToOne: false;
             referencedRelation: "founder_profile_revisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      moderation_decisions: {
+        Row: {
+          action: string;
+          admin_id: string;
+          affected_revision_id: string | null;
+          created_at: string;
+          founder_id: string;
+          founder_reason: string;
+          hold_id: string | null;
+          id: string;
+          internal_note: string | null;
+          report_id: string | null;
+          reverses_decision_id: string | null;
+          seq: number;
+          target_id: string;
+          target_label: string;
+          target_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          admin_id: string;
+          affected_revision_id?: string | null;
+          created_at?: string;
+          founder_id: string;
+          founder_reason: string;
+          hold_id?: string | null;
+          id?: string;
+          internal_note?: string | null;
+          report_id?: string | null;
+          reverses_decision_id?: string | null;
+          seq?: never;
+          target_id: string;
+          target_label: string;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          admin_id?: string;
+          affected_revision_id?: string | null;
+          created_at?: string;
+          founder_id?: string;
+          founder_reason?: string;
+          hold_id?: string | null;
+          id?: string;
+          internal_note?: string | null;
+          report_id?: string | null;
+          reverses_decision_id?: string | null;
+          seq?: never;
+          target_id?: string;
+          target_label?: string;
+          target_type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "moderation_decisions_reverses_decision_id_fkey";
+            columns: ["reverses_decision_id"];
+            isOneToOne: false;
+            referencedRelation: "moderation_decisions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      moderation_state: {
+        Row: {
+          last_decision_id: string;
+          last_decision_seq: number;
+          removed: boolean;
+          target_id: string;
+          target_type: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          last_decision_id: string;
+          last_decision_seq: number;
+          removed?: boolean;
+          target_id: string;
+          target_type: string;
+          updated_at?: string;
+        };
+        Update: {
+          last_decision_id?: string;
+          last_decision_seq?: number;
+          removed?: boolean;
+          target_id?: string;
+          target_type?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "moderation_state_last_decision_id_fkey";
+            columns: ["last_decision_id"];
+            isOneToOne: false;
+            referencedRelation: "moderation_decisions";
             referencedColumns: ["id"];
           },
         ];
@@ -917,6 +1059,62 @@ export type Database = {
       };
     };
     Functions: {
+      admin_decide: {
+        Args: {
+          p_action: string;
+          p_internal_note: string;
+          p_reason: string;
+          p_report_id: string;
+          p_resolve_report: boolean;
+          p_target_id: string;
+          p_target_type: string;
+        };
+        Returns: string;
+      };
+      admin_draft_titles: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          founder_id: string;
+          id: string;
+          kind: string;
+          title: string;
+          updated_at: string;
+        }[];
+      };
+      admin_founder_accounts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          id: string;
+          last_sign_in_at: string;
+        }[];
+      };
+      admin_membership: { Args: Record<PropertyKey, never>; Returns: boolean };
+      admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_record_event: { Args: { p_action: string }; Returns: undefined };
+      admin_set_report_status: {
+        Args: { p_reason: string; p_report_id: string; p_status: string };
+        Returns: undefined;
+      };
+      admin_settings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          alert_mode: string;
+          daily_summary: boolean;
+          hold_suspicious_links: boolean;
+          merge_duplicate_reports: boolean;
+        }[];
+      };
+      admin_update_settings: {
+        Args: {
+          p_alert_mode: string;
+          p_daily_summary: boolean;
+          p_hold_suspicious_links: boolean;
+          p_merge_duplicate_reports: boolean;
+        };
+        Returns: undefined;
+      };
       check_rate_limit: { Args: { p_action: string; p_subject: string }; Returns: boolean };
       choose_onboarding_path: {
         Args: { p_path: string };
@@ -940,6 +1138,22 @@ export type Database = {
         }[];
       };
       my_verified_response_emails: { Args: Record<PropertyKey, never>; Returns: string[] };
+      outbox_claim: {
+        Args: { p_limit: number };
+        Returns: {
+          attempts: number;
+          id: string;
+          payload: Json;
+          template: string;
+          to_admin: boolean;
+          to_email: string;
+        }[];
+      };
+      outbox_complete: {
+        Args: { p_error: string; p_id: string; p_ok: boolean };
+        Returns: undefined;
+      };
+      outbox_enqueue_daily_summary: { Args: Record<PropertyKey, never>; Returns: boolean };
       publish_first: {
         Args: { p_opportunity_id: string; p_project_id: string };
         Returns: {

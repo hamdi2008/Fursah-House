@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
 
@@ -102,4 +104,96 @@ export async function expectAccessible(page: Page) {
   expect(
     results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`),
   ).toEqual([]);
+}
+
+/** Signs up, verifies and publishes a founder with one project (unique names per run). */
+export async function publishedFounder(page: Page, tag: string) {
+  const email = uniqueEmail(tag);
+  // Unique per run and per worker: identical name + description would (correctly) be held as duplicate.
+  const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const name = `Dash ${tag} ${unique}`;
+  const project = `Proj ${tag} ${unique}`;
+  await signUp(page, email);
+  await verifyEmail(page, email);
+  await page.goto("/onboarding/1");
+  await page.getByLabel("Your name").fill(name);
+  await page.getByLabel(/Short bio/).fill("Testing the dashboard.");
+  await expectSaved(page);
+  await page.getByRole("button", { name: /Next: what you’re building/ }).click();
+  await page.getByRole("radio", { name: /^Add a project/ }).check();
+  await page.locator("#p-name").fill(project);
+  await page.locator("#p-desc").fill("A project for testing.");
+  await page.getByRole("radio", { name: /^Idea/ }).check();
+  await expectSaved(page);
+  await page.getByRole("button", { name: /Next: preview and publish/ }).click();
+  await page.getByRole("button", { name: "Publish my page" }).click();
+  await expect(page.getByRole("heading", { name: /You’re live/ })).toBeVisible();
+  const founderPath = new URL(
+    `http://${(await page
+      .locator("main")
+      .getByText(/\/founders\//)
+      .first()
+      .textContent())!.trim()}`,
+  ).pathname;
+  return { email, name, project, founderPath };
+}
+
+/** The newest email to `to` whose subject contains `subject`: its subject and plain text. */
+export async function latestEmail(to: string, subject: string) {
+  for (let i = 0; i < 60; i++) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+    const list = (await res.json()) as { messages?: { ID: string; Subject: string }[] };
+    const m = list.messages?.find((x) => x.Subject.includes(subject));
+    if (m) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as {
+        Subject: string;
+        Text: string;
+      };
+      return { subject: msg.Subject, text: msg.Text };
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`No email "${subject}" found for ${to}`);
+}
+
+/** RFC 6238 code (SHA-1, 30 s, 6 digits) from a base32 secret, as an authenticator app shows. */
+export function totp(secret: string, at = Date.now()) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of secret.replace(/=+$/, "").toUpperCase())
+    bits += alphabet.indexOf(c).toString(2).padStart(5, "0");
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
+  const h = createHmac("sha1", key).update(counter).digest();
+  const o = h[h.length - 1] & 0xf;
+  return ((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
+}
+
+/** Local only: grants admin membership the way an operator would (scripts/grant-admin.mjs). */
+export function grantAdmin(email: string) {
+  execFileSync("node", ["scripts/grant-admin.mjs", email], { stdio: "ignore" });
+}
+
+/**
+ * A new admin account, signed in with two-step sign-in set up. Returns the TOTP secret so the
+ * test can sign in again.
+ */
+export async function signedInAdmin(page: Page) {
+  const email = uniqueEmail("admin");
+  await signUp(page, email);
+  grantAdmin(email);
+  await page.context().clearCookies();
+  await page.goto("/admin/signin");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Set up two-step sign-in" })).toBeVisible();
+  await page.getByRole("button", { name: "Set up authenticator app" }).click();
+  await page.getByText("Can’t scan it? Enter this key instead").click();
+  const secret = (await page.getByTestId("totp-secret").textContent())!.trim();
+  await page.getByLabel("Code from your app").fill(totp(secret));
+  await page.getByRole("button", { name: "Verify and continue" }).click();
+  await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+  return { email, secret };
 }

@@ -51,7 +51,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <div className={styles.alert} role="note">
             <p>
               <strong>Your account is restricted.</strong> Your pages are hidden and you can&rsquo;t
-              publish right now. Check your email for the reason and how to ask us to reconsider.
+              publish right now. We&rsquo;ve emailed you the reason.
             </p>
           </div>
         )}

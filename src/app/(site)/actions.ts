@@ -1,5 +1,6 @@
 "use server";
 
+import { deliverSoon } from "@/lib/email/outbox";
 import { connectionFingerprint, withinRateLimit } from "@/lib/safeguards";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -45,5 +46,7 @@ export async function submitReport(
           : "We couldn’t send your report just now. Please try again.",
     };
   }
+  // Admin alerts (if this report needs one) were queued with it; send them after responding.
+  deliverSoon();
   return { ok: true };
 }

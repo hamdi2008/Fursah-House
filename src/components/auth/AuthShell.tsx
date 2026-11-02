@@ -9,6 +9,8 @@ type Props = {
   switchTo?: { text: string; label: string; href: string };
   /** Show the "how it works" panel beside the card on desktop. */
   explainer?: boolean;
+  /** Shown at the right of the header instead of a switch link (e.g. the Admin pill). */
+  badge?: ReactNode;
 };
 
 const STEPS = [
@@ -17,10 +19,11 @@ const STEPS = [
   { n: "03", title: "Preview and publish", text: "Check it, verify your email, go live" },
 ];
 
-export function AuthShell({ children, switchTo, explainer = false }: Props) {
+export function AuthShell({ children, switchTo, explainer = false, badge }: Props) {
   return (
     <>
       <AppHeader>
+        {badge}
         {switchTo && (
           <p className={styles.switch}>
             <span className={styles.switchText}>{switchTo.text}</span>{" "}

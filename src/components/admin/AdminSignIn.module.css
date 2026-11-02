@@ -1,0 +1,65 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+.note,
+.foot {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.foot {
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.steps {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.qr {
+  width: 200px;
+  height: 200px;
+  padding: 8px;
+  border-radius: var(--radius-control);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+}
+
+.secret summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.secret code {
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--sand);
+  word-break: break-all;
+  font-size: 15px;
+}
+
+.pill {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}

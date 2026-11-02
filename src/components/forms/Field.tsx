@@ -57,7 +57,7 @@ type TextFieldProps = Common & {
   type?: "text" | "email" | "url" | "date" | "password";
   placeholder?: string;
   autoComplete?: string;
-  inputMode?: "text" | "email" | "url";
+  inputMode?: "text" | "email" | "url" | "numeric";
   maxLength?: number;
   required?: boolean;
 };

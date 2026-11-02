@@ -5,44 +5,12 @@ import {
   expectAccessible,
   expectSaved,
   newIsolatedContext,
-  signUp,
+  publishedFounder,
   test,
   uniqueEmail,
-  verifyEmail,
 } from "./helpers";
 
 // M3: founder management (Journey E) and its safeguards. Each test creates its own founder.
-
-async function publishedFounder(page: Page, tag: string) {
-  const email = uniqueEmail(tag);
-  // Unique per run and per worker: identical name + description would (correctly) be held as duplicate.
-  const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const name = `Dash ${tag} ${unique}`;
-  const project = `Proj ${tag} ${unique}`;
-  await signUp(page, email);
-  await verifyEmail(page, email);
-  await page.goto("/onboarding/1");
-  await page.getByLabel("Your name").fill(name);
-  await page.getByLabel(/Short bio/).fill("Testing the dashboard.");
-  await expectSaved(page);
-  await page.getByRole("button", { name: /Next: what you’re building/ }).click();
-  await page.getByRole("radio", { name: /^Add a project/ }).check();
-  await page.locator("#p-name").fill(project);
-  await page.locator("#p-desc").fill("A project for testing.");
-  await page.getByRole("radio", { name: /^Idea/ }).check();
-  await expectSaved(page);
-  await page.getByRole("button", { name: /Next: preview and publish/ }).click();
-  await page.getByRole("button", { name: "Publish my page" }).click();
-  await expect(page.getByRole("heading", { name: /You’re live/ })).toBeVisible();
-  const founderPath = new URL(
-    `http://${(await page
-      .locator("main")
-      .getByText(/\/founders\//)
-      .first()
-      .textContent())!.trim()}`,
-  ).pathname;
-  return { email, name, project, founderPath };
-}
 
 async function publishFromPanel(page: Page, label: RegExp = /^Publish( changes| again)?$/) {
   await expectSaved(page);
@@ -72,6 +40,8 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
   // Post an opportunity linked to the project, responding at a different, confirmed address.
   await page.getByRole("button", { name: "+ Post Opportunity" }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "New opportunity" })).toBeVisible();
+  // Typing before the editor hydrates is lost under heavy parallel load.
+  await page.waitForLoadState("networkidle");
   const title = `Helpers wanted ${Date.now()}`;
   await page.locator("#o-title").fill(title);
   await page.getByRole("radio", { name: "Support" }).check();
@@ -79,7 +49,11 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
   await page.locator("#o-what").fill("Help at the stall.");
   await page.locator("#o-involve").fill("Two Saturdays.");
   await page.locator("#o-gain").fill("Lunch and thanks.");
-  await page.getByRole("radio", { name: /^Other benefit/ }).check();
+  // Under load a click can land before hydration; make sure the choice registered.
+  await expect(async () => {
+    await page.getByRole("radio", { name: /^Other benefit/ }).check();
+    await expect(page.getByRole("radio", { name: /^Other benefit/ })).toBeChecked();
+  }).toPass();
   const team = uniqueEmail("team");
   await page.locator("#o-resp").fill(team);
   await expectSaved(page);
