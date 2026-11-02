@@ -13,6 +13,7 @@ import {
 } from "./Bits";
 import { OpportunityCard, opportunityLocation } from "./Cards";
 import { Breadcrumbs, KeepExploring } from "./Common";
+import { ReportLink } from "./ReportLink";
 import { MobileRespondBar } from "./MobileRespondBar";
 import { RespondCard } from "./RespondCard";
 import { ViewTracker } from "./ViewTracker";
@@ -221,6 +222,7 @@ export function OpportunityDetailView({
       )}
 
       {!preview && <KeepExploring />}
+      {!preview && <ReportLink kind="opportunity" id={o.id} />}
       {!preview && <MobileRespondBar opportunity={o} />}
       {!preview && <ViewTracker opportunityId={o.id} />}
     </div>

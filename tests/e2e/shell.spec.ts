@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { expectAccessible } from "./helpers";
+import { expect, expectAccessible, test } from "./helpers";
 
 test("homepage shows the locked hero copy and CTA", async ({ page }) => {
   await page.goto("/");

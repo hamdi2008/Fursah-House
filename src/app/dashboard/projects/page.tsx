@@ -58,6 +58,7 @@ export default async function ProjectsPage() {
                         p.publication === "never" ? "draft" : live ? "published" : "unpublished"
                       }
                     />
+                    {p.held && <Badge kind="review" />}
                     {p.changed && live && <Badge kind="changes" />}
                     {p.draft.fields.stage && <StagePill stage={p.draft.fields.stage as Stage} />}
                   </div>

@@ -1,8 +1,29 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type Page } from "@playwright/test";
 
 // Local Supabase's mail catcher. Every email Auth sends locally lands here.
 const MAILPIT = "http://127.0.0.1:54324";
+
+function randomIp() {
+  const n = () => Math.floor(Math.random() * 250) + 1;
+  return `10.${n()}.${n()}.${n()}`;
+}
+
+/**
+ * Every test (and every extra context) gets its own pretend client address, so the app's real
+ * per-connection rate limits stay switched on without tests tripping each other's limits.
+ * In production the address comes from the hosting platform, not the client.
+ */
+export const test = base.extend({
+  extraHTTPHeaders: async ({}, provide) => {
+    await provide({ "x-real-ip": randomIp() });
+  },
+});
+export { expect };
+
+export function newIsolatedContext(browser: Browser) {
+  return browser.newContext({ extraHTTPHeaders: { "x-real-ip": randomIp() } });
+}
 
 export const PASSWORD = "correct-horse-battery";
 

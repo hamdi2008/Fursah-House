@@ -101,6 +101,7 @@ export default async function OpportunitiesPage({
                     ) : (
                       <Badge kind={o.status} />
                     )}
+                    {o.held && <Badge kind="review" />}
                     {o.changed && live && <Badge kind="changes" />}
                     {f.category && <CategoryTag category={f.category as Category} />}
                     {f.compensation && (

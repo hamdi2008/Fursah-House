@@ -18,6 +18,12 @@ import { Badge, type BadgeKind } from "./Badge";
 import { ConfirmDialog, NewOpportunityButton, useAction } from "./Controls";
 import styles from "./Dashboard.module.css";
 
+// Approved wording; the reason for a hold is never shown to the founder.
+const HELD_FIRST =
+  "Thanks. Your submission needs a quick review before it goes live. We’ll email you.";
+const HELD_CHANGES =
+  "Thanks. Your latest changes need a quick review before they go live. Your page keeps showing the previous version. We’ll email you.";
+
 export type PanelItem =
   | { kind: "profile"; id: string }
   | { kind: "project"; id: string; linked: { id: string; title: string; status: string }[] }
@@ -37,6 +43,7 @@ export function PublishPanel({
   blocked,
   flush,
   extra,
+  held = null,
 }: {
   item: PanelItem;
   publication: "never" | "published" | "unpublished";
@@ -49,6 +56,8 @@ export function PublishPanel({
   blocked: boolean;
   flush: () => Promise<boolean>;
   extra?: ReactNode;
+  /** An automated check is holding the first publication or the latest changes for review. */
+  held?: "first" | "changes" | null;
 }) {
   const { run, pending, error } = useAction();
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
@@ -56,26 +65,41 @@ export function PublishPanel({
   const isOpp = item.kind === "opportunity";
   const noun = item.kind === "profile" ? "profile" : item.kind;
 
-  const badge: BadgeKind =
-    publication === "never" ? "draft" : !live ? "unpublished" : isOpp ? item.status : "published";
+  const badge: BadgeKind = held
+    ? "review"
+    : publication === "never"
+      ? "draft"
+      : !live
+        ? "unpublished"
+        : isOpp
+          ? item.status
+          : "published";
   const head =
-    publication === "never"
-      ? "Not public yet"
-      : !live
-        ? "Not public"
-        : changed
-          ? "You have unpublished changes"
-          : "Live";
+    held === "first"
+      ? "In review"
+      : held === "changes" && !changed
+        ? "Changes in review"
+        : publication === "never"
+          ? "Not public yet"
+          : !live
+            ? "Not public"
+            : changed
+              ? "You have unpublished changes"
+              : "Live";
   const body =
-    publication === "never"
-      ? `Publishing makes this ${noun} public right away${item.kind === "profile" ? "" : " and adds it to Explore"}.`
-      : !live
-        ? "Publish it again to put it back at the same link."
-        : changed
-          ? "Your public page shows the older version until you publish your changes."
-          : isOpp && item.status !== "open"
-            ? "The page stays up for reference. Responses are off."
-            : "Edits save automatically as unpublished changes.";
+    held === "first"
+      ? HELD_FIRST
+      : held === "changes" && !changed
+        ? HELD_CHANGES
+        : publication === "never"
+          ? `Publishing makes this ${noun} public right away${item.kind === "profile" ? "" : " and adds it to Explore"}.`
+          : !live
+            ? "Publish it again to put it back at the same link."
+            : changed
+              ? "Your public page shows the older version until you publish your changes."
+              : isOpp && item.status !== "open"
+                ? "The page stays up for reference. Responses are off."
+                : "Edits save automatically as unpublished changes.";
 
   const needsPublish = publication !== "published" || changed;
   const canPublish = needsPublish && missing.length === 0 && verified && !blocked;
@@ -96,7 +120,14 @@ export function PublishPanel({
               : await publishOpportunity(item.id);
         return res;
       },
-      publication === "published" ? "Changes published." : "Published. It’s live now.",
+      (res) =>
+        res.held
+          ? publication === "published"
+            ? HELD_CHANGES
+            : HELD_FIRST
+          : publication === "published"
+            ? "Changes published."
+            : "Published. It’s live now.",
     );
   }
 

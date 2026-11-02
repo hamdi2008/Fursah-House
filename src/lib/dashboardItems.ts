@@ -21,12 +21,42 @@ export const opportunityTitle = (o: DashOpportunity) =>
 export function attentionItems(d: Dashboard) {
   const items: {
     key: string;
-    badge: "draft" | "paused" | "changes";
+    badge: "draft" | "paused" | "changes" | "review";
     title: string;
     note: string;
     href: string;
     action: string;
   }[] = [];
+  const review = "Waiting for a quick review. We’ll email you.";
+  if (d.profile.held)
+    items.push({
+      key: "profile-held",
+      badge: "review",
+      title: "Your founder profile",
+      note: review,
+      href: "/dashboard/profile",
+      action: "View",
+    });
+  for (const p of d.projects)
+    if (p.held)
+      items.push({
+        key: `${p.id}-held`,
+        badge: "review",
+        title: projectTitle(p),
+        note: review,
+        href: `/dashboard/projects/${p.id}`,
+        action: "View",
+      });
+  for (const o of d.opportunities)
+    if (o.held)
+      items.push({
+        key: `${o.id}-held`,
+        badge: "review",
+        title: opportunityTitle(o),
+        note: review,
+        href: `/dashboard/opportunities/${o.id}`,
+        action: "View",
+      });
   if (d.profile.changed)
     items.push({
       key: "profile",

@@ -3,6 +3,7 @@ import type { PublicFounder, PublicOpportunity, PublicProject } from "@/lib/data
 import { Avatar, Eyebrow, MaybeLink, MetaIcon, Monogram, StageShape } from "./Bits";
 import { OpportunityCard } from "./Cards";
 import { Breadcrumbs, KeepExploring } from "./Common";
+import { ReportLink } from "./ReportLink";
 import { CopyLink } from "./CopyLink";
 import styles from "./Detail.module.css";
 
@@ -157,6 +158,7 @@ export function ProjectDetailView({
         </section>
       )}
       {!preview && <KeepExploring />}
+      {!preview && <ReportLink kind="project" id={p.id} />}
     </div>
   );
 }

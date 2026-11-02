@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { createSupabaseMediaWriter } from "@/lib/supabase/admin";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -57,7 +57,7 @@ export async function publishDraftImage(path: string | null): Promise<boolean> {
   if (error || !file) return false;
   const clean = await normaliseImage(await file.arrayBuffer());
   if (typeof clean === "string") return false;
-  const writer = createSupabaseMediaWriter();
+  const writer = createSupabaseServiceClient();
   const { error: upErr } = await writer.storage
     .from("public-media")
     .upload(path, clean, { contentType: "image/webp", upsert: true });

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { publicEnv } from "@/lib/env";
+import { connectionFingerprint, withinRateLimit } from "@/lib/safeguards";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { emailError, passwordError } from "@/lib/validation";
 
@@ -35,6 +36,9 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   const fieldErrors = { email: emailError(email), password: passwordError(password) };
   if (fieldErrors.email || fieldErrors.password) return { fieldErrors, email };
 
+  // Supabase Auth has its own limits too; this one is per connection and invisible to the user.
+  if (!(await withinRateLimit("signup", await connectionFingerprint())))
+    return { banner: "rate", email };
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) return { banner: bannerFor(error), email };
@@ -99,6 +103,7 @@ export async function resendVerification(): Promise<ResendState> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user?.email) return { error: "signed_out" };
+  if (!(await withinRateLimit("verify_send", data.user.id))) return { error: "rate" };
   const { error } = await sendVerificationLink(data.user.email);
   if (error) return { error: bannerFor(error) === "rate" ? "rate" : "network" };
   return { sent: true };

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { removeImage, sendResponseEmailVerification, uploadImage } from "@/app/dashboard/actions";
 import { ChoiceGroup, SelectField, TextArea, TextField } from "@/components/forms/Field";
@@ -88,8 +89,10 @@ export function ImageField({
   tone: number;
   url: string | null;
   square?: boolean;
-  onChange?: (url: string | null) => void;
+  /** Called with the new preview URL and storage path (both null when removed). */
+  onChange?: (url: string | null, path: string | null) => void;
 }) {
+  const router = useRouter();
   const [current, setCurrent] = useState(url);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
@@ -104,7 +107,9 @@ export function ImageField({
       if (res.ok) {
         setCurrent(res.url);
         setMessage("Image saved. It goes public when you publish.");
-        onChange?.(res.url);
+        onChange?.(res.url, res.path);
+        // The server decides whether this is an unpublished change.
+        router.refresh();
       } else setMessage(res.message);
     });
   }
@@ -115,7 +120,8 @@ export function ImageField({
       if (res.ok) {
         setCurrent(null);
         setMessage("Image removed. Publish to update your public page.");
-        onChange?.(null);
+        onChange?.(null, null);
+        router.refresh();
       } else setMessage(res.message);
     });
   }

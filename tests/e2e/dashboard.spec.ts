@@ -1,13 +1,24 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import sharp from "sharp";
-import { expectAccessible, expectSaved, signUp, uniqueEmail, verifyEmail } from "./helpers";
+import {
+  expect,
+  expectAccessible,
+  expectSaved,
+  newIsolatedContext,
+  signUp,
+  test,
+  uniqueEmail,
+  verifyEmail,
+} from "./helpers";
 
 // M3: founder management (Journey E) and its safeguards. Each test creates its own founder.
 
 async function publishedFounder(page: Page, tag: string) {
   const email = uniqueEmail(tag);
-  const name = `Dash ${tag} ${Date.now()}`;
-  const project = `Proj ${tag} ${Date.now()}`;
+  // Unique per run and per worker: identical name + description would (correctly) be held as duplicate.
+  const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const name = `Dash ${tag} ${unique}`;
+  const project = `Proj ${tag} ${unique}`;
   await signUp(page, email);
   await verifyEmail(page, email);
   await page.goto("/onboarding/1");
@@ -38,6 +49,12 @@ async function publishFromPanel(page: Page, label: RegExp = /^Publish( changes| 
   const button = page.getByRole("button", { name: label });
   await expect(button).toBeEnabled();
   await button.click();
+  // The outcome is announced; this also catches a click that never registered.
+  await expect(
+    page.getByRole("status").filter({
+      hasText: /Published\. It’s live now\.|Changes published\.|quick review|couldn’t|can’t/,
+    }),
+  ).toBeVisible({ timeout: 20_000 });
 }
 
 test.describe.configure({ mode: "parallel" });
@@ -70,7 +87,7 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
   await page.getByRole("button", { name: "Send confirmation link" }).click();
   await expect(page.getByText(`Link sent to ${team}`)).toBeVisible();
 
-  const confirm = await browser.newPage();
+  const confirm = await (await newIsolatedContext(browser)).newPage();
   await confirm.goto(await responseEmailLink(team));
   await confirm.getByRole("button", { name: /Confirm this address/ }).click();
   await expect(confirm.getByRole("heading", { name: "Address confirmed" })).toBeVisible();
@@ -83,7 +100,7 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
   const oppPath = new URL(oppUrl!).pathname;
 
   // The public page responds at the confirmed address and links to the project.
-  const visitor = await browser.newPage();
+  const visitor = await (await newIsolatedContext(browser)).newPage();
   await visitor.goto(oppPath);
   await expect(
     visitor.getByRole("link", { name: /Respond to Opportunity/ }).first(),
@@ -129,7 +146,7 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
 
   // Activity counts other people's views and Respond clicks, never the owner's.
   await visitor.close();
-  const anon = await browser.newContext();
+  const anon = await newIsolatedContext(browser);
   const a = await anon.newPage();
   await a.goto(oppPath);
   await expect(a.getByRole("heading", { level: 1, name: title })).toBeVisible();
@@ -183,6 +200,33 @@ test("photo upload is re-encoded and goes public only when published", async ({ 
   expect(img.headers()["content-type"]).toBe("image/webp");
 });
 
+test("a project logo goes public only when published", async ({ page }) => {
+  test.setTimeout(60_000);
+  const f = await publishedFounder(page, "logo");
+  await page.goto("/dashboard/projects");
+  await page.getByRole("link", { name: new RegExp(`^Edit ${f.project}`) }).click();
+  await page.waitForURL(/\/dashboard\/projects\/[0-9a-f-]{36}$/);
+  const png = await sharp({
+    create: { width: 400, height: 400, channels: 3, background: "#E5533D" },
+  })
+    .png()
+    .toBuffer();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByText("Image saved. It goes public when you publish.")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByRole("heading", { name: "You have unpublished changes" })).toBeVisible();
+  await publishFromPanel(page, /^Publish changes$/);
+  await expect(page.getByRole("heading", { name: "Live" })).toBeVisible();
+  const projectPath = new URL(
+    (await page.getByRole("link", { name: /View public page/ }).getAttribute("href"))!,
+  ).pathname;
+  await page.goto(projectPath);
+  await expect(page.locator('main img[src*="public-media"]').first()).toBeVisible();
+});
+
 test("a non-image upload is rejected", async ({ page }) => {
   test.setTimeout(60_000);
   await publishedFounder(page, "badimg");
@@ -195,7 +239,7 @@ test("a non-image upload is rejected", async ({ page }) => {
 
 test("one founder cannot open another founder's editor", async ({ browser }) => {
   test.setTimeout(90_000);
-  const ctxA = await browser.newContext();
+  const ctxA = await newIsolatedContext(browser);
   const a = await ctxA.newPage();
   await publishedFounder(a, "owner");
   await a.goto("/dashboard/projects");
@@ -203,7 +247,7 @@ test("one founder cannot open another founder's editor", async ({ browser }) => 
   await a.waitForURL(/\/dashboard\/projects\/[0-9a-f-]{36}$/);
   const editorPath = new URL(a.url()).pathname;
 
-  const ctxB = await browser.newContext();
+  const ctxB = await newIsolatedContext(browser);
   const b = await ctxB.newPage();
   await publishedFounder(b, "other");
   const res = await b.goto(editorPath);

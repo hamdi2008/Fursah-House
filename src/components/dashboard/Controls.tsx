@@ -103,12 +103,16 @@ export function useAction() {
   const toast = useToast();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | undefined>();
-  function run(action: () => Promise<ActionResult>, success?: string, after?: () => void) {
+  function run(
+    action: () => Promise<ActionResult>,
+    success?: string | ((res: Extract<ActionResult, { ok: true }>) => string),
+    after?: () => void,
+  ) {
     setError(undefined);
     start(async () => {
       const res = await action();
       if (res.ok) {
-        if (success) toast(success);
+        if (success) toast(typeof success === "function" ? success(res) : success);
         after?.();
         router.refresh();
       } else {

@@ -10,7 +10,8 @@ import styles from "./published.module.css";
 
 export const metadata: Metadata = { title: "You’re live" };
 
-export default async function PublishedPage() {
+export default async function PublishedPage({ searchParams }: PageProps<"/onboarding/published">) {
+  const { held } = await searchParams;
   const ws = await getWorkspace();
   if (!ws.published || !ws.founderSlug) redirect("/onboarding");
   const site = publicEnv().siteUrl;
@@ -34,10 +35,25 @@ export default async function PublishedPage() {
         <span aria-hidden="true" className={styles.glyph}>
           ✓
         </span>
-        <h1 className={styles.title}>You&rsquo;re live, {firstName(ws.profile.fields.name)}.</h1>
-        <p className={styles.lead}>
-          Your pages are public and in Explore. Share your profile link wherever people know you.
-        </p>
+        {held === "1" ? (
+          <>
+            <h1 className={styles.title}>Thanks, {firstName(ws.profile.fields.name)}.</h1>
+            <p className={styles.lead}>
+              Your submission needs a quick review before it goes live. We&rsquo;ll email you.
+              Anything that didn&rsquo;t need a review is already public.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className={styles.title}>
+              You&rsquo;re live, {firstName(ws.profile.fields.name)}.
+            </h1>
+            <p className={styles.lead}>
+              Your pages are public and in Explore. Share your profile link wherever people know
+              you.
+            </p>
+          </>
+        )}
         <div className={styles.card}>
           <CopyLink url={`${site}/founders/${ws.founderSlug}`} label="Your founder profile" />
         </div>

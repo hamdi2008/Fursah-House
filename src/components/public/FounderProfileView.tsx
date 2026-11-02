@@ -3,6 +3,7 @@ import type { PublicFounder, PublicOpportunity, PublicProject } from "@/lib/data
 import { Avatar, Eyebrow, MetaIcon } from "./Bits";
 import { OpportunityCard, ProjectCard } from "./Cards";
 import { Breadcrumbs, KeepExploring } from "./Common";
+import { ReportLink } from "./ReportLink";
 import { CopyLink } from "./CopyLink";
 import styles from "./Detail.module.css";
 
@@ -127,6 +128,7 @@ export function FounderProfileView({
             </p>
           )}
           {!preview && <KeepExploring />}
+          {!preview && <ReportLink kind="founder" id={f.id} />}
         </div>
       </div>
     </div>

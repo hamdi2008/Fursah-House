@@ -133,7 +133,7 @@ export async function publishFirst(): Promise<PublishResult> {
     path === "opportunity" || path === "both" ? (ws.opportunity?.id ?? null) : null;
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("publish_first", {
+  const { data, error } = await supabase.rpc("publish_first", {
     p_project_id: projectId as string,
     p_opportunity_id: opportunityId as string,
   });
@@ -141,7 +141,8 @@ export async function publishFirst(): Promise<PublishResult> {
     if (error.message === "email_not_verified") return { ok: false, reason: "not_verified" };
     if (error.message === "already_published") redirect("/onboarding/published");
     if (error.code === "FH422") return { ok: false, reason: "incomplete", detail: error.message };
+    if (error.code === "FH429") return { ok: false, reason: "error", detail: "rate_limited" };
     return { ok: false, reason: "error" };
   }
-  redirect("/onboarding/published");
+  redirect(data?.[0]?.held ? "/onboarding/published?held=1" : "/onboarding/published");
 }

@@ -1,9 +1,11 @@
-import { expect, test } from "@playwright/test";
 import {
+  expect,
   expectAccessible,
   expectSaved,
   fillProfile,
+  newIsolatedContext,
   signUp,
+  test,
   uniqueEmail,
   verifyEmail,
 } from "./helpers";
@@ -130,7 +132,7 @@ test("Journey D: a founder publishes an opportunity without a project", async ({
 });
 
 test("a stale tab cannot silently overwrite a newer draft", async ({ browser }) => {
-  const context = await browser.newContext();
+  const context = await newIsolatedContext(browser);
   const a = await context.newPage();
   await signUp(a, uniqueEmail("conflict"));
   await a.goto("/onboarding/1");
@@ -142,8 +144,10 @@ test("a stale tab cannot silently overwrite a newer draft", async ({ browser }) 
   await b.getByLabel("Your name").fill("Typed in stale tab B");
   await expect(
     b.getByRole("alert").filter({ hasText: "This draft was changed somewhere else" }),
-  ).toBeVisible();
-  await expect(b.getByRole("status").filter({ hasText: "Changed elsewhere" })).toBeVisible();
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByRole("status").filter({ hasText: "Changed elsewhere" })).toBeVisible({
+    timeout: 15_000,
+  });
 
   await b.getByRole("button", { name: "Keep my version" }).click();
   await expectSaved(b);

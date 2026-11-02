@@ -18,6 +18,7 @@ import {
 // Everything the founder dashboard shows, read with the founder's own session (RLS).
 
 export type Publication = "never" | "published" | "unpublished";
+export type Held = null | "first" | "changes";
 
 export type DashProfile = {
   draft: Draft<ProfileFields>;
@@ -25,6 +26,8 @@ export type DashProfile = {
   changed: boolean;
   photoPath: string | null;
   photoUrl: string | null;
+  /** "first": not public until reviewed; "changes": the live version stays while changes wait. */
+  held: Held;
 };
 
 export type DashProject = {
@@ -36,6 +39,7 @@ export type DashProject = {
   changed: boolean;
   logoPath: string | null;
   logoUrl: string | null;
+  held: Held;
   updatedAt: string;
 };
 
@@ -47,6 +51,7 @@ export type DashOpportunity = {
   draft: Draft<OpportunityFields>;
   published: OpportunityFields | null;
   changed: boolean;
+  held: Held;
   updatedAt: string;
 };
 
@@ -71,7 +76,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
   const user = await requireUser();
   const db = await createSupabaseServerClient();
 
-  const [f, pd, projects, pDrafts, pRevs, opps, oDrafts, oRevs, emails] = await Promise.all([
+  const [f, pd, projects, pDrafts, pRevs, opps, oDrafts, oRevs, emails, holds] = await Promise.all([
     db.from("founders").select("*").eq("id", user.id).single(),
     db.from("founder_profile_drafts").select("*").eq("founder_id", user.id).single(),
     db
@@ -89,6 +94,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
     db.from("opportunity_drafts").select("*").eq("founder_id", user.id),
     db.from("opportunity_revisions").select("*").eq("founder_id", user.id),
     db.rpc("my_verified_response_emails"),
+    db.rpc("my_holds"),
   ]);
   if (f.error || !f.data || !pd.data) throw new Error("Could not load your dashboard");
   const founder = f.data;
@@ -108,6 +114,16 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
   }
 
   const draftFields = profileFields(pd.data);
+  const holdRows = (holds.data ?? []) as {
+    target_type: string;
+    target_id: string;
+    revision_id: string;
+  }[];
+  const heldState = (type: string, id: string, publishedRevision: string | null): Held => {
+    const h = holdRows.find((r) => r.target_type === type && r.target_id === id);
+    if (!h) return null;
+    return h.revision_id === publishedRevision ? "first" : "changes";
+  };
   const projectRevs = new Map((pRevs.data ?? []).map((r) => [r.id, r]));
   const projectDrafts = new Map((pDrafts.data ?? []).map((d) => [d.project_id, d]));
   const oppRevs = new Map((oRevs.data ?? []).map((r) => [r.id, r]));
@@ -132,6 +148,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
         logoUrl: d.logo_path
           ? ((await signedDraftUrl(d.logo_path)) ?? publicMediaUrl(d.logo_path))
           : null,
+        held: heldState("project", p.id, p.published_revision_id),
         updatedAt: d.updated_at,
       };
     }),
@@ -150,6 +167,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
       draft: { id: o.id, version: d.version, fields },
       published,
       changed: published ? opportunityChanged(fields, published) : false,
+      held: heldState("opportunity", o.id, o.published_revision_id),
       updatedAt: d.updated_at,
     };
   });
@@ -172,6 +190,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
         : false,
       photoPath: pd.data.photo_path,
       photoUrl: await signedDraftUrl(pd.data.photo_path),
+      held: heldState("founder_profile", user.id, founder.published_profile_revision_id),
     },
     projects: dashProjects,
     opportunities: dashOpps,

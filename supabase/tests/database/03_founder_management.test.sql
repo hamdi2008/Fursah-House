@@ -2,7 +2,7 @@
 -- verification, measurement and cross-founder protection.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(46);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'carla@example.test'),
@@ -20,7 +20,7 @@ end;
 $$;
 
 create temp table t (k text primary key, v uuid);
-grant all on t to authenticated, anon;
+grant all on t to authenticated, anon, service_role;
 
 -- Carla: verified, publishes a project-only page through onboarding.
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example.test', 'otp');
@@ -55,7 +55,7 @@ reset role;
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example.test');
 select is(public.request_response_email_verification('orders@carla.example.test', repeat('c', 64)), 'already_verified',
   'an already verified address is not re-sent');
-select ok(public.publish_opportunity((select v from t where k = 'o1')) like 'taste-testers%',
+select ok(public.publish_opportunity((select v from t where k = 'o1')) ->> 'slug' like 'taste-testers%',
   'a verified alternative address can be published');
 reset role;
 
@@ -77,7 +77,7 @@ select is((select name from public.public_projects where id = (select v from t w
   'unpublished changes are not public');
 reset role;
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example.test');
-select is(public.publish_project((select v from t where k = 'p1')), 'carla-bakery', 'the slug stays fixed after a rename');
+select is(public.publish_project((select v from t where k = 'p1')) ->> 'slug', 'carla-bakery', 'the slug stays fixed after a rename');
 reset role;
 set local role anon;
 select is((select name from public.public_projects where id = (select v from t where k = 'p1')), 'Carla Bakery and Cafe',
@@ -98,7 +98,7 @@ reset role;
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example.test');
 select throws_ok($$select public.publish_opportunity((select v from t where k = 'o1'))$$, 'FH422',
   'linked_project_not_published', 'an opportunity cannot be republished linked to an unpublished project');
-select is(public.publish_project((select v from t where k = 'p1')), 'carla-bakery', 'republishing keeps the same URL');
+select is(public.publish_project((select v from t where k = 'p1')) ->> 'slug', 'carla-bakery', 'republishing keeps the same URL');
 reset role;
 set local role anon;
 select is((select project_slug from public.public_opportunities where id = (select v from t where k = 'o1')), 'carla-bakery',
@@ -171,19 +171,25 @@ select throws_ok($$select public.set_opportunity_status((select v from t where k
 reset role;
 update public.founders set account_status = 'active' where id = '00000000-0000-0000-0000-0000000000c1';
 
--- Measurement.
+-- Measurement (server-only intake; the server passes the signed-in viewer, if any).
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example.test');
 select public.set_opportunity_status((select v from t where k = 'o1'), 'open');
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view');
 reset role;
-select is((select count(*)::int from public.opportunity_daily_stats where opportunity_id = (select v from t where k = 'o1')), 0,
-  'the owner''s own visits are not counted');
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view');
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view');
-select public.record_opportunity_event((select v from t where k = 'o1'), 'respond');
-select public.record_opportunity_event((select v from t where k = 'o1'), 'bogus');
+select throws_ok($$select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null)$$, '42501', null,
+  'visitors cannot record events directly (the server rate-limits first)');
+reset role;
+set local role service_role;
+select public.record_opportunity_event((select v from t where k = 'o1'), 'view', '00000000-0000-0000-0000-0000000000c1');
+select is((select count(*)::int from public.opportunity_daily_stats where opportunity_id = (select v from t where k = 'o1')), 0,
+  'the owner''s own visits are not counted');
+select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null);
+select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null);
+select public.record_opportunity_event((select v from t where k = 'o1'), 'respond', null);
+select public.record_opportunity_event((select v from t where k = 'o1'), 'bogus', null);
+reset role;
+set local role anon;
 select throws_ok('select * from public.opportunity_daily_stats', '42501', null, 'visitors cannot read stats');
 reset role;
 select is((select views from public.opportunity_daily_stats where opportunity_id = (select v from t where k = 'o1')), 2, 'views are counted');
@@ -192,9 +198,8 @@ select is((select respond_clicks from public.opportunity_daily_stats where oppor
 select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example.test');
 select public.unpublish_item('opportunity', (select v from t where k = 'o1'));
 reset role;
-select set_config('request.jwt.claims', '{"role":"anon"}', true);
-set local role anon;
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view');
+set local role service_role;
+select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null);
 reset role;
 select is((select views from public.opportunity_daily_stats where opportunity_id = (select v from t where k = 'o1')), 2,
   'non-public opportunities are not counted');

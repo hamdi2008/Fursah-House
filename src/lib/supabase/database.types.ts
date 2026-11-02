@@ -646,6 +646,173 @@ export type Database = {
           },
         ];
       };
+      publishing_holds: {
+        Row: {
+          created_at: string;
+          founder_id: string;
+          id: string;
+          reason_code: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          revision_id: string;
+          status: string;
+          target_id: string;
+          target_type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          founder_id: string;
+          id?: string;
+          reason_code: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          revision_id: string;
+          status?: string;
+          target_id: string;
+          target_type: string;
+        };
+        Update: {
+          created_at?: string;
+          founder_id?: string;
+          id?: string;
+          reason_code?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          revision_id?: string;
+          status?: string;
+          target_id?: string;
+          target_type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "publishing_holds_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "publishing_holds_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      report_events: {
+        Row: {
+          admin_id: string | null;
+          at: string;
+          from_status: string | null;
+          id: string;
+          kind: string;
+          note: string | null;
+          report_id: string;
+          to_status: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          admin_id?: string | null;
+          at?: string;
+          from_status?: string | null;
+          id?: string;
+          kind: string;
+          note?: string | null;
+          report_id: string;
+          to_status?: string | null;
+        };
+        Update: {
+          admin_id?: string | null;
+          at?: string;
+          from_status?: string | null;
+          id?: string;
+          kind?: string;
+          note?: string | null;
+          report_id?: string;
+          to_status?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "report_events_report_id_fkey";
+            columns: ["report_id"];
+            isOneToOne: false;
+            referencedRelation: "reports";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          created_at: string;
+          details: string | null;
+          fingerprint_hash: string | null;
+          founder_id: string;
+          id: string;
+          important: boolean;
+          last_reported_at: string;
+          merged_count: number;
+          number: number;
+          reason: string;
+          source: string;
+          status: string;
+          target_id: string;
+          target_type: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          details?: string | null;
+          fingerprint_hash?: string | null;
+          founder_id: string;
+          id?: string;
+          important?: boolean;
+          last_reported_at?: string;
+          merged_count?: number;
+          number?: never;
+          reason: string;
+          source?: string;
+          status?: string;
+          target_id: string;
+          target_type: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          details?: string | null;
+          fingerprint_hash?: string | null;
+          founder_id?: string;
+          id?: string;
+          important?: boolean;
+          last_reported_at?: string;
+          merged_count?: number;
+          number?: never;
+          reason?: string;
+          source?: string;
+          status?: string;
+          target_id?: string;
+          target_type?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reports_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reports_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       public_founders: {
@@ -750,6 +917,7 @@ export type Database = {
       };
     };
     Functions: {
+      check_rate_limit: { Args: { p_action: string; p_subject: string }; Returns: boolean };
       choose_onboarding_path: {
         Args: { p_path: string };
         Returns: {
@@ -762,21 +930,31 @@ export type Database = {
       create_project_draft: { Args: Record<PropertyKey, never>; Returns: string };
       delete_draft: { Args: { p_id: string; p_kind: string }; Returns: undefined };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_holds: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          revision_id: string;
+          target_id: string;
+          target_type: string;
+        }[];
+      };
       my_verified_response_emails: { Args: Record<PropertyKey, never>; Returns: string[] };
       publish_first: {
         Args: { p_opportunity_id: string; p_project_id: string };
         Returns: {
           founder_slug: string;
+          held: boolean;
           opportunity_slug: string;
           project_slug: string;
         }[];
       };
-      publish_opportunity: { Args: { p_opportunity_id: string }; Returns: string };
-      publish_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
-      publish_project: { Args: { p_project_id: string }; Returns: string };
+      publish_opportunity: { Args: { p_opportunity_id: string }; Returns: Json };
+      publish_profile: { Args: Record<PropertyKey, never>; Returns: Json };
+      publish_project: { Args: { p_project_id: string }; Returns: Json };
       record_email_verification: { Args: Record<PropertyKey, never>; Returns: string };
       record_opportunity_event: {
-        Args: { p_kind: string; p_opportunity_id: string };
+        Args: { p_kind: string; p_opportunity_id: string; p_viewer: string };
         Returns: undefined;
       };
       request_response_email_verification: {
@@ -842,6 +1020,16 @@ export type Database = {
       set_presence_hidden: { Args: { p_hidden: boolean }; Returns: undefined };
       set_profile_photo: { Args: { p_path: string }; Returns: undefined };
       set_project_logo: { Args: { p_path: string; p_project_id: string }; Returns: undefined };
+      submit_report: {
+        Args: {
+          p_details: string;
+          p_fingerprint: string;
+          p_reason: string;
+          p_target_id: string;
+          p_target_type: string;
+        };
+        Returns: string;
+      };
       unpublish_item: { Args: { p_id: string; p_kind: string }; Returns: undefined };
     };
     Enums: {

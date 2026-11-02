@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { expectAccessible } from "./helpers";
+import { expect, expectAccessible, test } from "./helpers";
 
 // M2 public site. Relies on the local seed (supabase/seed.sql): 3 sample founders, 3 projects,
 // 7 open sample opportunities and 1 paused one ("sample-opportunity-8").

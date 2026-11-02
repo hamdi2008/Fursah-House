@@ -233,15 +233,14 @@ export function ProfileEditor({
             publication={profile.published ? "published" : "never"}
             changed={
               profile.changed ||
-              (!!profile.published &&
-                (profileChanged(fields, profile.published, null, null) ||
-                  photoUrl !== profile.photoUrl))
+              (!!profile.published && profileChanged(fields, profile.published, null, null))
             }
             url={common.founderSlug ? `${common.siteUrl}/founders/${common.founderSlug}` : null}
             missing={missingFrom(errors, PROFILE_LABELS)}
             verified={common.verified}
             blocked={common.blocked}
             flush={save.flush}
+            held={profile.held}
           />
           <PreviewBox
             label="Founder card"
@@ -333,15 +332,14 @@ export function ProjectEditor({
             publication={project.publication}
             changed={
               project.changed ||
-              (!!project.published &&
-                (projectChanged(fields, project.published, null, null) ||
-                  logoUrl !== project.logoUrl))
+              (!!project.published && projectChanged(fields, project.published, null, null))
             }
             url={project.slug ? `${common.siteUrl}/projects/${project.slug}` : null}
             missing={missingFrom(errors, PROJECT_LABELS)}
             verified={common.verified}
             blocked={common.blocked}
             flush={save.flush}
+            held={project.held}
           />
           <PreviewBox
             label="Project card"
@@ -459,6 +457,7 @@ export function OpportunityEditor({
             verified={common.verified}
             blocked={common.blocked}
             flush={save.flush}
+            held={opportunity.held}
           />
           <PreviewBox
             label="Opportunity card"

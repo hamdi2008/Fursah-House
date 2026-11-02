@@ -10,13 +10,15 @@ import {
   signedDraftUrl,
   storeDraftImage,
 } from "@/lib/media/images";
+import { withinRateLimit } from "@/lib/safeguards";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { emailError, passwordError } from "@/lib/validation";
 
 // Dashboard mutations. Each one re-reads the session; the SQL functions enforce ownership,
 // eligibility and restrictions. Errors come back as short codes mapped to plain language here.
 
-export type ActionResult = { ok: true; slug?: string } | { ok: false; message: string };
+export type ActionResult =
+  { ok: true; slug?: string; held?: boolean } | { ok: false; message: string };
 
 const MESSAGES: Record<string, string> = {
   email_not_verified: "Verify your email to publish.",
@@ -79,6 +81,12 @@ export async function deleteDraft(
 
 /* ------------------------------------------------------------------ publish / unpublish */
 
+/** Publish functions return { slug?, held }. A held publish is waiting for a quick review. */
+function published(data: unknown): ActionResult {
+  const r = (data ?? {}) as { slug?: string; held?: boolean };
+  return { ok: true, slug: r.slug, held: !!r.held };
+}
+
 export async function publishProfile(): Promise<ActionResult> {
   const { supabase, user } = await db();
   const { data: d } = await supabase
@@ -88,8 +96,8 @@ export async function publishProfile(): Promise<ActionResult> {
     .single();
   if (!(await publishDraftImage(d?.photo_path ?? null)))
     return { ok: false, message: "We couldn’t prepare your photo. Try again." };
-  const { error } = await supabase.rpc("publish_profile");
-  return error ? fail(error) : { ok: true };
+  const { data, error } = await supabase.rpc("publish_profile");
+  return error ? fail(error) : published(data);
 }
 
 export async function publishProject(id: string): Promise<ActionResult> {
@@ -102,13 +110,13 @@ export async function publishProject(id: string): Promise<ActionResult> {
   if (!(await publishDraftImage(d?.logo_path ?? null)))
     return { ok: false, message: "We couldn’t prepare the image. Try again." };
   const { data, error } = await supabase.rpc("publish_project", { p_project_id: id });
-  return error ? fail(error) : { ok: true, slug: data ?? undefined };
+  return error ? fail(error) : published(data);
 }
 
 export async function publishOpportunity(id: string): Promise<ActionResult> {
   const { supabase } = await db();
   const { data, error } = await supabase.rpc("publish_opportunity", { p_opportunity_id: id });
-  return error ? fail(error) : { ok: true, slug: data ?? undefined };
+  return error ? fail(error) : published(data);
 }
 
 export async function unpublishItem(
@@ -137,7 +145,8 @@ export async function setPresenceHidden(hidden: boolean): Promise<ActionResult> 
 
 /* ------------------------------------------------------------------ images */
 
-export type UploadResult = { ok: true; url: string | null } | { ok: false; message: string };
+export type UploadResult =
+  { ok: true; url: string | null; path: string } | { ok: false; message: string };
 
 export async function uploadImage(
   target: "profile" | { projectId: string },
@@ -158,7 +167,7 @@ export async function uploadImage(
       ? await supabase.rpc("set_profile_photo", { p_path: path })
       : await supabase.rpc("set_project_logo", { p_project_id: target.projectId, p_path: path });
   if (error) return fail(error);
-  return { ok: true, url: await signedDraftUrl(path) };
+  return { ok: true, url: await signedDraftUrl(path), path };
 }
 
 export async function removeImage(
@@ -180,10 +189,12 @@ export async function removeImage(
 export async function sendResponseEmailVerification(
   email: string,
 ): Promise<ActionResult & { status?: string }> {
-  const { supabase } = await db();
+  const { supabase, user } = await db();
   const address = email.trim().toLowerCase();
   if (emailError(address))
     return { ok: false, message: "Enter a full email address, like name@example.com." };
+  if (!(await withinRateLimit("verify_send", user.id)))
+    return { ok: false, message: MESSAGES.rate_limited };
   const token = randomBytes(32).toString("base64url");
   const hash = createHash("sha256").update(token).digest("hex");
   const { data, error } = await supabase.rpc("request_response_email_verification", {

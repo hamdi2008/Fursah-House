@@ -541,6 +541,11 @@
   color: var(--ink-2);
 }
 
+.badge_review {
+  background: var(--cobalt-soft);
+  color: var(--ink);
+}
+
 .badge_changes {
   background: var(--yellow-soft);
   color: var(--ink-2);
