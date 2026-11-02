@@ -1,25 +1,29 @@
-import Link from "next/link";
-import { Explore, parseTab } from "@/components/public/Explore";
-import styles from "./page.module.css";
+import type { Metadata } from "next";
+import { Amiri } from "next/font/google";
+import { Explore } from "@/components/explore/Explore";
+import { Hero, HowItWorks, Join, Why } from "@/components/home/HomeSections";
+import { searchExplore } from "@/lib/data/explore";
+import { parseExploreQuery } from "@/lib/explore";
+import styles from "./home.module.css";
 
-// The interactive building, hadith, How/Why sections and final CTA arrive in M2.
+// Amiri is only used for the Arabic hadith on this page.
+const amiri = Amiri({ subsets: ["arabic"], weight: ["400", "700"], display: "swap" });
+
+// Filtered Explore URLs all point search engines at the homepage itself.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const { tab } = await searchParams;
+  const query = parseExploreQuery(await searchParams);
+  const initial = await searchExplore(query).catch(() => null);
   return (
     <>
-      <section className={styles.hero} aria-labelledby="hero-title">
-        <h1 id="hero-title" className={styles.title}>
-          Where founders and <span className={styles.highlight}>opportunities</span> meet.
-        </h1>
-        <p className={styles.lede}>
-          A place where founders share what they&rsquo;re building and people discover opportunities
-          to connect, contribute, and grow together.
-        </p>
-        <Link href="/join" className="btn btn-primary">
-          Join as a Founder
-        </Link>
+      <Hero />
+      <section id="explore" aria-labelledby="explore-h" className={styles.explore}>
+        <Explore initialQuery={query} initial={initial} />
       </section>
-      <Explore tab={parseTab(tab)} />
+      <HowItWorks />
+      <Why amiriClass={amiri.className} />
+      <Join />
     </>
   );
 }

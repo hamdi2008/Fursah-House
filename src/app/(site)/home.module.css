@@ -1,0 +1,4 @@
+.explore {
+  padding: 0 clamp(8px, 2vw, 24px);
+  scroll-margin-top: 72px;
+}

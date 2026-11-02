@@ -1,0 +1,72 @@
+.spacer,
+.bar {
+  display: none;
+}
+
+@media (max-width: 999px) {
+  :global(body:has(.bar)) {
+    --bottom-bar: 76px;
+  }
+
+  .spacer {
+    display: block;
+    height: 76px;
+  }
+
+  .bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 76px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--white);
+    box-shadow: 0 -10px 30px rgba(27, 23, 54, 0.12);
+    transition:
+      transform 260ms var(--ease),
+      opacity 200ms ease,
+      visibility 0s;
+  }
+
+  .hidden {
+    transform: translateY(110%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 260ms var(--ease),
+      opacity 200ms ease,
+      visibility 0s 260ms;
+  }
+}
+
+.receive {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+}
+
+.receiveLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.button {
+  flex: none;
+  min-height: 48px;
+}
+
+.note {
+  margin: 0;
+  font-size: 15px;
+}

@@ -64,7 +64,7 @@ export type PublicOpportunity = {
   } | null;
 };
 
-const founder = (r: FounderRow): PublicFounder => ({
+export const founder = (r: FounderRow): PublicFounder => ({
   id: r.id!,
   slug: r.slug!,
   name: r.name!,
@@ -75,7 +75,7 @@ const founder = (r: FounderRow): PublicFounder => ({
   avatarTone: r.avatar_tone ?? 0,
 });
 
-const project = (r: ProjectRow): PublicProject => ({
+export const project = (r: ProjectRow): PublicProject => ({
   id: r.id!,
   slug: r.slug!,
   founderId: r.founder_id!,
@@ -89,7 +89,7 @@ const project = (r: ProjectRow): PublicProject => ({
   about: r.about ?? "",
 });
 
-const opportunity = (r: OpportunityRow): PublicOpportunity => ({
+export const opportunity = (r: OpportunityRow): PublicOpportunity => ({
   id: r.id!,
   slug: r.slug!,
   founderId: r.founder_id!,
@@ -117,7 +117,7 @@ const opportunity = (r: OpportunityRow): PublicOpportunity => ({
     : null,
 });
 
-function check<T>(result: { data: T | null; error: { message: string } | null }): T {
+export function check<T>(result: { data: T | null; error: { message: string } | null }): T {
   if (result.error) throw new Error(`Public data query failed: ${result.error.message}`);
   return result.data as T;
 }

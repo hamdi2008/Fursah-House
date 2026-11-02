@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useToast } from "@/components/ui/Toast";
 import styles from "./CopyLink.module.css";
 
 /**
@@ -17,6 +18,7 @@ export function CopyLink({
   disabled?: boolean;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const toast = useToast();
 
   useEffect(() => {
     if (state === "idle") return;
@@ -28,6 +30,7 @@ export function CopyLink({
     try {
       await navigator.clipboard.writeText(url);
       setState("copied");
+      toast("Link copied");
     } catch {
       setState("failed");
     }
@@ -50,13 +53,11 @@ export function CopyLink({
           {state === "copied" ? "Copied ✓" : "Copy link"}
         </button>
       </div>
-      <p role="status" className="status-text">
-        {state === "copied"
-          ? "Link copied."
-          : state === "failed"
-            ? "Couldn’t copy. Select the link and copy it instead."
-            : ""}
-      </p>
+      {state === "failed" && (
+        <p role="alert" className="status-text">
+          Couldn’t copy. Select the link and copy it instead.
+        </p>
+      )}
     </div>
   );
 }

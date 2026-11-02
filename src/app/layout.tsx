@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Readex_Pro, Reem_Kufi, Unbounded } from "next/font/google";
+import { ToastProvider } from "@/components/ui/Toast";
+import { NOINDEX, indexingAllowed } from "@/lib/seo";
 import "./globals.css";
 
 const readex = Readex_Pro({
@@ -29,8 +31,10 @@ export const metadata: Metadata = {
   },
   description:
     "A place where founders share what they're building and people discover opportunities to connect, contribute, and grow together.",
-  // Nothing is indexable until launch; per-page indexing rules arrive in M2.
-  robots: { index: false, follow: false },
+  openGraph: { siteName: "Fursah House", type: "website", locale: "en" },
+  twitter: { card: "summary_large_image" },
+  // Nothing is indexable until launch (ALLOW_INDEXING=true). Private routes are always noindex.
+  robots: indexingAllowed() ? undefined : NOINDEX,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -44,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

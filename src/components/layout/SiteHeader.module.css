@@ -5,6 +5,13 @@
   background: rgba(251, 245, 234, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  transition: box-shadow 240ms ease;
+}
+
+.scrolled {
+  box-shadow:
+    0 1px 0 var(--hairline),
+    0 10px 24px rgba(27, 23, 54, 0.06);
 }
 
 .nav {
@@ -47,10 +54,92 @@
   background: rgba(27, 23, 54, 0.06);
 }
 
-/* The approved compact header shows only a menu button; that menu arrives in M2.
-   Until then the hero and footer carry Join and Log In on narrow screens. */
+.menuButton {
+  display: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.bar {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition:
+    transform 220ms ease,
+    opacity 160ms ease;
+}
+
+.bar1Open {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.bar2Open {
+  opacity: 0;
+}
+
+.bar3Open {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.menu {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow:
+    0 2px 6px rgba(27, 23, 54, 0.06),
+    0 24px 48px rgba(27, 23, 54, 0.18);
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menuLink:hover {
+  background: var(--sand);
+}
+
+.menuCta {
+  margin-top: 6px;
+  min-height: 52px;
+}
+
 @media (max-width: 760px) {
   .links {
+    display: none;
+  }
+
+  .menuButton {
+    display: flex;
+  }
+}
+
+@media (min-width: 761px) {
+  .menu {
     display: none;
   }
 }

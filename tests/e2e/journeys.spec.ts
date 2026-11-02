@@ -118,7 +118,7 @@ test("Journey D: a founder publishes an opportunity without a project", async ({
   await page.getByRole("link", { name: title }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expectAccessible(page);
-  const respond = page.getByRole("link", { name: /Respond to Opportunity/ });
+  const respond = page.getByRole("link", { name: /Respond to Opportunity/ }).first();
   await expect(respond).toHaveAttribute(
     "href",
     new RegExp(`^mailto:${email.replace(/[.+]/g, "\\$&")}`),

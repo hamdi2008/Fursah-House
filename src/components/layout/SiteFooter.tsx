@@ -54,6 +54,14 @@ export function SiteFooter() {
           </nav>
         </div>
       </div>
+      <div className={styles.bottom}>
+        <p className={styles.copyright}>
+          © {new Date().getFullYear()} Fursah House · fursahhouse.com
+        </p>
+        <a href="#main" className={styles.backTop}>
+          Back to top <span aria-hidden="true">↑</span>
+        </a>
+      </div>
     </footer>
   );
 }

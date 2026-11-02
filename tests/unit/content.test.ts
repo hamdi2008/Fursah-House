@@ -12,6 +12,7 @@ describe("content helpers", () => {
   it("builds initials and stable tones", () => {
     expect(initials("yusuf  k.")).toBe("YK");
     expect(initials("")).toBe("");
+    expect(initials("Amina (sample)")).toBe("AS");
     expect(toneFor("abc")).toBe(toneFor("abc"));
     expect(toneFor("abc")).toBeLessThan(TONES.length);
   });

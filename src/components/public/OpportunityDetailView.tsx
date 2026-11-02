@@ -13,6 +13,7 @@ import {
 } from "./Bits";
 import { OpportunityCard, opportunityLocation } from "./Cards";
 import { Breadcrumbs, KeepExploring } from "./Common";
+import { MobileRespondBar } from "./MobileRespondBar";
 import { RespondCard } from "./RespondCard";
 import styles from "./Detail.module.css";
 
@@ -214,6 +215,7 @@ export function OpportunityDetailView({
       )}
 
       {!preview && <KeepExploring />}
+      {!preview && <MobileRespondBar opportunity={o} />}
     </div>
   );
 }

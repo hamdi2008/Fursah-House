@@ -66,6 +66,15 @@ export async function fillProfile(page: Page, name: string, bio: string) {
 
 /** Automated WCAG 2.2 A/AA scan of the current page. */
 export async function expectAccessible(page: Page) {
+  // Scan final states, not text caught mid-animation or before the building has assembled.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-building]")].every(
+      (el) => el.dataset.assembled === "true",
+    ),
+  );
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();

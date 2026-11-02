@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./helpers";
 
 test("homepage shows the locked hero copy and CTA", async ({ page }) => {
   await page.goto("/");
@@ -7,17 +7,14 @@ test("homepage shows the locked hero copy and CTA", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Where founders and opportunities meet." }),
   ).toBeVisible();
   await expect(
-    page.getByRole("main").getByRole("link", { name: "Join as a Founder" }),
+    page.getByRole("main").getByRole("link", { name: "Join as a Founder" }).first(),
   ).toHaveAttribute("href", "/join");
   await expect(page.getByRole("link", { name: "Fursah House home" }).first()).toBeVisible();
 });
 
 test("has no automatically detectable accessibility violations", async ({ page }) => {
   await page.goto("/");
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
+  await expectAccessible(page);
 });
 
 test("skip link moves keyboard focus to main content", async ({ page }) => {

@@ -607,6 +607,7 @@ export type Database = {
           id: string;
           location: string;
           name: string;
+          search_text: string | null;
           slug: string | null;
           social_url: string;
           website_url: string;
@@ -620,7 +621,9 @@ export type Database = {
           compensation: string;
           deadline: string | null;
           first_published_at: string | null;
+          founder_avatar_tone: number;
           founder_id: string;
+          founder_name: string;
           founder_slug: string | null;
           gain: string;
           id: string;
@@ -634,6 +637,7 @@ export type Database = {
           project_stage: string | null;
           response_destination: string | null;
           response_type: string;
+          search_text: string | null;
           slug: string | null;
           status: string;
           title: string;
@@ -662,11 +666,14 @@ export type Database = {
           about: string;
           category: string;
           first_published_at: string | null;
+          founder_avatar_tone: number;
           founder_id: string;
+          founder_name: string;
           founder_slug: string | null;
           id: string;
           location: string;
           name: string;
+          search_text: string | null;
           short_description: string;
           slug: string | null;
           stage: string;

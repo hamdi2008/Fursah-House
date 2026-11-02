@@ -54,7 +54,11 @@ export function RespondCard({
   }
 
   return (
-    <aside className={styles.respond} aria-labelledby="respond-title">
+    <aside
+      id={preview ? undefined : "respond-card"}
+      className={styles.respond}
+      aria-labelledby="respond-title"
+    >
       <div className={styles.respondHead}>
         <h2 id="respond-title" className={styles.respondTitle}>
           Respond

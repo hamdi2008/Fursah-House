@@ -25,7 +25,10 @@ Local services: Studio http://127.0.0.1:54323 · Mailpit (all outgoing email) ht
 
 To try the founder journey: open http://localhost:3000/join, create an account with any address, then open
 Mailpit to find the verification email. After changing `supabase/config.toml` or `supabase/templates/`,
-restart Supabase (`npm run db:stop && npm run db:start`). `npm run db:reset` wipes local data.
+restart Supabase (`npm run db:stop && npm run db:start`). `npm run db:reset` rebuilds the local database and
+loads `supabase/seed.sql` (sample listings, local only).
+
+Search indexing is off until launch: set `ALLOW_INDEXING=true` only in production, after approval.
 
 ## Checks
 
