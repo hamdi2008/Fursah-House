@@ -137,3 +137,14 @@ test("the health check reports the app can read data", async ({ request }) => {
   expect(res.status()).toBe(200);
   expect(await res.json()).toEqual({ ok: true });
 });
+
+test("every response carries the security headers", async ({ request }) => {
+  for (const path of ["/", "/privacy", "/api/health"]) {
+    const h = (await request.get(path)).headers();
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+    expect(h["x-frame-options"], path).toBe("DENY");
+    expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(h["x-powered-by"], path).toBeUndefined();
+  }
+});
