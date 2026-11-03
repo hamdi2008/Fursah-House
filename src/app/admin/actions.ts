@@ -127,3 +127,61 @@ export async function resolveAppeal(
   revalidatePath("/admin", "layout");
   return { ok: true };
 }
+
+export async function setRegistration(
+  _prev: SettingsState,
+  form: FormData,
+): Promise<SettingsState> {
+  await requireAdmin();
+  const mode = form.get("registration") === "open" ? "open" : "invite";
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_set_registration", { p_mode: mode });
+  if (error)
+    return { ok: false, message: MESSAGES[error.message] ?? "That wasn’t saved. Try again." };
+  revalidatePath("/admin", "layout");
+  return {
+    ok: true,
+    message:
+      mode === "open"
+        ? "Registration is open. Anyone can create a founder account."
+        : "Registration is invitation-only.",
+  };
+}
+
+export type InvitationState = { ok?: boolean; message?: string; code?: string };
+
+export async function createInvitation(
+  _prev: InvitationState,
+  form: FormData,
+): Promise<InvitationState> {
+  await requireAdmin();
+  const uses = Number(form.get("uses"));
+  const days = Number(form.get("days"));
+  const email = String(form.get("email") ?? "").trim();
+  if (!Number.isInteger(uses) || uses < 1 || uses > 100)
+    return { ok: false, message: "Uses must be a whole number from 1 to 100." };
+  if (!Number.isInteger(days) || days < 1 || days > 90)
+    return { ok: false, message: "Valid for must be from 1 to 90 days." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { ok: false, message: "Enter a valid email address, or leave it empty." };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_create_invitation", {
+    p_note: String(form.get("note") ?? ""),
+    p_max_uses: uses,
+    p_days: days,
+    p_email: email,
+  });
+  if (error || !data)
+    return { ok: false, message: MESSAGES[error?.message ?? ""] ?? "No invitation was created." };
+  revalidatePath("/admin/settings");
+  return { ok: true, code: data, message: "Invitation created. Copy the link now." };
+}
+
+export async function revokeInvitation(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_revoke_invitation", { p_id: id });
+  if (error) return fail(error);
+  revalidatePath("/admin/settings");
+  return { ok: true };
+}

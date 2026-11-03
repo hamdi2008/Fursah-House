@@ -1,10 +1,10 @@
 import {
-  PASSWORD,
   expect,
   expectAccessible,
   expectSaved,
   newIsolatedContext,
   signUp,
+  submitSignUp,
   test,
   uniqueEmail,
   verifyEmail,
@@ -91,10 +91,7 @@ test("sign-ups are rate limited per connection", async ({ browser }) => {
     await signUp(page, uniqueEmail(`limit${i}`));
     await context.clearCookies();
   }
-  await page.goto("/join");
-  await page.getByLabel("Email").fill(uniqueEmail("limit-over"));
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: /Create account/ }).click();
+  await submitSignUp(page, uniqueEmail("limit-over"));
   await expect(
     page.getByText("Too many attempts. Wait a few minutes, then try again."),
   ).toBeVisible();

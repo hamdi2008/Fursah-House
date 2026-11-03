@@ -13,13 +13,15 @@ Automated suite: `npm run check && npm run test:db && npm run build && CI=1 npx 
 
 ## 1. Visitor
 
+- A consent banner asks about analytics on the first public page. **No thanks** loads nothing from Google. **Allow analytics** loads Google's script; the local ID `G-LOCALTEST1` in `.env.local` isn't a real property, so no data is stored anywhere. Remove that line for no banner. **Cookie settings** in the footer shows the choice again.
+
 - Home (`/`): search and filter Explore, and open a founder, a project and an opportunity.
 - On an opportunity, click Respond. Paused or closed opportunities show no Respond button.
 - Use "Report it" on any page (no account needed). Reports from the same connection are merged and rate limited.
 
 ## 2. Founder
 
-1. `/join` → sign up → open the link in Mailpit → **Verify my email**.
+1. `/join?invite=LOCAL-INVITE` (the local invitation from `seed.sql`) → tick "I'm 18 or older" → sign up → open the link in Mailpit → **Verify my email**. Plain `/join` asks for an invitation.
 2. Onboarding: name and bio → a project, an opportunity, or both → preview → **Publish my page**.
 3. `/dashboard`:
    - Edits autosave as unpublished changes until you press **Publish changes**.
@@ -45,7 +47,10 @@ Automated suite: `npm run check && npm run test:db && npm run build && CI=1 npx 
 7. On a founder page:
    - **Remove profile** hides the profile and items; the account stays active.
    - **Restrict account** and **Reinstate**.
-8. Settings & Activity: change alert settings, use **Sign out other sessions**, **Download CSV**.
+8. Settings & Activity:
+   - **Invitations:** create one, copy the link, and use it in a private window; then revoke one.
+   - **Founder registration:** switch to **Open to everyone**, and `/join` no longer asks for a code. Switch back.
+   - Change alert settings, use **Sign out other sessions**, **Download CSV**.
 
 ## 4. Reconsideration
 

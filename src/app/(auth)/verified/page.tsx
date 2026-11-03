@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackSignUp } from "@/components/analytics/Analytics";
 import { AuthHeading, AuthShell, StatusGlyph } from "@/components/auth/AuthShell";
 import { getWorkspace } from "@/lib/data/founder";
 import styles from "../verify.module.css";
@@ -16,6 +17,7 @@ export default async function VerifiedPage() {
   return (
     <AuthShell>
       <StatusGlyph kind={ws.verified ? "ok" : "warn"} />
+      {ws.verified && <TrackSignUp />}
       {ws.verified ? (
         <AuthHeading
           title="Email verified"

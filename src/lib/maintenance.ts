@@ -45,7 +45,10 @@ export async function purgeDueAccounts(): Promise<{ deleted: number; failed: num
 }
 
 export async function runRetention() {
-  const { data, error } = await createSupabaseServiceClient().rpc("run_retention");
+  const service = createSupabaseServiceClient();
+  const { data, error } = await service.rpc("run_retention");
   if (error) throw new Error(`Retention failed: ${error.message}`);
-  return data;
+  const invitations = await service.rpc("purge_old_invitations");
+  if (invitations.error) throw new Error(`Retention failed: ${invitations.error.message}`);
+  return { ...(data as Record<string, unknown>), invitations: invitations.data };
 }

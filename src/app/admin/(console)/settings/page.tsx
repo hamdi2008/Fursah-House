@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 import styles from "@/components/admin/Admin.module.css";
 import { formatWhen, PageHead, Panel } from "@/components/admin/Bits";
+import { Invitations, RegistrationForm } from "@/components/admin/Invitations";
 import { SettingsForm, SignOutOthers } from "@/components/admin/SettingsForm";
-import { getActivity, getSettings } from "@/lib/admin/data";
+import { getActivity, getRegistration, getSettings } from "@/lib/admin/data";
+import { publicEnv } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Settings & Activity" };
 
 export default async function AdminSettingsPage() {
-  const [settings, activity] = await Promise.all([getSettings(), getActivity(200)]);
+  const [settings, activity, registration] = await Promise.all([
+    getSettings(),
+    getActivity(200),
+    getRegistration(),
+  ]);
   return (
     <>
       <PageHead
         title="Settings & Activity"
-        lead="Alerts, safeguards, security and the admin record."
+        lead="Registration, invitations, alerts, safeguards, security and the admin record."
       />
       <div className={styles.twoCol}>
         <div className={styles.stack}>
@@ -63,6 +69,12 @@ export default async function AdminSettingsPage() {
           </Panel>
         </div>
         <div className={styles.stack}>
+          <Panel title="Founder registration">
+            <RegistrationForm open={registration.open} />
+          </Panel>
+          <Panel title="Invitations">
+            <Invitations invitations={registration.invitations} siteUrl={publicEnv().siteUrl} />
+          </Panel>
           <Panel title="Settings">
             <SettingsForm settings={settings} alertEmail={process.env.ADMIN_ALERT_EMAIL ?? ""} />
           </Panel>

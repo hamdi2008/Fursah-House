@@ -62,6 +62,12 @@ export const STAGE: Record<Stage, { color: string; soft: string; meaning: string
 export const STATUS_LABEL = { open: "Open", paused: "Paused", closed: "Closed" } as const;
 export type OpportunityStatus = keyof typeof STATUS_LABEL;
 
+/** The official contact address, used in the policies and on public pages. */
+export const CONTACT_EMAIL = "hello@fursahhouse.com";
+
+/** "Last updated" date of the Privacy Policy and Terms of Use. */
+export const POLICY_DATE = "3 November 2026";
+
 export const VERIFIED_NOTE =
   "Email verified. Fursah House has not independently verified this founder's identity.";
 

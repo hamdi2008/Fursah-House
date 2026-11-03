@@ -4,26 +4,36 @@ import styles from "./LegalDocument.module.css";
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
 /**
- * Policy page layout: draft notice, contents and numbered sections. Text in [square brackets]
- * is waiting for a decision or legal review and must be resolved before launch.
+ * Operator details that must be filled in before launch. Shown in [square brackets] and
+ * highlighted so they can't be missed; the page also shows a notice while any remain.
  */
+export function Placeholder({ children }: { children: ReactNode }) {
+  return <span className={styles.placeholder}>[{children}]</span>;
+}
+
+/** Policy page layout: contents and numbered sections. */
 export function LegalDocument({
   title,
   updated,
   intro,
   sections,
+  pending = false,
 }: {
   title: string;
   updated: string;
   intro: ReactNode;
   sections: LegalSection[];
+  /** True while the text still contains a Placeholder. */
+  pending?: boolean;
 }) {
   return (
     <article className={styles.page}>
-      <p className={styles.draft} role="note">
-        <strong>Draft for review.</strong> This text hasn&rsquo;t been reviewed by a lawyer yet and
-        isn&rsquo;t in force. Items in [square brackets] are still to be confirmed.
-      </p>
+      {pending && (
+        <p className={styles.draft} role="note">
+          <strong>Before launch:</strong> the highlighted items in [square brackets] are still to be
+          filled in.
+        </p>
+      )}
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.updated}>Last updated: {updated}</p>
       <div className={styles.intro}>{intro}</div>

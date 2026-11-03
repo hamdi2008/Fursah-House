@@ -24,11 +24,23 @@ export const test = base.extend({
 });
 export { expect };
 
+/**
+ * Tests start with analytics already refused (as a returning visitor would), so the consent
+ * banner doesn't cover the page. consent.spec.ts tests the banner itself.
+ */
+export const CONSENT_DENIED = "tests/e2e/consent-denied.json";
+
 export function newIsolatedContext(browser: Browser) {
-  return browser.newContext({ extraHTTPHeaders: { "x-real-ip": randomIp() } });
+  return browser.newContext({
+    storageState: CONSENT_DENIED,
+    extraHTTPHeaders: { "x-real-ip": randomIp() },
+  });
 }
 
 export const PASSWORD = "correct-horse-battery";
+
+/** The local development invitation from supabase/seed.sql (unlimited uses, local only). */
+export const INVITE_CODE = "LOCAL-INVITE";
 
 export function uniqueEmail(tag: string) {
   return `e2e-${tag}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
@@ -59,11 +71,17 @@ export async function latestEmailLink(email: string, type: "email" | "recovery")
   throw new Error(`No ${type} email found for ${email}`);
 }
 
-export async function signUp(page: Page, email: string) {
-  await page.goto("/join");
+/** Fills in and submits the sign-up form (through an invitation link, as founders arrive). */
+export async function submitSignUp(page: Page, email: string, invite = INVITE_CODE) {
+  await page.goto(invite ? `/join?invite=${encodeURIComponent(invite)}` : "/join");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel(/I’m 18 or older/).check();
   await page.getByRole("button", { name: /Create account/ }).click();
+}
+
+export async function signUp(page: Page, email: string) {
+  await submitSignUp(page, email);
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
 }
 
@@ -207,6 +225,15 @@ export function localSql(sql: string) {
   execFileSync("npx", ["supabase", "db", "query", "--local", sql], { stdio: "ignore" });
 }
 
+/** A value from .env.local (local development secrets and keys). */
+export function envLocal(name: string) {
+  return (
+    readFileSync(".env.local", "utf8")
+      .match(new RegExp(`^${name}=(.+)$`, "m"))?.[1]
+      ?.trim() ?? ""
+  );
+}
+
 export function cronSecret() {
-  return readFileSync(".env.local", "utf8").match(/^CRON_SECRET=(.+)$/m)?.[1] ?? "";
+  return envLocal("CRON_SECRET");
 }

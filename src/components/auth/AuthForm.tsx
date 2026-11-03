@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   logIn,
   requestPasswordReset,
@@ -10,7 +10,7 @@ import {
   type AuthBanner,
   type AuthState,
 } from "@/app/(auth)/actions";
-import { Banner, TextField } from "@/components/forms/Field";
+import { Banner, FieldError, TextField } from "@/components/forms/Field";
 import { emailError, passwordError } from "@/lib/validation";
 import styles from "./AuthForm.module.css";
 
@@ -46,15 +46,33 @@ const BANNERS: Record<AuthBanner, { text: string; link?: { label: string; href: 
   },
 };
 
-export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
+export function AuthForm({
+  mode,
+  next,
+  invite,
+}: {
+  mode: Mode;
+  next?: string;
+  /**
+   * Sign-up: the code from an invitation link (if any), and whether a code is required (while
+   * registration is invitation-only). A link's code is always sent, so switching registration
+   * mid-sign-up doesn't lose it.
+   */
+  invite?: { code: string; required: boolean };
+}) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(ACTIONS[mode], {});
   const [email, setEmail] = useState(state.email ?? "");
+  const [code, setCode] = useState(invite?.code ?? "");
+  const [adult, setAdult] = useState(false);
+  const adultId = useId();
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
+  // Shown when required, or if registration became invitation-only while the form was open.
+  const askInvite = !!invite?.required || !!state.fieldErrors?.invite;
   const needsEmail = mode !== "reset";
   const needsPassword = mode !== "forgot";
   const local = {
@@ -68,10 +86,13 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         : passwordError(password),
     password2:
       mode === "reset" && password2 !== password ? "The passwords don’t match." : undefined,
+    invite: askInvite && !code.trim() ? "Enter your invitation code." : undefined,
+    adult:
+      mode === "signup" && !adult ? "Confirm you’re 18 or older to create an account." : undefined,
   };
   const server = state.fieldErrors ?? {};
   const show = (k: string) => submitted || !!touched[k];
-  const errorFor = (k: "email" | "password" | "password2") => local[k] ?? server[k];
+  const errorFor = (k: keyof typeof local) => local[k] ?? server[k];
 
   // Move focus to the first invalid field after the server rejects a submission.
   useEffect(() => {
@@ -81,7 +102,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     setSubmitted(true);
-    if (local.email || local.password || local.password2) {
+    if (Object.values(local).some(Boolean)) {
       e.preventDefault();
       requestAnimationFrame(() =>
         formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
@@ -136,6 +157,21 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
           required
         />
       )}
+      {!askInvite && code && <input type="hidden" name="invite" value={code} />}
+      {askInvite && (
+        <TextField
+          name="invite"
+          label="Invitation code"
+          autoComplete="off"
+          hint="It’s in the invitation you were sent, for example ABCD-EFGH-JKMN."
+          value={code}
+          onChange={setCode}
+          onBlur={() => setTouched((t) => ({ ...t, invite: true }))}
+          error={errorFor("invite")}
+          showError={show("invite") || !!server.invite}
+          required
+        />
+      )}
       {mode === "reset" && (
         <TextField
           name="password2"
@@ -150,6 +186,30 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
           required
         />
       )}
+      {mode === "signup" && (
+        <div className={styles.consent}>
+          <div className={styles.checkRow}>
+            <input
+              id={adultId}
+              type="checkbox"
+              name="adult"
+              checked={adult}
+              onChange={(e) => setAdult(e.target.checked)}
+              aria-invalid={show("adult") && !!errorFor("adult")}
+              aria-describedby={show("adult") && errorFor("adult") ? `${adultId}-error` : undefined}
+              required
+            />
+            <label htmlFor={adultId}>
+              I&rsquo;m 18 or older, and I agree to the <Link href="/terms">Terms of Use</Link> and{" "}
+              <Link href="/privacy">Privacy Policy</Link>.
+            </label>
+          </div>
+          <FieldError
+            id={`${adultId}-error`}
+            message={show("adult") ? errorFor("adult") : undefined}
+          />
+        </div>
+      )}
       {mode === "login" && (
         <Link href="/forgot" className={styles.forgot}>
           Forgot your password?
@@ -160,9 +220,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
       </button>
       {mode === "signup" && (
         <p className={styles.small}>
-          By creating an account you agree to the <Link href="/terms">Terms</Link> and{" "}
-          <Link href="/privacy">Privacy Policy</Link>. Only founders need an account. Visitors can
-          browse and respond without one.
+          Only founders need an account. Visitors can browse and respond without one.
         </p>
       )}
       {mode === "forgot" && (

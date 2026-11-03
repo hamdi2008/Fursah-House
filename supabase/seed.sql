@@ -54,3 +54,9 @@ begin
      where id = oid;
   end loop;
 end $$;
+
+-- Local invitation for development and tests: code LOCAL-INVITE, unlimited uses. Hosted projects
+-- never get it (they are set up with `supabase db push`, which doesn't run this file).
+insert into private.invitations (code_hash, hint, note, max_uses, expires_at)
+values (private.invitation_hash('LOCAL-INVITE'), 'VITE', 'Local development and tests (sample)', null,
+        now() + interval '10 years');

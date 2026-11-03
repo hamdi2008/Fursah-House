@@ -79,17 +79,26 @@ test("after the grace period the account is permanently deleted", async ({ brows
   await context.close();
 });
 
-test("the policy pages are clearly marked as drafts", async ({ page }) => {
+test("the policy pages are final apart from the operator's details", async ({ page }) => {
   for (const [path, title] of [
     ["/privacy", "Privacy Policy"],
     ["/terms", "Terms of Use"],
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
-    await expect(page.getByRole("note").filter({ hasText: "Draft for review." })).toBeVisible();
+    await expect(page.getByText("Draft for review")).toHaveCount(0);
+    await expect(page.getByRole("note").filter({ hasText: "Before launch" })).toBeVisible();
+    await expect(page.getByText("[operator’s full legal name]")).toBeVisible();
+    await expect(page.getByRole("link", { name: "hello@fursahhouse.com" }).first()).toBeVisible();
+    // Indexing stays off until launch (ALLOW_INDEXING).
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const contents = page.getByRole("navigation", { name: "Contents" });
     await contents.getByRole("link").nth(1).click();
     await expect(page).toHaveURL(/#/);
   }
+  await page.goto("/terms");
+  await expect(page.getByText(/never ask anyone to pay an upfront fee/)).toBeVisible();
+  await expect(page.getByText("You must be 18 or over to create a founder account.")).toBeVisible();
+  await page.goto("/privacy");
+  await expect(page.getByText("Your data is stored in the United States.")).toBeVisible();
 });

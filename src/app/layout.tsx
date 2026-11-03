@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Readex_Pro, Reem_Kufi, Unbounded } from "next/font/google";
+import { Analytics } from "@/components/analytics/Analytics";
 import { ToastProvider } from "@/components/ui/Toast";
+import { measurementId } from "@/lib/analytics";
 import { NOINDEX, indexingAllowed } from "@/lib/seo";
 import "./globals.css";
 
@@ -38,6 +40,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const gaId = measurementId();
   return (
     <html
       lang="en"
@@ -48,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          {children}
+          {gaId && <Analytics measurementId={gaId} />}
+        </ToastProvider>
       </body>
     </html>
   );

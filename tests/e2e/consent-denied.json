@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "fh_analytics",
+      "value": "denied",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

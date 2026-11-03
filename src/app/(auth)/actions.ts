@@ -2,16 +2,27 @@
 
 import { redirect } from "next/navigation";
 import { publicEnv } from "@/lib/env";
+import { registrationOpen } from "@/lib/registration";
 import { connectionFingerprint, withinRateLimit } from "@/lib/safeguards";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { emailError, passwordError } from "@/lib/validation";
 
 export type AuthBanner = "exists" | "credentials" | "rate" | "network" | "expired";
 export type AuthState = {
   banner?: AuthBanner;
-  fieldErrors?: Partial<Record<"email" | "password" | "password2", string>>;
+  fieldErrors?: Partial<Record<"email" | "password" | "password2" | "invite" | "adult", string>>;
   /** Echoed back so the form keeps what was typed (never the password). */
   email?: string;
+  invite?: string;
+};
+
+const INVITE_ERRORS: Record<string, string> = {
+  invalid: "That invitation code isn’t right. Check it, or ask the person who invited you.",
+  revoked: "That invitation is no longer valid. Ask the person who invited you for a new one.",
+  expired: "That invitation has expired. Ask the person who invited you for a new one.",
+  used: "That invitation has already been used. Ask the person who invited you for a new one.",
+  email: "That invitation is for a different email address. Use the address it was sent to.",
 };
 
 function bannerFor(error: { code?: string; status?: number; message?: string }): AuthBanner {
@@ -33,17 +44,44 @@ async function sendVerificationLink(email: string) {
 export async function signUp(_prev: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
-  const fieldErrors = { email: emailError(email), password: passwordError(password) };
-  if (fieldErrors.email || fieldErrors.password) return { fieldErrors, email };
+  const invite = String(form.get("invite") ?? "").trim();
+  const open = await registrationOpen();
+  const fieldErrors = {
+    email: emailError(email),
+    password: passwordError(password),
+    invite: open || invite ? undefined : "Enter your invitation code.",
+    adult:
+      form.get("adult") === "on" ? undefined : "Confirm you’re 18 or older to create an account.",
+  };
+  const echo = { email, invite };
+  if (Object.values(fieldErrors).some(Boolean)) return { fieldErrors, ...echo };
 
   // Supabase Auth has its own limits too; this one is per connection and invisible to the user.
   if (!(await withinRateLimit("signup", await connectionFingerprint())))
-    return { banner: "rate", email };
+    return { banner: "rate", ...echo };
+  if (!open) {
+    const { data: status } = await createSupabaseServiceClient().rpc("check_invitation", {
+      p_code: invite,
+      p_email: email,
+    });
+    if (status !== "ok")
+      return {
+        fieldErrors: { invite: INVITE_ERRORS[status ?? "invalid"] ?? INVITE_ERRORS.invalid },
+        ...echo,
+      };
+  }
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signUp({ email, password });
-  if (error) return { banner: bannerFor(error), email };
+  // The database redeems the code as the account is created (and refuses the account without it).
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    ...(open ? {} : { options: { data: { invite_code: invite } } }),
+  });
+  if (error && !open && error.status === 500)
+    return { fieldErrors: { invite: INVITE_ERRORS.used }, ...echo };
+  if (error) return { banner: bannerFor(error), ...echo };
   // With auto-confirm on, signing up an existing address returns a user without identities.
-  if (data.user && data.user.identities?.length === 0) return { banner: "exists", email };
+  if (data.user && data.user.identities?.length === 0) return { banner: "exists", ...echo };
 
   await sendVerificationLink(email);
   redirect("/verify");

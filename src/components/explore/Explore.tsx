@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { CATEGORIES, CATEGORY_STYLE, STAGES } from "@/lib/content";
 import type { ExploreItem, ExploreResult } from "@/lib/data/explore";
 import {
@@ -54,6 +55,7 @@ export function Explore({
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const skipFetch = useRef(true);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchEventTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const tab = EXPLORE_TABS.find((t) => t.id === query.tab)!;
 
@@ -97,6 +99,20 @@ export function Explore({
   function update(patch: Partial<ExploreQuery>, push = false) {
     const next = { ...query, ...patch };
     setQuery(next);
+    // One analytics event once the visitor pauses: whether they searched or filtered, never what
+    // they typed.
+    if (searchEventTimer.current) clearTimeout(searchEventTimer.current);
+    if (filtersActive(next)) {
+      searchEventTimer.current = setTimeout(
+        () =>
+          trackEvent("search", {
+            search_scope: next.tab,
+            has_query: next.q.trim() !== "",
+            filters_used: filtersActive({ ...next, q: "" }),
+          }),
+        1500,
+      );
+    }
     const url = exploreUrl(next) + window.location.hash;
     if (url !== window.location.pathname + window.location.search + window.location.hash) {
       if (push) window.history.pushState(null, "", url);
@@ -302,7 +318,19 @@ export function Explore({
 
         {status === "ready" && items.length > 0 && (
           <>
-            <ul ref={listRef} className={styles.grid}>
+            <ul
+              ref={listRef}
+              className={styles.grid}
+              onClick={(e) => {
+                const href = (e.target as Element).closest("a")?.getAttribute("href") ?? "";
+                const type = href.match(/^\/(founder|project|opportunit)/)?.[1];
+                if (type)
+                  trackEvent("select_content", {
+                    content_type: type === "opportunit" ? "opportunity" : type,
+                    location: "explore",
+                  });
+              }}
+            >
               {items.map((item) => (
                 <li
                   key={`${item.kind}-${"opportunity" in item ? item.opportunity.id : "founder" in item ? item.founder.id : item.project.id}`}

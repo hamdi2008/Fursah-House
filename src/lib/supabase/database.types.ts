@@ -1163,6 +1163,10 @@ export type Database = {
     };
     Functions: {
       admin_appeal_start_review: { Args: { p_appeal: string }; Returns: undefined };
+      admin_create_invitation: {
+        Args: { p_days: number; p_email: string; p_max_uses: number; p_note: string };
+        Returns: string;
+      };
       admin_decide: {
         Args: {
           p_action: string;
@@ -1194,13 +1198,30 @@ export type Database = {
           last_sign_in_at: string;
         }[];
       };
+      admin_invitations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          expires_at: string;
+          hint: string;
+          id: string;
+          max_uses: number;
+          note: string;
+          revoked_at: string;
+          uses: number;
+        }[];
+      };
       admin_membership: { Args: Record<PropertyKey, never>; Returns: boolean };
       admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_record_event: { Args: { p_action: string }; Returns: undefined };
+      admin_registration: { Args: Record<PropertyKey, never>; Returns: string };
       admin_resolve_appeal: {
         Args: { p_appeal: string; p_internal_note: string; p_outcome: string; p_reason: string };
         Returns: undefined;
       };
+      admin_revoke_invitation: { Args: { p_id: string }; Returns: undefined };
+      admin_set_registration: { Args: { p_mode: string }; Returns: undefined };
       admin_set_report_status: {
         Args: { p_reason: string; p_report_id: string; p_status: string };
         Returns: undefined;
@@ -1223,6 +1244,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      check_invitation: { Args: { p_code: string; p_email: string }; Returns: string };
       check_rate_limit: { Args: { p_action: string; p_subject: string }; Returns: boolean };
       choose_onboarding_path: {
         Args: { p_path: string };
@@ -1297,11 +1319,13 @@ export type Database = {
       publish_profile: { Args: Record<PropertyKey, never>; Returns: Json };
       publish_project: { Args: { p_project_id: string }; Returns: Json };
       purge_founder: { Args: { p_founder: string }; Returns: boolean };
+      purge_old_invitations: { Args: Record<PropertyKey, never>; Returns: number };
       record_email_verification: { Args: Record<PropertyKey, never>; Returns: string };
       record_opportunity_event: {
         Args: { p_kind: string; p_opportunity_id: string; p_viewer: string };
         Returns: undefined;
       };
+      registration_open: { Args: Record<PropertyKey, never>; Returns: boolean };
       request_response_email_verification: {
         Args: { p_email: string; p_token_hash: string };
         Returns: string;

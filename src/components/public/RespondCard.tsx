@@ -106,7 +106,7 @@ export function RespondCard({
               className={`btn btn-primary ${styles.respondButton}`}
               href={href}
               {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              onClick={() => trackRespond(o.id)}
+              onClick={() => trackRespond(o.id, isEmail ? "email" : "link")}
             >
               Respond to Opportunity <span aria-hidden="true">↗</span>
               <span className="visually-hidden">

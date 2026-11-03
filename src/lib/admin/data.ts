@@ -437,3 +437,14 @@ export async function getSettings() {
   if (error || !data?.[0]) throw new Error(error?.message ?? "Settings missing");
   return data[0];
 }
+
+export async function getRegistration() {
+  await requireAdmin();
+  const supabase = await createSupabaseServerClient();
+  const [mode, invitations] = await Promise.all([
+    supabase.rpc("admin_registration"),
+    supabase.rpc("admin_invitations"),
+  ]);
+  if (mode.error || invitations.error) throw new Error((mode.error ?? invitations.error)!.message);
+  return { open: mode.data === "open", invitations: invitations.data ?? [] };
+}

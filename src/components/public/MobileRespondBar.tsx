@@ -50,7 +50,7 @@ export function MobileRespondBar({ opportunity: o }: { opportunity: PublicOpport
               href={href}
               tabIndex={cardVisible ? -1 : 0}
               {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              onClick={() => trackRespond(o.id)}
+              onClick={() => trackRespond(o.id, isEmail ? "email" : "link")}
             >
               Respond to Opportunity <span aria-hidden="true">↗</span>
               <span className="visually-hidden">

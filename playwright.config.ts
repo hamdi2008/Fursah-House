@@ -11,7 +11,8 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   // Journeys wait on autosave and local Supabase; allow for a busy machine running tests in parallel.
   expect: { timeout: 10_000 },
-  use: { baseURL, trace: "retain-on-failure" },
+  // Analytics starts refused so the consent banner doesn't cover pages (consent.spec.ts tests it).
+  use: { baseURL, trace: "retain-on-failure", storageState: "tests/e2e/consent-denied.json" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     {

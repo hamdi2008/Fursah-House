@@ -1,0 +1,17 @@
+.button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--cream);
+  text-align: left;
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+
+.button:hover {
+  color: var(--yellow);
+  text-decoration: underline;
+}

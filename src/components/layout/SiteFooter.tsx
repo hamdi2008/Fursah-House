@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ConsentSettingsButton } from "@/components/analytics/Analytics";
 import { Logo } from "@/components/brand/Logo";
+import { measurementId } from "@/lib/analytics";
 import styles from "./SiteFooter.module.css";
 
 const exploreLinks = [
@@ -51,6 +53,7 @@ export function SiteFooter() {
             <Link href="/terms" className={styles.link}>
               Terms
             </Link>
+            {measurementId() && <ConsentSettingsButton />}
           </nav>
         </div>
       </div>
