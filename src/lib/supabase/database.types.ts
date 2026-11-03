@@ -150,6 +150,7 @@ export type Database = {
         Row: {
           bio: string;
           founder_id: string;
+          links: NonNullable<Json>;
           location: string;
           name: string;
           photo_path: string | null;
@@ -162,6 +163,7 @@ export type Database = {
         Insert: {
           bio?: string;
           founder_id: string;
+          links?: NonNullable<Json>;
           location?: string;
           name?: string;
           photo_path?: string | null;
@@ -173,6 +175,7 @@ export type Database = {
         Update: {
           bio?: string;
           founder_id?: string;
+          links?: NonNullable<Json>;
           location?: string;
           name?: string;
           photo_path?: string | null;
@@ -203,6 +206,7 @@ export type Database = {
           bio: string;
           founder_id: string;
           id: string;
+          links: NonNullable<Json>;
           location: string;
           name: string;
           photo_path: string | null;
@@ -215,6 +219,7 @@ export type Database = {
           bio: string;
           founder_id: string;
           id?: string;
+          links?: NonNullable<Json>;
           location: string;
           name: string;
           photo_path?: string | null;
@@ -226,6 +231,7 @@ export type Database = {
           bio?: string;
           founder_id?: string;
           id?: string;
+          links?: NonNullable<Json>;
           location?: string;
           name?: string;
           photo_path?: string | null;
@@ -508,6 +514,7 @@ export type Database = {
           opportunity_id: string;
           respond_clicks: number;
           views: number;
+          visitors: number;
         };
         ComputedFields: never;
         Insert: {
@@ -515,12 +522,14 @@ export type Database = {
           opportunity_id: string;
           respond_clicks?: number;
           views?: number;
+          visitors?: number;
         };
         Update: {
           day?: string;
           opportunity_id?: string;
           respond_clicks?: number;
           views?: number;
+          visitors?: number;
         };
         Relationships: [
           {
@@ -710,6 +719,67 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "public_projects";
             referencedColumns: ["id", "founder_id"];
+          },
+        ];
+      };
+      page_daily_stats: {
+        Row: {
+          day: string;
+          founder_id: string;
+          project_id: string | null;
+          views: number;
+          visitors: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          day?: string;
+          founder_id: string;
+          project_id?: string | null;
+          views?: number;
+          visitors?: number;
+        };
+        Update: {
+          day?: string;
+          founder_id?: string;
+          project_id?: string | null;
+          views?: number;
+          visitors?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "page_daily_stats_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "page_daily_stats_founder_id_fkey";
+            columns: ["founder_id"];
+            isOneToOne: false;
+            referencedRelation: "public_founders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "page_daily_stats_project_id_fkey";
+            columns: ["project_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "page_daily_stats_project_id_fkey";
+            columns: ["project_id"];
+            isOneToOne: false;
+            referencedRelation: "public_opportunities";
+            referencedColumns: ["project_id"];
+          },
+          {
+            foreignKeyName: "page_daily_stats_project_id_fkey";
+            columns: ["project_id"];
+            isOneToOne: false;
+            referencedRelation: "public_projects";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -1066,6 +1136,7 @@ export type Database = {
           bio: string;
           first_published_at: string | null;
           id: string;
+          links: NonNullable<Json>;
           location: string;
           name: string;
           photo_path: string | null;
@@ -1320,9 +1391,10 @@ export type Database = {
       publish_project: { Args: { p_project_id: string }; Returns: Json };
       purge_founder: { Args: { p_founder: string }; Returns: boolean };
       purge_old_invitations: { Args: Record<PropertyKey, never>; Returns: number };
+      purge_page_visitors: { Args: Record<PropertyKey, never>; Returns: number };
       record_email_verification: { Args: Record<PropertyKey, never>; Returns: string };
-      record_opportunity_event: {
-        Args: { p_kind: string; p_opportunity_id: string; p_viewer: string };
+      record_page_event: {
+        Args: { p_id: string; p_kind: string; p_type: string; p_viewer: string; p_visitor: string };
         Returns: undefined;
       };
       registration_open: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -1357,6 +1429,7 @@ export type Database = {
         Args: {
           p_bio: string;
           p_expected_version: number;
+          p_links?: Json;
           p_location: string;
           p_name: string;
           p_social_url: string;

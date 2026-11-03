@@ -86,8 +86,11 @@ const sections: LegalSection[] = [
             into your IP address, and we delete it after 24 hours.
           </li>
           <li>
-            <strong>Counts:</strong> we count opportunity views and clicks on Respond as daily
-            totals for each opportunity. We store no information about who viewed or clicked.
+            <strong>Counts for founders:</strong> we count views of founder profiles, projects and
+            opportunities, and clicks on Respond, as daily totals for each page. To count each
+            visitor once per page per day, we briefly keep a one-way code made from that day&rsquo;s
+            connection code and the page; it can&rsquo;t be matched across pages and we delete it
+            when the day ends. We store no information about who viewed or clicked.
           </li>
           <li>
             <strong>Analytics, only if you allow it:</strong> see{" "}
@@ -236,8 +239,12 @@ const sections: LegalSection[] = [
             <td>24 hours</td>
           </tr>
           <tr>
-            <td>Daily view and Respond-click totals</td>
-            <td>While the opportunity exists</td>
+            <td>Daily view, visitor and Respond-click totals</td>
+            <td>While the page exists</td>
+          </tr>
+          <tr>
+            <td>One-way visitor codes used to count visitors</td>
+            <td>Until the end of the day (UTC)</td>
           </tr>
           <tr>
             <td>Records of emails we sent</td>

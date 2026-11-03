@@ -1,60 +1,103 @@
 import Link from "next/link";
 import styles from "@/components/dashboard/Dashboard.module.css";
-import { activityWindowStart, getDashboard, getStats } from "@/lib/data/dashboard";
-import { opportunityTitle } from "@/lib/dashboardItems";
+import {
+  activityWindowStart,
+  getDashboard,
+  getStats,
+  totals,
+  type StatRow,
+} from "@/lib/data/dashboard";
+import { opportunityTitle, projectTitle } from "@/lib/dashboardItems";
 
 export const metadata = { title: "Activity" };
 
-/** Basic founder Activity: page views and Respond clicks per opportunity. */
+/** Basic founder Activity: views, visitors and Respond clicks for each public page. */
 export default async function ActivityPage() {
   const [d, stats] = await Promise.all([getDashboard(), getStats()]);
   const since = activityWindowStart();
-  const rows = d.opportunities
-    .filter((o) => o.publication !== "never")
-    .map((o) => {
-      const mine = stats.filter((s) => s.opportunityId === o.id);
-      const sum = (list: typeof mine, k: "views" | "respondClicks") =>
-        list.reduce((n, s) => n + s[k], 0);
-      const recent = mine.filter((s) => s.day >= since);
-      return {
-        id: o.id,
-        title: opportunityTitle(o),
-        views30: sum(recent, "views"),
-        clicks30: sum(recent, "respondClicks"),
-        views: sum(mine, "views"),
-        clicks: sum(mine, "respondClicks"),
-      };
-    });
+  const row = (type: StatRow["type"], id: string, title: string, kind: string, href: string) => {
+    const mine = stats.filter((s) => s.type === type && s.id === id);
+    return {
+      key: `${type}-${id}`,
+      type,
+      kind,
+      title,
+      href,
+      recent: totals(mine.filter((s) => s.day >= since)),
+      all: totals(mine),
+    };
+  };
+  const rows = [
+    ...(d.setupDone
+      ? [
+          row(
+            "founder",
+            d.user.id,
+            d.profile.published?.name ?? "Your profile",
+            "Founder Profile",
+            "/dashboard/profile",
+          ),
+        ]
+      : []),
+    ...d.projects
+      .filter((p) => p.publication !== "never")
+      .map((p) => row("project", p.id, projectTitle(p), "Project", `/dashboard/projects/${p.id}`)),
+    ...d.opportunities
+      .filter((o) => o.publication !== "never")
+      .map((o) =>
+        row(
+          "opportunity",
+          o.id,
+          opportunityTitle(o),
+          "Opportunity",
+          `/dashboard/opportunities/${o.id}`,
+        ),
+      ),
+  ];
 
   return (
     <div className={styles.page}>
       <div className={styles.pageHead}>
         <h1 className={styles.h1}>Activity</h1>
-        <p className={styles.lead}>How often people open your opportunities and click Respond.</p>
+        <p className={styles.lead}>How often people open your pages and click Respond.</p>
       </div>
-      <p className={styles.notice}>
-        A Respond click means someone opened your email app link or your response link. It
-        doesn&rsquo;t tell us whether they sent anything, so it isn&rsquo;t a confirmed contact.
-        Your own visits aren&rsquo;t counted.
-      </p>
+      <div className={styles.notice}>
+        <ul className={styles.definitions}>
+          <li>
+            <strong>Views</strong> count every time a page is opened.
+          </li>
+          <li>
+            <strong>Visitors</strong> count each person once per page per day, so the same person
+            visiting on three days counts three times. We don&rsquo;t store who they are.
+          </li>
+          <li>
+            <strong>Respond clicks</strong> mean someone opened your email link or response link. It
+            doesn&rsquo;t tell us whether they sent anything, so it isn&rsquo;t a confirmed contact.
+          </li>
+        </ul>
+        <p>Your own visits while signed in aren&rsquo;t counted. Drafts are never counted.</p>
+      </div>
       {rows.length === 0 ? (
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>No activity yet</p>
           <p className={styles.muted}>
-            When you publish an opportunity, its views and Respond clicks show up here.
+            When your pages are public, their views and Respond clicks show up here.
           </p>
-          <Link href="/dashboard/opportunities" className="btn btn-dark">
-            Go to My Opportunities
+          <Link href="/dashboard" className="btn btn-dark">
+            Go to Overview
           </Link>
         </div>
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <caption className="visually-hidden">Views and Respond clicks per opportunity</caption>
+            <caption className="visually-hidden">
+              Views, visitors and Respond clicks for each of your pages
+            </caption>
             <thead>
               <tr>
-                <th scope="col">Opportunity</th>
+                <th scope="col">Page</th>
                 <th scope="col">Views · 30 days</th>
+                <th scope="col">Visitors · 30 days</th>
                 <th scope="col">Respond clicks · 30 days</th>
                 <th scope="col">Views · all time</th>
                 <th scope="col">Respond clicks · all time</th>
@@ -62,14 +105,16 @@ export default async function ActivityPage() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.key}>
                   <th scope="row">
-                    <Link href={`/dashboard/opportunities/${r.id}`}>{r.title}</Link>
+                    <span className={styles.rowKind}>{r.kind}</span>
+                    <Link href={r.href}>{r.title}</Link>
                   </th>
-                  <td>{r.views30}</td>
-                  <td>{r.clicks30}</td>
-                  <td>{r.views}</td>
-                  <td>{r.clicks}</td>
+                  <td>{r.recent.views}</td>
+                  <td>{r.recent.visitors}</td>
+                  <td>{r.type === "opportunity" ? r.recent.respondClicks : "—"}</td>
+                  <td>{r.all.views}</td>
+                  <td>{r.type === "opportunity" ? r.all.respondClicks : "—"}</td>
                 </tr>
               ))}
             </tbody>

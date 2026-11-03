@@ -29,17 +29,34 @@ export type Compensation = (typeof COMPENSATIONS)[number];
 export const COMPENSATION: Record<Compensation, { swatch: string; definition: string }> = {
   Paid: {
     swatch: "#8FD3B6",
-    definition: "Money is offered. The amount and terms are agreed directly with the founder.",
+    definition:
+      "Money is offered, such as a wage, fee or commission. The amount and terms are agreed directly with the founder.",
   },
-  Unpaid: { swatch: "#ECE6DA", definition: "No money is offered." },
+  Unpaid: {
+    swatch: "#ECE6DA",
+    definition: "Volunteer or unpaid. No money, ownership or other set benefit is offered.",
+  },
   "Equity only": {
     swatch: "#FDF0D5",
-    definition: "No salary. A possible ownership share, agreed directly with the founder.",
+    definition:
+      "No money now. A possible ownership share (equity) in the project, agreed directly with the founder.",
   },
   "Other benefit": {
     swatch: "#FCE9F1",
-    definition: "No money is offered. A non-cash benefit is offered instead.",
+    definition:
+      "No money. Something else of value is offered, like free product, training or a reference.",
   },
+};
+
+/** Example titles by category, used as the title placeholder. */
+export const TITLE_EXAMPLES: Record<Category, string> = {
+  "Paid Work": "Part-time baker for weekend markets",
+  Cofounders: "Technical cofounder for a halal meal-kit startup",
+  Partnerships: "Local cafés to stock our cold brew",
+  "Early Users": "Beta testers for a budgeting app",
+  Customers: "Families looking for weekend Arabic classes",
+  Support: "Mentor with retail experience",
+  Other: "Volunteers for a community clean-up day",
 };
 
 export const NO_GUARANTEE =
@@ -67,6 +84,14 @@ export const CONTACT_EMAIL = "hello@fursahhouse.com";
 
 /** "Last updated" date of the Privacy Policy and Terms of Use. */
 export const POLICY_DATE = "3 November 2026";
+
+/** The permanent free-membership commitment, shown on the Join page and in the Terms. */
+export const FREE_MEMBERSHIP = {
+  title: "Free for founders, always",
+  text: "Joining Fursah House as a founder is free and always will be. Your profile, projects, opportunities, being found in Explore and receiving responses never cost anything.",
+  later:
+    "We may one day offer optional paid extras, like more visibility or promotion. They'll always be optional, and nothing free today will become paid.",
+} as const;
 
 export const VERIFIED_NOTE =
   "Email verified. Fursah House has not independently verified this founder's identity.";

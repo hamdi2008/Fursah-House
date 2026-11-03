@@ -1,22 +1,23 @@
 "use client";
 
 import { useEffect } from "react";
+import type { TrackedPage } from "@/lib/track";
 
-/** Counts one view per opportunity per browser tab per day. */
-export function ViewTracker({ opportunityId }: { opportunityId: string }) {
+// Effects can run twice for one page load (development, fast re-renders): ignore an immediate repeat.
+let last = { key: "", at: 0 };
+
+/** Counts one page view each time a public founder, project or opportunity page is opened. */
+export function ViewTracker({ kind, id }: { kind: TrackedPage; id: string }) {
   useEffect(() => {
-    const key = `fh-view-${opportunityId}-${new Date().toISOString().slice(0, 10)}`;
-    try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
-    } catch {
-      // Storage may be unavailable; count anyway.
-    }
+    const key = `${kind}:${id}`;
+    const now = Date.now();
+    if (last.key === key && now - last.at < 2000) return;
+    last = { key, at: now };
     void fetch("/api/track", {
       method: "POST",
-      body: JSON.stringify({ id: opportunityId, kind: "view" }),
+      body: JSON.stringify({ type: kind, id, kind: "view" }),
       keepalive: true,
     }).catch(() => {});
-  }, [opportunityId]);
+  }, [kind, id]);
   return null;
 }

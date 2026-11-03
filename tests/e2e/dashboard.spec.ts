@@ -127,9 +127,16 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
   await a.waitForTimeout(500);
   await anon.close();
   await page.goto("/dashboard/activity");
-  // Two different visitors (one tab each) viewed it; the owner's own visits aren't counted.
+  // Every visitor page load is a view; the owner's own visits aren't counted. Visitors count
+  // once per connection per day (locally, browsers may connect over IPv4 or IPv6).
   const row = page.getByRole("row", { name: new RegExp(title) });
-  await expect(row.getByRole("cell").first()).toHaveText("2");
+  const cells = row.getByRole("cell");
+  const views = Number(await cells.nth(0).textContent());
+  const visitors = Number(await cells.nth(1).textContent());
+  expect(views).toBeGreaterThanOrEqual(2);
+  expect(visitors).toBeGreaterThanOrEqual(1);
+  expect(visitors).toBeLessThan(views);
+  await expect(cells.nth(2)).toHaveText("0");
   await expect(page.getByText("it isn’t a confirmed contact", { exact: false })).toBeVisible();
 });
 

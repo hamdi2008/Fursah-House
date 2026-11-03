@@ -1,4 +1,5 @@
 import type { Category, Compensation, Stage } from "@/lib/content";
+import { publishedLinks } from "@/lib/data/mappers";
 import type { PublicFounder, PublicOpportunity, PublicProject } from "@/lib/data/public";
 import {
   isUrl,
@@ -35,8 +36,7 @@ export function previewFounder(
     name: f.name.trim() || "Your name",
     bio: f.bio.trim() || "Your short bio appears here.",
     location: f.location.trim(),
-    websiteUrl: link(f.websiteUrl),
-    socialUrl: link(f.socialUrl),
+    links: publishedLinks(f.links.filter((l) => isUrl(l.url))),
     avatarTone,
     photoUrl,
   };

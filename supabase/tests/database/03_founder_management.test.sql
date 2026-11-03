@@ -177,17 +177,17 @@ select public.set_opportunity_status((select v from t where k = 'o1'), 'open');
 reset role;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select throws_ok($$select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null)$$, '42501', null,
+select throws_ok($$select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'view', null, null)$$, '42501', null,
   'visitors cannot record events directly (the server rate-limits first)');
 reset role;
 set local role service_role;
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view', '00000000-0000-0000-0000-0000000000c1');
+select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'view', '00000000-0000-0000-0000-0000000000c1', null);
 select is((select count(*)::int from public.opportunity_daily_stats where opportunity_id = (select v from t where k = 'o1')), 0,
   'the owner''s own visits are not counted');
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null);
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null);
-select public.record_opportunity_event((select v from t where k = 'o1'), 'respond', null);
-select public.record_opportunity_event((select v from t where k = 'o1'), 'bogus', null);
+select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'view', null, null);
+select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'view', null, null);
+select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'respond', null, null);
+select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'bogus', null, null);
 reset role;
 set local role anon;
 select throws_ok('select * from public.opportunity_daily_stats', '42501', null, 'visitors cannot read stats');
@@ -199,7 +199,7 @@ select pg_temp.as_founder('00000000-0000-0000-0000-0000000000c1', 'carla@example
 select public.unpublish_item('opportunity', (select v from t where k = 'o1'));
 reset role;
 set local role service_role;
-select public.record_opportunity_event((select v from t where k = 'o1'), 'view', null);
+select public.record_page_event('opportunity', (select v from t where k = 'o1'), 'view', null, null);
 reset role;
 select is((select views from public.opportunity_daily_stats where opportunity_id = (select v from t where k = 'o1')), 2,
   'non-public opportunities are not counted');

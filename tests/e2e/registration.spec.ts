@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import {
   PASSWORD,
   envLocal,
@@ -11,8 +11,9 @@ import {
   uniqueEmail,
 } from "./helpers";
 
-// Soft launch: founder registration by invitation, which an admin can open to everyone.
-// The registration switch is site-wide, so these run one at a time, on one project only.
+// Founder registration is open to everyone. An admin can switch it to invitation-only (and
+// back). The switch is site-wide, so these run one at a time, on one project only. Other specs
+// sign up with the local unlimited invitation, so they keep working while it's switched.
 
 test.describe.configure({ mode: "serial" });
 test.beforeEach(({}, info) => {
@@ -31,6 +32,19 @@ async function setRegistration(admin: Page, mode: "Invitation only" | "Open to e
 
 test("while registration is by invitation, founders need a valid code", async ({ browser }) => {
   test.setTimeout(120_000);
+  const adminContext = await newIsolatedContext(browser);
+  const admin = await adminContext.newPage();
+  await signedInAdmin(admin);
+  await setRegistration(admin, "Invitation only");
+  try {
+    await invitationOnly(browser, admin);
+  } finally {
+    await setRegistration(admin, "Open to everyone");
+    await adminContext.close();
+  }
+});
+
+async function invitationOnly(browser: Browser, admin: Page) {
   const visitorContext = await newIsolatedContext(browser);
   const page = await visitorContext.newPage();
 
@@ -57,9 +71,6 @@ test("while registration is by invitation, founders need a valid code", async ({
   expect(direct.ok()).toBe(false);
 
   // An admin creates a one-use invitation for one address.
-  const adminContext = await newIsolatedContext(browser);
-  const admin = await adminContext.newPage();
-  await signedInAdmin(admin);
   await admin.goto("/admin/settings");
   const invitations = admin.getByRole("region", { name: "Invitations" });
   const invitee = uniqueEmail("invitee");
@@ -107,31 +118,35 @@ test("while registration is by invitation, founders need a valid code", async ({
   await expect(again.getByText(/no longer valid/)).toBeVisible();
 
   await second.close();
-  await adminContext.close();
   await visitorContext.close();
-});
+}
 
-test("an admin can open registration to everyone, and close it again", async ({ browser }) => {
+test("registration is open to everyone by default, and the switch works both ways", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const adminContext = await newIsolatedContext(browser);
   const admin = await adminContext.newPage();
   await signedInAdmin(admin);
   const context = await newIsolatedContext(browser);
   const page = await context.newPage();
-  try {
-    await setRegistration(admin, "Open to everyone");
-    await page.goto("/join");
-    await expect(page.getByLabel("Invitation code")).toHaveCount(0);
-    await submitSignUp(page, uniqueEmail("open"), "");
-    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-    await admin.reload();
-    await expect(admin.getByText("Opened founder registration").first()).toBeVisible();
-  } finally {
-    await setRegistration(admin, "Invitation only");
-  }
-  await context.clearCookies();
   await page.goto("/join");
-  await expect(page.getByLabel("Invitation code")).toBeVisible();
+  await expect(page.getByLabel("Invitation code")).toHaveCount(0);
+  await expect(page.getByText("Free for founders, always")).toBeVisible();
+  await submitSignUp(page, uniqueEmail("open"), "");
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  try {
+    await setRegistration(admin, "Invitation only");
+    await context.clearCookies();
+    await page.goto("/join");
+    await expect(page.getByLabel("Invitation code")).toBeVisible();
+  } finally {
+    await setRegistration(admin, "Open to everyone");
+  }
+  await admin.reload();
+  await expect(admin.getByText("Opened founder registration").first()).toBeVisible();
+  await page.goto("/join");
+  await expect(page.getByLabel("Invitation code")).toHaveCount(0);
   await adminContext.close();
   await context.close();
 });

@@ -224,7 +224,7 @@ export function OpportunityDetailView({
       {!preview && <KeepExploring />}
       {!preview && <ReportLink kind="opportunity" id={o.id} />}
       {!preview && <MobileRespondBar opportunity={o} />}
-      {!preview && <ViewTracker opportunityId={o.id} />}
+      {!preview && <ViewTracker kind="opportunity" id={o.id} />}
     </div>
   );
 }

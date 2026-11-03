@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  filledLinks,
   isEmail,
   isUrl,
+  linkErrors,
   normalizeUrl,
   opportunityErrors,
   profileErrors,
@@ -49,13 +51,33 @@ describe("validation", () => {
       name: "",
       bio: "x".repeat(161),
       location: "",
-      websiteUrl: "nope",
-      socialUrl: "",
+      links: [{ label: "Shop", url: "nope" }],
     });
     expect(e.name).toBe("Add your name.");
     expect(e.bio).toBe("Keep your bio to 160 characters.");
-    expect(e.websiteUrl).toBe("Enter a full web address, like example.com.");
-    expect(e.socialUrl).toBeUndefined();
+    expect(e.links).toBe("Fix the highlighted links.");
+  });
+
+  it("checks each founder link and ignores empty rows", () => {
+    expect(
+      linkErrors([
+        { label: "Website", url: "example.com" },
+        { label: "", url: "" },
+        { label: "Instagram", url: "" },
+        { label: "", url: "not a link" },
+      ]),
+    ).toEqual([
+      undefined,
+      undefined,
+      "Add the web address for this link.",
+      "Enter a full web address, like example.com/you.",
+    ]);
+    expect(
+      filledLinks([
+        { label: " ", url: "" },
+        { label: "", url: "a.com" },
+      ]),
+    ).toEqual([{ label: "", url: "a.com" }]);
   });
 
   it("requires project name, description and stage", () => {

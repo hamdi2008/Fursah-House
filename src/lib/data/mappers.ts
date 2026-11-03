@@ -1,6 +1,8 @@
 import type { Database } from "@/lib/supabase/database.types";
 import {
+  filledLinks,
   normalizeUrl,
+  type FounderLink,
   type OpportunityFields,
   type ProfileFields,
   type ProjectFields,
@@ -12,7 +14,7 @@ import {
 type Tables = Database["public"]["Tables"];
 type ProfileRow = Pick<
   Tables["founder_profile_drafts"]["Row"],
-  "name" | "bio" | "location" | "website_url" | "social_url"
+  "name" | "bio" | "location" | "website_url" | "social_url" | "links"
 >;
 type ProjectRow = Pick<
   Tables["project_drafts"]["Row"],
@@ -34,13 +36,43 @@ type OpportunityRow = Pick<
   | "response_destination"
 >;
 
+/**
+ * A profile's links. Profiles published before custom links had a fixed Website and Social link
+ * instead; those are shown as the first two links.
+ */
+export function storedLinks(r: {
+  links: unknown;
+  website_url: string | null;
+  social_url: string | null;
+}): FounderLink[] {
+  const links = Array.isArray(r.links)
+    ? (r.links as Partial<FounderLink>[]).map((l) => ({
+        label: typeof l?.label === "string" ? l.label : "",
+        url: typeof l?.url === "string" ? l.url : "",
+      }))
+    : [];
+  if (links.length) return links;
+  return [
+    r.website_url ? { label: "Website", url: r.website_url } : null,
+    r.social_url ? { label: "Social", url: r.social_url } : null,
+  ].filter((x): x is FounderLink => !!x);
+}
+
 export const profileFields = (r: ProfileRow): ProfileFields => ({
   name: r.name,
   bio: r.bio,
   location: r.location,
-  websiteUrl: r.website_url,
-  socialUrl: r.social_url,
+  links: storedLinks(r),
 });
+
+/** What publishing stores: empty rows dropped, text trimmed, addresses normalised. */
+export const publishedLinks = (links: FounderLink[]): FounderLink[] =>
+  filledLinks(links)
+    .filter((l) => l.url.trim())
+    .map((l) => ({ label: l.label.trim(), url: normalizeUrl(l.url) }));
+
+const sameLinks = (a: FounderLink[], b: FounderLink[]) =>
+  JSON.stringify(publishedLinks(a)) === JSON.stringify(b);
 
 export const projectFields = (r: ProjectRow): ProjectFields => ({
   name: r.name,
@@ -81,8 +113,7 @@ export function profileChanged(
     t(d.name) !== p.name ||
     t(d.bio) !== p.bio ||
     t(d.location) !== p.location ||
-    u(d.websiteUrl) !== p.websiteUrl ||
-    u(d.socialUrl) !== p.socialUrl ||
+    !sameLinks(d.links, p.links) ||
     (dPhoto ?? null) !== (pPhoto ?? null)
   );
 }

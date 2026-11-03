@@ -297,12 +297,13 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
                   className="btn btn-primary"
                   disabled={navigating}
                   onClick={() => {
-                    if (pErr.name || pErr.websiteUrl || pErr.socialUrl) {
+                    if (pErr.name || pErr.links) {
                       setTouched((t) => ({
                         ...t,
                         "f-name": true,
-                        "f-web": true,
-                        "f-social": true,
+                        ...Object.fromEntries(
+                          profile.links.map((_, i) => [`f-link-${i}-url`, true]),
+                        ),
                       }));
                       focusFirstInvalid();
                       return;
@@ -481,7 +482,7 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
             checks={{
               name: !pErr.name,
               bio: !pErr.bio,
-              profileLinks: !pErr.websiteUrl && !pErr.socialUrl,
+              profileLinks: !pErr.links,
               projectMissing: Object.values(prErr).filter(Boolean).length,
               oppMissing: Object.values(oErr).filter(Boolean).length,
             }}
@@ -590,7 +591,7 @@ function ReviewStep({
       ok: checks.bio && checks.profileLinks,
       label: "Short bio",
       detail: !checks.bio ? "Missing" : checks.profileLinks ? "Added" : "Check your links",
-      fix: !checks.bio ? "/onboarding/1#f-bio" : "/onboarding/1#f-web",
+      fix: !checks.bio ? "/onboarding/1#f-bio" : "/onboarding/1#f-link-0-url",
     },
     ...(path === "project" || path === "both"
       ? [

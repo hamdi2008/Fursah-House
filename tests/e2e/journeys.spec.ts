@@ -68,9 +68,9 @@ test("Journey C: a new founder publishes a project-only page (verifying at the e
   await page.getByRole("link", { name: `Cart ${name}` }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Cart ${name}` })).toBeVisible();
   await expectAccessible(page);
-  await expect(
-    page.getByText("Still an idea, being shaped and talked through.").first(),
-  ).toBeVisible();
+  // A compact stage badge, not a panel with a key.
+  await expect(page.getByRole("main").getByText("Idea", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("What the stages mean")).toHaveCount(0);
 
   // Discovery lists only published records.
   await page.goto("/?tab=projects");

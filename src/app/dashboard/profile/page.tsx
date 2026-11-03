@@ -11,8 +11,13 @@ export default async function ProfilePage() {
     <ProfileEditor
       common={editorCommon(d, publicEnv().siteUrl)}
       profile={d.profile}
-      liveOpps={d.opportunities.filter((o) => o.publication === "published")}
-      liveProjects={d.projects.filter((p) => p.publication === "published")}
+      // What the public profile lists: published items that aren't waiting for review or removed.
+      liveOpps={d.opportunities.filter(
+        (o) => o.publication === "published" && o.held !== "first" && !o.removed,
+      )}
+      liveProjects={d.projects.filter(
+        (p) => p.publication === "published" && p.held !== "first" && !p.removed,
+      )}
     />
   );
 }

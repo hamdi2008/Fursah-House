@@ -26,6 +26,14 @@ export default async function ProjectEditPage({ params }: PageProps<"/dashboard/
       common={editorCommon(d, publicEnv().siteUrl)}
       project={project}
       linked={linked}
+      liveOpps={d.opportunities.filter(
+        (o) =>
+          o.published?.projectId === id &&
+          o.publication === "published" &&
+          o.status === "open" &&
+          o.held !== "first" &&
+          !o.removed,
+      )}
     />
   );
 }

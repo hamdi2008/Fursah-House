@@ -95,11 +95,28 @@ export function PresenceToggle({ hidden }: { hidden: boolean }) {
   const [confirm, setConfirm] = useState(false);
   return (
     <div className={styles.settingsForm}>
-      <p className={styles.muted}>
-        {hidden
-          ? "Your profile, projects and opportunities are hidden from everyone. Nothing is deleted."
-          : "Take your profile, projects and opportunities off Fursah House without deleting anything. You can show them again at any time, at the same links."}
-      </p>
+      {hidden ? (
+        <p className={styles.muted}>
+          <strong>Your pages are hidden.</strong> Your profile, projects and opportunities
+          can&rsquo;t be opened by anyone, even with a direct link, and aren&rsquo;t in Explore.
+          Nothing is deleted.
+        </p>
+      ) : (
+        <>
+          <p className={styles.muted}>
+            Take everything off Fursah House for a while without deleting it. While hidden:
+          </p>
+          <ul className={styles.consequences}>
+            <li>
+              Your profile, projects and opportunities can&rsquo;t be opened by anyone, including
+              people with a saved or shared link. They see &ldquo;page not found&rdquo;.
+            </li>
+            <li>They leave Explore, and nobody can respond to your opportunities.</li>
+            <li>You can still sign in, edit and save drafts.</li>
+            <li>Show them again at any time: they come back at the same links.</li>
+          </ul>
+        </>
+      )}
       {hidden ? (
         <button
           type="button"
@@ -119,8 +136,9 @@ export function PresenceToggle({ hidden }: { hidden: boolean }) {
         title="Hide your public pages?"
         body={
           <p>
-            Your profile, projects and opportunities will stop being public and leave Explore.
-            Nothing is deleted, and you can show them again here.
+            Your profile, projects and opportunities will stop being public straight away, even for
+            people with a direct link, and nobody can respond to your opportunities. Nothing is
+            deleted, and you can show them again here.
           </p>
         }
         confirmLabel="Hide my pages"
@@ -144,11 +162,23 @@ export function DeleteAccountForm() {
   const [password, setPassword] = useState("");
   return (
     <form action={action} className={styles.settingsForm} noValidate>
-      <p className={styles.muted}>
-        {/* The period matches private.retention_policy.deletion_grace_days. */}
-        Your public pages are taken down straight away. After 30 days your account, drafts and
-        images are permanently deleted. Until then you can cancel from your dashboard.
-      </p>
+      {/* The period matches private.retention_policy.deletion_grace_days. */}
+      <ul className={styles.consequences}>
+        <li>Your public pages are taken down straight away.</li>
+        <li>
+          For 30 days you can still sign in and cancel the deletion from your dashboard. Everything
+          comes back as it was.
+        </li>
+        <li>
+          After 30 days your account, profile, projects, opportunities, drafts, images and Activity
+          are permanently deleted. This can&rsquo;t be undone.
+        </li>
+        <li>
+          If we&rsquo;ve made a moderation decision about your account, a minimal record of it is
+          kept as our Privacy Policy explains.
+        </li>
+      </ul>
+      <p className={styles.muted}>Enter your password to confirm it&rsquo;s you.</p>
       <Result state={state} />
       <TextField
         name="password"

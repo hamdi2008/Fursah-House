@@ -45,10 +45,6 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>You must be 18 or over to create a founder account.</li>
-        <li>
-          While Fursah House is opening, founder registration is by invitation. An invitation is
-          personal unless we say otherwise; don&rsquo;t sell or publish it.
-        </li>
         <li>Use an email address you control, and keep your password to yourself.</li>
         <li>One person per account. Don&rsquo;t pretend to be someone else.</li>
         <li>
@@ -143,15 +139,34 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "free",
+    title: "Free founder membership",
+    body: (
+      <>
+        <p>
+          Joining Fursah House as a founder is free, and it always will be. This is a permanent
+          commitment. The core of Fursah House will never be charged for: your founder profile,
+          projects and opportunities, being found through Explore, and people responding to your
+          opportunities. Browsing and responding are free for everyone.
+        </p>
+        <p>
+          We may one day offer optional paid features, such as extra visibility or promotion for
+          what you publish. They&rsquo;ll always be optional, we&rsquo;ll describe them and their
+          price before you can choose them, and nothing will ever be charged without your agreement.
+          Not choosing them won&rsquo;t limit the free features above.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "service",
     title: "The service",
     body: (
       <ul>
         <li>
-          Fursah House is free to use. If we ever introduce paid features, we&rsquo;ll tell you in
-          advance, and nothing will be charged without your agreement.
+          We may change, pause or stop individual features, and we&rsquo;ll give notice where we
+          can. This doesn&rsquo;t affect the free founder membership described above.
         </li>
-        <li>We may change, pause or stop features, and we&rsquo;ll give notice where we can.</li>
         <li>We may suspend or close an account that seriously or repeatedly breaks these terms.</li>
       </ul>
     ),
@@ -208,7 +223,8 @@ const sections: LegalSection[] = [
       <p>
         We&rsquo;ll update the date above when these terms change and email founders about
         significant changes before they take effect. If you keep using Fursah House after a change
-        takes effect, the new terms apply. Questions: {contact}.
+        takes effect, the new terms apply. No change to these terms will take away the free founder
+        membership described in <a href="#free">Free founder membership</a>. Questions: {contact}.
       </p>
     ),
   },

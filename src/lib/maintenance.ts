@@ -50,5 +50,11 @@ export async function runRetention() {
   if (error) throw new Error(`Retention failed: ${error.message}`);
   const invitations = await service.rpc("purge_old_invitations");
   if (invitations.error) throw new Error(`Retention failed: ${invitations.error.message}`);
-  return { ...(data as Record<string, unknown>), invitations: invitations.data };
+  const visitors = await service.rpc("purge_page_visitors");
+  if (visitors.error) throw new Error(`Retention failed: ${visitors.error.message}`);
+  return {
+    ...(data as Record<string, unknown>),
+    invitations: invitations.data,
+    pageVisitors: visitors.data,
+  };
 }

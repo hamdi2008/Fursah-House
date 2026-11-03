@@ -8,11 +8,15 @@ Settled decisions:
 
 - Operator: a Minnesota-based sole proprietor; worldwide audience; US data hosting.
 - Founders are 18+, verify by email only (no identity or business checks), and control their
-  public information. Visitors browse without an account. Free at launch.
+  public information. Visitors browse without an account. Founder membership is free,
+  permanently (Terms → "Free founder membership"); optional paid extras may come later.
 - Paid work and services are allowed; upfront fees to access jobs, contracts or partnerships are
   not.
 - Contact: hello@fursahhouse.com.
-- Soft launch is invitation-only, and an admin can open registration later.
+- Registration is open to everyone. An admin can switch it to invitation-only if needed
+  (Admin → Settings → Founder registration).
+- Production starts empty. Every local account, project, opportunity and Activity count is test
+  data and is never copied: production gets only the schema from `db push`.
 - GA4 runs only after an opt-in consent banner; nothing personal is sent to it.
 - Deletion: 30 days, then permanent. Retention follows `private.retention_policy`. Moderation
   rules D2 and D4 are built.
@@ -85,10 +89,12 @@ The policies give this as the official contact, so it must receive mail before l
    npx supabase db push
    ```
    Never run `db reset` against production; it wipes data and loads the sample content.
-3. **Check it** in the SQL editor. Expected results: `0`, `invite`, `0`, and two rows:
+3. **Check it** in the SQL editor. Expected results: `0`, `0`, `0`, `open`, `0`, and two rows:
    `drafts` false and `public-media` true.
    ```sql
-   select count(*) from public.public_founders;
+   select count(*) from auth.users;
+   select count(*) from public.founders;
+   select count(*) from public.page_daily_stats;
    select registration from private.app_settings;
    select count(*) from private.invitations;
    select id, public from storage.buckets;
@@ -198,29 +204,25 @@ The app sends:
 - `sign_up`: when the email is verified
 - `respond_click`: by link or email
 
-### 1.8 First admin and first invitations
+### 1.8 First founder (#001) and first admin
 
-1. In the Supabase SQL editor, create an invitation for your own address:
-   ```sql
-   select private.create_invitation(null, 'First admin', 1, 7, 'you@example.com');
-   ```
-2. Open `https://fursahhouse.com/join?invite=<that code>`, sign up and verify your email.
-3. Make yourself an admin:
+1. Open `https://fursahhouse.com/join`, sign up with your own address and verify your email.
+   You're Founder #001.
+2. Make yourself an admin:
    ```sql
    insert into private.admin_users (user_id)
    select id from auth.users where lower(email) = 'you@example.com';
    ```
-4. At `/admin/signin`, sign in and set up an authenticator app.
-5. Go to **Admin → Settings → Invitations** and create one for each founder (one use, 30 days;
-   add their email address to lock it to them). Copy the link and send it yourself. Registration
-   stays **Invitation only** until you open it there.
+3. At `/admin/signin`, sign in and set up an authenticator app.
+4. Share `https://fursahhouse.com/join` with your first founders. (Invitations are optional:
+   switch registration to **Invitation only** in Admin → Settings to require them.)
 
 ### 1.9 Content and checks on the real site
 
 - [ ] An Arabic proofread of the homepage hadith (Sahih al-Bukhari 2446) and فرصة, by a qualified
       reader.
 - [ ] One full journey with a real inbox:
-  - invite → sign up → verify → publish
+  - sign up → verify → publish (with a photo and links) → a visitor's view shows in Activity
   - report → admin decision → email → reconsideration
   - deletion request and cancellation
 - [ ] **Cookie settings:** "No thanks" loads nothing from Google; "Allow analytics" shows a page
@@ -254,7 +256,7 @@ Free monitoring worth doing:
 
 ## Part 3: Later switches (each needs approval)
 
-- **Open registration:** Admin → Settings → Founder registration → **Open to everyone** → Save.
-  No deploy needed. Switch back the same way.
+- **Invitation-only registration:** Admin → Settings → Founder registration →
+  **Invitation only** → Save. No deploy needed. Switch back the same way.
 - **Enable indexing:** set `ALLOW_INDEXING=true` in Vercel, redeploy, then submit
   `https://fursahhouse.com/sitemap.xml` in Google Search Console.

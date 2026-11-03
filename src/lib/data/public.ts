@@ -1,9 +1,11 @@
 import "server-only";
 import { cache } from "react";
 import type { Category, Compensation, OpportunityStatus, Stage } from "@/lib/content";
+import { storedLinks } from "@/lib/data/mappers";
 import { publicMediaUrl } from "@/lib/media/urls";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
+import type { FounderLink } from "@/lib/validation";
 
 // Every public read goes through the public_* views, which only contain eligible published
 // revisions. Pages never query base tables.
@@ -19,8 +21,7 @@ export type PublicFounder = {
   name: string;
   bio: string;
   location: string;
-  websiteUrl: string;
-  socialUrl: string;
+  links: FounderLink[];
   avatarTone: number;
   photoUrl?: string | null;
 };
@@ -73,8 +74,7 @@ export const founder = (r: FounderRow): PublicFounder => ({
   name: r.name!,
   bio: r.bio!,
   location: r.location ?? "",
-  websiteUrl: r.website_url ?? "",
-  socialUrl: r.social_url ?? "",
+  links: storedLinks(r),
   avatarTone: r.avatar_tone ?? 0,
   photoUrl: publicMediaUrl(r.photo_path),
 });

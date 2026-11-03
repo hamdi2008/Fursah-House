@@ -7,13 +7,27 @@ import {
   NewProjectButton,
 } from "@/components/dashboard/Controls";
 import styles from "@/components/dashboard/Dashboard.module.css";
-import { firstName } from "@/lib/content";
-import { getDashboard } from "@/lib/data/dashboard";
+import { firstName, plural } from "@/lib/content";
+import {
+  activityWindowStart,
+  getDashboard,
+  getStats,
+  totals,
+  type StatRow,
+} from "@/lib/data/dashboard";
 import { attentionItems, opportunityTitle, projectTitle } from "@/lib/dashboardItems";
 import { publicEnv } from "@/lib/env";
 
 export default async function DashboardOverview() {
-  const d = await getDashboard();
+  const [d, stats] = await Promise.all([getDashboard(), getStats()]);
+  const since = activityWindowStart();
+  const recent = stats.filter((s) => s.day >= since);
+  const sum = (type: StatRow["type"]) => totals(recent.filter((s) => s.type === type));
+  const last30 = {
+    founder: sum("founder"),
+    project: sum("project"),
+    opportunity: sum("opportunity"),
+  };
   const site = publicEnv().siteUrl;
   const name = firstName(d.profile.draft.fields.name);
   const live =
@@ -91,6 +105,39 @@ export default async function DashboardOverview() {
               </span>
             </li>
           </ul>
+
+          <section aria-labelledby="last30-h">
+            <div className={styles.statsHead}>
+              <h2 id="last30-h" className={styles.h2}>
+                Last 30 days
+              </h2>
+              <Link href="/dashboard/activity" className={styles.smallLink}>
+                See each page in Activity <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <ul className={styles.stats}>
+              <Stat
+                num={last30.founder.views}
+                label="Profile views"
+                sub={plural(last30.founder.visitors, "visitor", "visitors")}
+              />
+              <Stat
+                num={last30.project.views}
+                label="Project views"
+                sub={plural(last30.project.visitors, "visitor", "visitors")}
+              />
+              <Stat
+                num={last30.opportunity.views}
+                label="Opportunity views"
+                sub={plural(last30.opportunity.visitors, "visitor", "visitors")}
+              />
+              <Stat
+                num={last30.opportunity.respondClicks}
+                label="Respond clicks"
+                sub="Clicks, not confirmed contacts"
+              />
+            </ul>
+          </section>
 
           <div className={styles.overviewGrid}>
             <div className={styles.stack}>
@@ -206,6 +253,16 @@ function PageRow({
         View<span className="visually-hidden"> {title} (opens in a new tab)</span>{" "}
         <span aria-hidden="true">↗</span>
       </a>
+    </li>
+  );
+}
+
+function Stat({ num, label, sub }: { num: number; label: string; sub: string }) {
+  return (
+    <li className={styles.stat}>
+      <span className={styles.statNum}>{num}</span>
+      <span className={styles.statLabel}>{label}</span>
+      <span className={styles.statSub}>{sub}</span>
     </li>
   );
 }

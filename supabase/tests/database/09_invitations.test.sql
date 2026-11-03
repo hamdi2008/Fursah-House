@@ -27,9 +27,10 @@ create temp table t (k text primary key, v text);
 grant all on t to authenticated, anon, service_role;
 
 ---------------------------------------------------------------- the switch
-select is((select registration from private.app_settings), 'invite', 'registration starts invitation-only');
+select is((select registration from private.app_settings), 'open', 'registration starts open');
+update private.app_settings set registration = 'invite' where id = (select id from private.app_settings);
 set local role anon;
-select is(public.registration_open(), false, 'visitors can see that registration is by invitation');
+select is(public.registration_open(), false, 'visitors can see when registration is by invitation');
 select throws_ok($$select public.check_invitation('x', 'y')$$, '42501', null, 'visitors cannot probe codes directly');
 reset role;
 

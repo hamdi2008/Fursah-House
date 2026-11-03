@@ -6,6 +6,8 @@ export const LIMITS = {
   bio: 160,
   location: 80,
   url: 300,
+  linkLabel: 40,
+  links: 10,
   projectName: 80,
   shortDescription: 160,
   category: 60,
@@ -34,13 +36,32 @@ export function hasErrors(errors: Errors<string>): boolean {
   return Object.values(errors).some(Boolean);
 }
 
+/** A founder link: website, social account, support or payment page, anything else. */
+export type FounderLink = { label: string; url: string };
+
 export type ProfileFields = {
   name: string;
   bio: string;
   location: string;
-  websiteUrl: string;
-  socialUrl: string;
+  links: FounderLink[];
 };
+
+/** Rows left completely empty are ignored (and not saved). */
+export const filledLinks = (links: FounderLink[]) =>
+  links.filter((l) => l.label.trim() || l.url.trim());
+
+/** One message per link, by position; undefined when the link is fine. */
+export function linkErrors(links: FounderLink[]): (string | undefined)[] {
+  return links.map((l) =>
+    !l.label.trim() && !l.url.trim()
+      ? undefined
+      : !l.url.trim()
+        ? "Add the web address for this link."
+        : !isUrl(l.url)
+          ? "Enter a full web address, like example.com/you."
+          : undefined,
+  );
+}
 
 export function profileErrors(f: ProfileFields): Errors<keyof ProfileFields> {
   return {
@@ -50,14 +71,7 @@ export function profileErrors(f: ProfileFields): Errors<keyof ProfileFields> {
       : f.bio.length > LIMITS.bio
         ? "Keep your bio to 160 characters."
         : undefined,
-    websiteUrl:
-      f.websiteUrl.trim() && !isUrl(f.websiteUrl)
-        ? "Enter a full web address, like example.com."
-        : undefined,
-    socialUrl:
-      f.socialUrl.trim() && !isUrl(f.socialUrl)
-        ? "Enter a full web address, like linkedin.com/in/you."
-        : undefined,
+    links: linkErrors(f.links).some(Boolean) ? "Fix the highlighted links." : undefined,
   };
 }
 

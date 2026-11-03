@@ -12,13 +12,17 @@ import {
   COMPENSATIONS,
   STAGE,
   STAGES,
+  TITLE_EXAMPLES,
   TONES,
   initials,
+  type Category,
 } from "@/lib/content";
 import {
   LIMITS,
   isEmail,
+  linkErrors,
   type Errors,
+  type FounderLink,
   type OpportunityFields,
   type ProfileFields,
   type ProjectFields,
@@ -245,38 +249,124 @@ export function ProfileSections({
       </Section>
       <Section
         title="Links"
-        description="Shown on your profile. Each opens in a new tab."
+        description="Up to 10 links: your website, social accounts, a support or payment page, anything people should see. Each opens in a new tab."
         shownOn="Founder Profile"
       >
-        <TextField
-          id="f-web"
-          label="Website"
-          marker="optional"
-          value={f.websiteUrl}
-          onChange={(v) => onChange({ websiteUrl: v })}
-          onBlur={ui.blur("f-web")}
-          error={e.websiteUrl}
-          showError={ui.show("f-web")}
-          placeholder="example.com"
-          inputMode="url"
-          autoComplete="url"
-          maxLength={LIMITS.url}
-        />
-        <TextField
-          id="f-social"
-          label="Social link"
-          marker="optional"
-          value={f.socialUrl}
-          onChange={(v) => onChange({ socialUrl: v })}
-          onBlur={ui.blur("f-social")}
-          error={e.socialUrl}
-          showError={ui.show("f-social")}
-          placeholder="e.g. linkedin.com/in/you"
-          inputMode="url"
-          maxLength={LIMITS.url}
-        />
+        <LinksField links={f.links} onChange={(links) => onChange({ links })} ui={ui} />
       </Section>
     </>
+  );
+}
+
+const LINK_EXAMPLES = [
+  { label: "Website", url: "example.com" },
+  { label: "Instagram", url: "instagram.com/you" },
+  { label: "Support my work", url: "buymeacoffee.com/you" },
+];
+
+/** Add, edit, remove and reorder up to 10 labelled links. */
+export function LinksField({
+  links,
+  onChange,
+  ui,
+}: {
+  links: FounderLink[];
+  onChange: (links: FounderLink[]) => void;
+  ui: FieldUi;
+}) {
+  const errors = linkErrors(links);
+  const update = (i: number, patch: Partial<FounderLink>) =>
+    onChange(links.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+  const move = (i: number, by: -1 | 1) => {
+    const next = [...links];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    onChange(next);
+  };
+  return (
+    <div className={styles.links}>
+      {links.length > 0 && (
+        <ol className={styles.linkRows}>
+          {links.map((l, i) => {
+            const ex = LINK_EXAMPLES[i % LINK_EXAMPLES.length];
+            const n = i + 1;
+            return (
+              <li key={i} className={styles.linkRow}>
+                <fieldset className={styles.linkSet}>
+                  <legend className={styles.linkLegend}>Link {n}</legend>
+                  <div className={styles.linkInputs}>
+                    <TextField
+                      id={`f-link-${i}-label`}
+                      label="Label"
+                      marker="optional"
+                      value={l.label}
+                      onChange={(v) => update(i, { label: v })}
+                      placeholder={`e.g. ${ex.label}`}
+                      maxLength={LIMITS.linkLabel}
+                    />
+                    <TextField
+                      id={`f-link-${i}-url`}
+                      label="Web address"
+                      value={l.url}
+                      onChange={(v) => update(i, { url: v })}
+                      onBlur={ui.blur(`f-link-${i}-url`)}
+                      error={errors[i]}
+                      showError={ui.show(`f-link-${i}-url`)}
+                      placeholder={ex.url}
+                      inputMode="url"
+                      maxLength={LIMITS.url}
+                    />
+                  </div>
+                  <div className={styles.linkActions}>
+                    <button
+                      type="button"
+                      className={styles.linkBtn}
+                      disabled={i === 0}
+                      onClick={() => move(i, -1)}
+                    >
+                      Move up<span className="visually-hidden"> link {n}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.linkBtn}
+                      disabled={i === links.length - 1}
+                      onClick={() => move(i, 1)}
+                    >
+                      Move down<span className="visually-hidden"> link {n}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.linkBtn}
+                      onClick={() => onChange(links.filter((_, k) => k !== i))}
+                    >
+                      Remove<span className="visually-hidden"> link {n}</span>
+                    </button>
+                  </div>
+                </fieldset>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {links.length < LIMITS.links ? (
+        <button
+          type="button"
+          className={styles.outlineBtn}
+          onClick={() => {
+            onChange([...links, { label: "", url: "" }]);
+            const i = links.length;
+            requestAnimationFrame(() => document.getElementById(`f-link-${i}-label`)?.focus());
+          }}
+        >
+          + Add a link
+        </button>
+      ) : (
+        <p className={styles.hint}>You&rsquo;ve added the maximum of 10 links.</p>
+      )}
+      <p className={styles.hint}>
+        Without a label, the address is shown. Fursah House doesn&rsquo;t process payments; a
+        payment link simply opens that site.
+      </p>
+    </div>
   );
 }
 
@@ -435,13 +525,13 @@ export function OpportunitySections({
         <TextField
           id="o-title"
           label="Title"
-          hint="Say who or what you’re looking for."
+          hint="A few words saying who or what you’re looking for. Lead with the role or thing, not your project name."
           value={o.title}
           onChange={(v) => onChange({ title: v })}
           onBlur={ui.blur("o-title")}
           error={e.title}
           showError={ui.show("o-title")}
-          placeholder="e.g. Weekend helper for a coffee cart"
+          placeholder={`e.g. ${TITLE_EXAMPLES[(o.category || "Paid Work") as Category] ?? TITLE_EXAMPLES["Paid Work"]}`}
           maxLength={LIMITS.title}
           required
         />
@@ -483,7 +573,7 @@ export function OpportunitySections({
         <TextArea
           id="o-what"
           label="1. What is the opportunity?"
-          hint="What you’re looking for or offering."
+          hint="What you’re looking for or offering, and why. For example: “We’re a two-person bakery looking for someone to run our Saturday market stall.”"
           value={o.what}
           onChange={(v) => onChange({ what: v })}
           onBlur={ui.blur("o-what")}
@@ -495,7 +585,7 @@ export function OpportunitySections({
         <TextArea
           id="o-involve"
           label="2. What does participation involve?"
-          hint="Time, responsibilities and next steps."
+          hint="Time needed, what they’d do, where, and what happens after they respond. For example: “About 6 hours each Saturday. Set up, serve customers, pack down. We’ll reply within a week.”"
           value={o.involve}
           onChange={(v) => onChange({ involve: v })}
           onBlur={ui.blur("o-involve")}
@@ -507,7 +597,7 @@ export function OpportunitySections({
         <TextArea
           id="o-gain"
           label="3. What does someone receive or gain?"
-          hint="Its first sentence is shown on cards as “You receive”."
+          hint="Be specific: pay, equity, product, experience, credit. Its first sentence is shown on cards as “You receive”. For example: “$20 an hour, paid weekly, plus free bread.”"
           value={o.gain}
           onChange={(v) => onChange({ gain: v })}
           onBlur={ui.blur("o-gain")}
@@ -519,7 +609,7 @@ export function OpportunitySections({
       </Section>
       <Section
         title={`${prefix}Compensation`}
-        description="Shown on the page next to your answer above, using exactly this wording."
+        description="Pick the closest match. Give the details (amount, share, benefit) in question 3. The label and its meaning are shown with your answer."
         shownOn="Opportunity page, cards, Respond card"
       >
         <ChoiceGroup

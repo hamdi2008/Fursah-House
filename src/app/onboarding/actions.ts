@@ -2,8 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { getWorkspace, type Workspace } from "@/lib/data/founder";
+import { publishDraftImage } from "@/lib/media/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { OpportunityFields, ProfileFields, ProjectFields } from "@/lib/validation";
+import {
+  filledLinks,
+  type OpportunityFields,
+  type ProfileFields,
+  type ProjectFields,
+} from "@/lib/validation";
 
 // Every action re-reads the session; the SQL functions check ownership, versions and eligibility.
 
@@ -47,8 +53,10 @@ export async function saveProfileDraft(version: number, f: ProfileFields): Promi
     p_name: f.name,
     p_bio: f.bio,
     p_location: f.location,
-    p_website_url: f.websiteUrl,
-    p_social_url: f.socialUrl,
+    // Replaced by links; kept empty.
+    p_website_url: "",
+    p_social_url: "",
+    p_links: filledLinks(f.links),
   });
   return toResult(data, error, "founder_profile_drafts", "founder_id", auth.user.id);
 }
@@ -133,6 +141,21 @@ export async function publishFirst(): Promise<PublishResult> {
     path === "opportunity" || path === "both" ? (ws.opportunity?.id ?? null) : null;
 
   const supabase = await createSupabaseServerClient();
+  // Published images are served from the public bucket, so copy them there first (the
+  // dashboard's publish actions do the same).
+  const [{ data: pd }, { data: prj }] = await Promise.all([
+    supabase
+      .from("founder_profile_drafts")
+      .select("photo_path")
+      .eq("founder_id", ws.user.id)
+      .single(),
+    projectId
+      ? supabase.from("project_drafts").select("logo_path").eq("project_id", projectId).single()
+      : Promise.resolve({ data: null }),
+  ]);
+  for (const path of [pd?.photo_path ?? null, prj?.logo_path ?? null]) {
+    if (!(await publishDraftImage(path))) return { ok: false, reason: "error", detail: "image" };
+  }
   const { data, error } = await supabase.rpc("publish_first", {
     p_project_id: projectId as string,
     p_opportunity_id: opportunityId as string,

@@ -21,7 +21,7 @@ Automated suite: `npm run check && npm run test:db && npm run build && CI=1 npx 
 
 ## 2. Founder
 
-1. `/join?invite=LOCAL-INVITE` (the local invitation from `seed.sql`) → tick "I'm 18 or older" → sign up → open the link in Mailpit → **Verify my email**. Plain `/join` asks for an invitation.
+1. `/join` → tick "I’m 18 or older" → sign up → open the link in Mailpit (http://127.0.0.1:54324) → **Verify my email**. Registration is open; `LOCAL-INVITE` only matters if an admin switches it to invitation-only.
 2. Onboarding: name and bio → a project, an opportunity, or both → preview → **Publish my page**.
 3. `/dashboard`:
    - Edits autosave as unpublished changes until you press **Publish changes**.

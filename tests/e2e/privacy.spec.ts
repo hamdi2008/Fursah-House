@@ -19,7 +19,7 @@ test.describe.configure({ mode: "parallel" });
 async function requestDeletion(page: Page) {
   await page.goto("/dashboard/settings");
   const section = page.getByRole("region", { name: "Delete account" });
-  await expect(section.getByText(/After 30 days your account, drafts and images/)).toBeVisible();
+  await expect(section.getByText(/After 30 days your account, profile, projects/)).toBeVisible();
   await section.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await section.getByRole("button", { name: "Delete my account" }).click();
   await expect(page.getByText("You asked us to delete your account.")).toBeVisible();

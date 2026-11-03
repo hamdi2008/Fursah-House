@@ -42,14 +42,39 @@ type Common = {
   founderName: string;
   founderSlug: string | null;
   avatarTone: number;
+  founderBio: string;
+  founderLocation: string;
+  founderPhotoUrl: string | null;
 };
+
+/** The founder as project and opportunity pages show them. */
+const commonFounder = (c: Common) =>
+  previewFounder(
+    { name: c.founderName, bio: c.founderBio, location: c.founderLocation, links: [] },
+    c.avatarTone,
+    c.founderSlug,
+    c.founderPhotoUrl,
+  );
+
+/** Says what the full-page preview shows, so a draft is never mistaken for the live page. */
+function previewState(publication: "never" | "published" | "unpublished", changed: boolean) {
+  if (publication === "never")
+    return { badge: "Draft", note: "Draft preview. This page isn’t public until you publish it." };
+  if (publication === "unpublished")
+    return { badge: "Not public", note: "Preview. This page is unpublished, so it isn’t public." };
+  return changed
+    ? {
+        badge: "Unpublished changes",
+        note: "Preview with your unpublished changes. The public page still shows the last published version.",
+      }
+    : { badge: "Published", note: "Preview of your public page." };
+}
 
 const PROFILE_LABELS: Record<keyof ProfileFields, string> = {
   name: "Your name",
   bio: "Short bio",
   location: "Location",
-  websiteUrl: "Website address",
-  socialUrl: "Social link address",
+  links: "Links",
 };
 const PROJECT_LABELS: Record<keyof ProjectFields, string> = {
   name: "Project name",
@@ -145,11 +170,13 @@ function EditorFrame({
 function PreviewBox({
   label,
   url,
+  state,
   children,
   full,
 }: {
   label: string;
   url: string;
+  state: ReturnType<typeof previewState>;
   children: ReactNode;
   full: ReactNode;
 }) {
@@ -158,7 +185,7 @@ function PreviewBox({
     <section className={styles.previewBox} aria-label={`${label} preview`}>
       <div className={styles.previewHead}>
         <p className={styles.previewLabel}>{label} · live preview</p>
-        <span className={styles.previewBadge}>Preview</span>
+        <span className={styles.previewBadge}>{state.badge}</span>
       </div>
       {children}
       <p className={styles.previewUrl}>{url.replace(/^https?:\/\//, "")}</p>
@@ -167,7 +194,10 @@ function PreviewBox({
       </button>
       <dialog ref={ref} className={styles.previewDialog} aria-label="Public page preview">
         <div className={styles.previewDialogBar}>
-          <span>{url.replace(/^https?:\/\//, "")}</span>
+          <span>
+            <strong className={styles.previewDialogState}>{state.badge}</strong>{" "}
+            {url.replace(/^https?:\/\//, "")}
+          </span>
           <button
             type="button"
             className={styles.closeBtn}
@@ -178,6 +208,9 @@ function PreviewBox({
             ×
           </button>
         </div>
+        <p className={styles.previewDialogNote} role="note">
+          {state.note}
+        </p>
         <div className={styles.previewDialogBody}>{full}</div>
       </dialog>
     </section>
@@ -202,21 +235,27 @@ export function ProfileEditor({
   const save = useAutosave({ version: profile.draft.version, save: saveProfileDraft });
   const ui = useFieldUi();
   const errors = profileErrors(fields);
+  const profileDirty =
+    profile.changed ||
+    (!!profile.published && profileChanged(fields, profile.published, null, null));
   const fp = previewFounder(fields, common.avatarTone, common.founderSlug, photoUrl);
   const url = `${common.siteUrl}/founders/${fp.slug}`;
-  const pProjects = liveProjects.map((p) =>
-    previewProject(p.id, p.draft.fields, fp.slug, p.logoUrl),
-  );
+  // Projects and opportunities as they are published now, not their drafts.
+  const pProjects = liveProjects.map((p) => ({
+    ...previewProject(p.id, p.published!, fp.slug, p.logoUrl),
+    slug: p.slug ?? p.id,
+  }));
   const pOpps = liveOpps
     .filter((o) => o.status === "open")
-    .map((o) =>
-      previewOpportunity(
+    .map((o) => ({
+      ...previewOpportunity(
         o.id,
-        o.draft.fields,
+        o.published!,
         fp.slug,
-        pProjects.find((p) => p.id === o.draft.fields.projectId) ?? null,
+        pProjects.find((p) => p.id === o.published!.projectId) ?? null,
       ),
-    );
+      slug: o.slug ?? o.id,
+    }));
 
   return (
     <EditorFrame
@@ -231,10 +270,7 @@ export function ProfileEditor({
           <PublishPanel
             item={{ kind: "profile", id: profile.draft.id }}
             publication={profile.published ? "published" : "never"}
-            changed={
-              profile.changed ||
-              (!!profile.published && profileChanged(fields, profile.published, null, null))
-            }
+            changed={profileDirty}
             url={common.founderSlug ? `${common.siteUrl}/founders/${common.founderSlug}` : null}
             missing={missingFrom(errors, PROFILE_LABELS)}
             verified={common.verified}
@@ -246,6 +282,7 @@ export function ProfileEditor({
           <PreviewBox
             label="Founder card"
             url={url}
+            state={previewState(profile.published ? "published" : "never", profileDirty)}
             full={
               <FounderProfileView
                 founder={fp}
@@ -293,10 +330,13 @@ export function ProjectEditor({
   common,
   project,
   linked,
+  liveOpps,
 }: {
   common: Common;
   project: DashProject;
   linked: { id: string; title: string; status: string }[];
+  /** This project's public, open opportunities. */
+  liveOpps: DashOpportunity[];
 }) {
   const [fields, setFields] = useState(project.draft.fields);
   const [logoUrl, setLogoUrl] = useState(project.logoUrl);
@@ -312,11 +352,15 @@ export function ProjectEditor({
     slug: project.slug ?? previewProject(project.id, fields, slug).slug,
   };
   const url = `${common.siteUrl}/projects/${pp.slug}`;
-  const founder = previewFounder(
-    { name: common.founderName, bio: "", location: "", websiteUrl: "", socialUrl: "" },
-    common.avatarTone,
-    common.founderSlug,
-  );
+  const founder = commonFounder(common);
+  const projectDirty =
+    project.changed ||
+    (!!project.published && projectChanged(fields, project.published, null, null));
+  // The project page lists this project's open, published opportunities as they are now.
+  const pOpps = liveOpps.map((o) => ({
+    ...previewOpportunity(o.id, o.published!, slug, pp),
+    slug: o.slug ?? o.id,
+  }));
 
   return (
     <EditorFrame
@@ -331,10 +375,7 @@ export function ProjectEditor({
           <PublishPanel
             item={{ kind: "project", id: project.id, linked }}
             publication={project.publication}
-            changed={
-              project.changed ||
-              (!!project.published && projectChanged(fields, project.published, null, null))
-            }
+            changed={projectDirty}
             url={project.slug ? `${common.siteUrl}/projects/${project.slug}` : null}
             missing={missingFrom(errors, PROJECT_LABELS)}
             verified={common.verified}
@@ -346,11 +387,12 @@ export function ProjectEditor({
           <PreviewBox
             label="Project card"
             url={url}
+            state={previewState(project.publication, projectDirty)}
             full={
               <ProjectDetailView
                 project={pp}
                 founder={founder}
-                opportunities={[]}
+                opportunities={pOpps}
                 siteUrl={common.siteUrl}
                 preview
               />
@@ -431,11 +473,10 @@ export function OpportunityEditor({
   const po = previewOpportunity(opportunity.id, fields, slug, linkedPreview);
   const opp = { ...po, slug: opportunity.slug ?? po.slug, status: opportunity.status };
   const url = `${common.siteUrl}/opportunities/${opp.slug}`;
-  const founder = previewFounder(
-    { name: common.founderName, bio: "", location: "", websiteUrl: "", socialUrl: "" },
-    common.avatarTone,
-    common.founderSlug,
-  );
+  const founder = commonFounder(common);
+  const oppDirty =
+    opportunity.changed ||
+    (!!opportunity.published && opportunityChanged(fields, opportunity.published));
 
   return (
     <EditorFrame
@@ -450,10 +491,7 @@ export function OpportunityEditor({
           <PublishPanel
             item={{ kind: "opportunity", id: opportunity.id, status: opportunity.status }}
             publication={opportunity.publication}
-            changed={
-              opportunity.changed ||
-              (!!opportunity.published && opportunityChanged(fields, opportunity.published))
-            }
+            changed={oppDirty}
             url={opportunity.slug ? `${common.siteUrl}/opportunities/${opportunity.slug}` : null}
             missing={missing}
             verified={common.verified}
@@ -465,6 +503,7 @@ export function OpportunityEditor({
           <PreviewBox
             label="Opportunity card"
             url={url}
+            state={previewState(opportunity.publication, oppDirty)}
             full={
               <OpportunityDetailView
                 opportunity={opp}

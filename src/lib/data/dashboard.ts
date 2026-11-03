@@ -28,6 +28,8 @@ export type DashProfile = {
   changed: boolean;
   photoPath: string | null;
   photoUrl: string | null;
+  /** The photo on the public profile (null if none or not published). */
+  publishedPhotoUrl: string | null;
   /** "first": not public until reviewed; "changes": the live version stays while changes wait. */
   held: Held;
   /** D2: removed by an admin; the profile and every item are hidden until it's restored. */
@@ -229,6 +231,7 @@ export const getDashboard = cache(async (): Promise<Dashboard> => {
         : false,
       photoPath: pd.data.photo_path,
       photoUrl: await signedDraftUrl(pd.data.photo_path),
+      publishedPhotoUrl: publicMediaUrl(pubPhoto),
       held: heldState("founder_profile", user.id, founder.published_profile_revision_id),
       removed: moderationOf("founder", user.id),
     },
@@ -245,18 +248,59 @@ export async function getDashboardAfterSetup() {
   return d;
 }
 
-export type StatRow = { opportunityId: string; day: string; views: number; respondClicks: number };
+/** One day of counts for one public page. `respondClicks` only applies to opportunities. */
+export type StatRow = {
+  type: "founder" | "project" | "opportunity";
+  /** The founder's own id for their profile. */
+  id: string;
+  day: string;
+  views: number;
+  visitors: number;
+  respondClicks: number;
+};
 
 export async function getStats(): Promise<StatRow[]> {
-  await requireUser();
+  const user = await requireUser();
   const db = await createSupabaseServerClient();
-  const { data } = await db.from("opportunity_daily_stats").select("*");
-  return (data ?? []).map((r) => ({
-    opportunityId: r.opportunity_id,
-    day: r.day,
-    views: r.views,
-    respondClicks: r.respond_clicks,
-  }));
+  // RLS limits both to this founder's pages (admins see everyone's, so filter explicitly).
+  const [opps, pages] = await Promise.all([
+    db
+      .from("opportunity_daily_stats")
+      .select("*, opportunities!inner(founder_id)")
+      .eq("opportunities.founder_id", user.id),
+    db.from("page_daily_stats").select("*").eq("founder_id", user.id),
+  ]);
+  return [
+    ...(opps.data ?? []).map((r) => ({
+      type: "opportunity" as const,
+      id: r.opportunity_id,
+      day: r.day,
+      views: r.views,
+      visitors: r.visitors,
+      respondClicks: r.respond_clicks,
+    })),
+    ...(pages.data ?? []).map((r) => ({
+      type: r.project_id ? ("project" as const) : ("founder" as const),
+      id: r.project_id ?? r.founder_id,
+      day: r.day,
+      views: r.views,
+      visitors: r.visitors,
+      respondClicks: 0,
+    })),
+  ];
+}
+
+export type StatTotals = { views: number; visitors: number; respondClicks: number };
+
+export function totals(rows: StatRow[]): StatTotals {
+  return rows.reduce(
+    (t, r) => ({
+      views: t.views + r.views,
+      visitors: t.visitors + r.visitors,
+      respondClicks: t.respondClicks + r.respondClicks,
+    }),
+    { views: 0, visitors: 0, respondClicks: 0 },
+  );
 }
 
 /** First day (UTC, YYYY-MM-DD) of the rolling 30-day Activity window. */
