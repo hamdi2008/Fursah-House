@@ -561,6 +561,7 @@ export type Database = {
           opportunity_id: string;
           project_id: string | null;
           response_destination: string;
+          response_label: string;
           response_type: string;
           title: string;
           updated_at: string;
@@ -580,6 +581,7 @@ export type Database = {
           opportunity_id: string;
           project_id?: string | null;
           response_destination?: string;
+          response_label?: string;
           response_type?: string;
           title?: string;
           updated_at?: string;
@@ -598,6 +600,7 @@ export type Database = {
           opportunity_id?: string;
           project_id?: string | null;
           response_destination?: string;
+          response_label?: string;
           response_type?: string;
           title?: string;
           updated_at?: string;
@@ -650,6 +653,7 @@ export type Database = {
           project_id: string | null;
           published_at: string;
           response_destination: string;
+          response_label: string;
           response_type: string;
           title: string;
           what: string;
@@ -669,6 +673,7 @@ export type Database = {
           project_id?: string | null;
           published_at?: string;
           response_destination: string;
+          response_label?: string;
           response_type: string;
           title: string;
           what: string;
@@ -687,6 +692,7 @@ export type Database = {
           project_id?: string | null;
           published_at?: string;
           response_destination?: string;
+          response_label?: string;
           response_type?: string;
           title?: string;
           what?: string;
@@ -1169,6 +1175,7 @@ export type Database = {
           project_slug: string | null;
           project_stage: string | null;
           response_destination: string | null;
+          response_label: string;
           response_type: string;
           search_text: string | null;
           slug: string | null;
@@ -1416,6 +1423,7 @@ export type Database = {
           p_opportunity_id: string;
           p_project_id: string;
           p_response_destination: string;
+          p_response_label?: string;
           p_response_type: string;
           p_title: string;
           p_what: string;

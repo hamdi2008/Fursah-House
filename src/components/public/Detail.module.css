@@ -266,11 +266,6 @@
   color: var(--ink-2);
 }
 
-.compDef {
-  margin: 0;
-  font-size: 15px;
-}
-
 /* Respond card / side panel */
 .respond {
   display: flex;
@@ -324,12 +319,6 @@
   margin: 0;
   font-weight: 600;
   line-height: 1.4;
-}
-
-.receiveNote {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink-2);
 }
 
 .facts {

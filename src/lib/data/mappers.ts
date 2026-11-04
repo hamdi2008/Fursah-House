@@ -34,6 +34,7 @@ type OpportunityRow = Pick<
   | "deadline"
   | "response_type"
   | "response_destination"
+  | "response_label"
 >;
 
 /**
@@ -97,6 +98,7 @@ export const opportunityFields = (r: OpportunityRow): OpportunityFields => ({
   deadline: r.deadline ?? "",
   responseType: r.response_type === "link" ? "link" : "email",
   responseDestination: r.response_destination,
+  responseLabel: r.response_label,
 });
 
 // The database trims text and normalises links when publishing; compare the same way.
@@ -152,6 +154,7 @@ export function opportunityChanged(d: OpportunityFields, p: OpportunityFields) {
     loc !== p.locationText ||
     d.deadline !== p.deadline ||
     d.responseType !== p.responseType ||
-    dest !== p.responseDestination
+    dest !== p.responseDestination ||
+    t(d.responseLabel) !== p.responseLabel
   );
 }

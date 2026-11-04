@@ -102,6 +102,7 @@ export async function saveOpportunityDraft(
     p_deadline: (o.deadline || null) as string,
     p_response_type: o.responseType,
     p_response_destination: o.responseDestination,
+    p_response_label: o.responseLabel,
   });
   return toResult(data, error, "opportunity_drafts", "opportunity_id", id);
 }

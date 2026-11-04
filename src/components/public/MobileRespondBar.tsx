@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { trackRespond } from "@/lib/track";
-import { host } from "@/lib/content";
+import { RESPOND_LABEL, host } from "@/lib/content";
 import type { PublicOpportunity } from "@/lib/data/public";
 import { CompensationPill } from "./Bits";
 import styles from "./MobileRespondBar.module.css";
@@ -49,10 +49,10 @@ export function MobileRespondBar({ opportunity: o }: { opportunity: PublicOpport
               className={`btn btn-primary ${styles.button}`}
               href={href}
               tabIndex={cardVisible ? -1 : 0}
-              {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer nofollow" })}
               onClick={() => trackRespond(o.id, isEmail ? "email" : "link")}
             >
-              Respond to Opportunity <span aria-hidden="true">↗</span>
+              {o.responseLabel || RESPOND_LABEL} <span aria-hidden="true">↗</span>
               <span className="visually-hidden">
                 {isEmail ? " (opens your email app)" : ` (opens ${host(dest)} in a new tab)`}
               </span>

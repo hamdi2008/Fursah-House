@@ -117,8 +117,12 @@ select pg_temp.as_founder('00000000-0000-0000-0000-000000000a12', 'omar@example.
 select is((select count(*)::int from public.page_daily_stats), 0, 'but not other founders''');
 reset role;
 
-update private.page_visitors set day = current_date - 1;
-select is(public.purge_page_visitors(), 3, 'visitor codes are deleted once their day is over');
+-- Only this test's codes are moved back a day; other local rows may also be old, so count at least 3.
+update private.page_visitors set day = current_date - 1 where visitor like 'visitor-%';
+create temp table purged as select public.purge_page_visitors() as n;
+select ok((select n from purged) >= 3
+          and not exists (select 1 from private.page_visitors where visitor like 'visitor-%'),
+  'visitor codes are deleted once their day is over');
 
 select * from finish();
 rollback;

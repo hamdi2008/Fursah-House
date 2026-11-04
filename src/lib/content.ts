@@ -34,7 +34,7 @@ export const COMPENSATION: Record<Compensation, { swatch: string; definition: st
   },
   Unpaid: {
     swatch: "#ECE6DA",
-    definition: "Volunteer or unpaid. No money, ownership or other set benefit is offered.",
+    definition: "No payment is offered.",
   },
   "Equity only": {
     swatch: "#FDF0D5",
@@ -43,8 +43,7 @@ export const COMPENSATION: Record<Compensation, { swatch: string; definition: st
   },
   "Other benefit": {
     swatch: "#FCE9F1",
-    definition:
-      "No money. Something else of value is offered, like free product, training or a reference.",
+    definition: "Something other than money or ownership. Describe it in question 3.",
   },
 };
 
@@ -58,6 +57,9 @@ export const TITLE_EXAMPLES: Record<Category, string> = {
   Support: "Mentor with retail experience",
   Other: "Volunteers for a community clean-up day",
 };
+
+/** Default text for an opportunity's response button. */
+export const RESPOND_LABEL = "Respond to Opportunity";
 
 export const NO_GUARANTEE =
   "Fursah House doesn't set or guarantee any payment, ownership or other benefit.";

@@ -9,11 +9,12 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { getDashboard } from "@/lib/data/dashboard";
 import { publicEnv } from "@/lib/env";
 import { NOINDEX } from "@/lib/seo";
+import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Dashboard", robots: NOINDEX };
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
-  const d = await getDashboard();
+  const [d, viewer] = await Promise.all([getDashboard(), getViewer()]);
   const isPublic =
     d.setupDone &&
     !!d.slug &&
@@ -41,6 +42,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           tone={d.avatarTone}
           photoUrl={d.profile.photoUrl}
           publicUrl={publicUrl}
+          admin={viewer?.admin ?? false}
         />
       </AppHeader>
       <main id="main" tabIndex={-1} className={styles.main}>

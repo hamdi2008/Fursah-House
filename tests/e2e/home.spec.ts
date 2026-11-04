@@ -144,7 +144,7 @@ test.describe("opportunity pages", () => {
     await page.goto("/opportunities/sample-opportunity-1");
     const barLink = page.locator('a[tabindex="0"]', { hasText: "Respond to Opportunity" }).last();
     await expect(barLink).toBeVisible();
-    await expect(barLink).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(barLink).toHaveAttribute("rel", "noopener noreferrer nofollow");
     await page.locator("#respond-card").scrollIntoViewIfNeeded();
     await expect(
       page.locator('a[tabindex="-1"]', { hasText: "Respond to Opportunity" }),

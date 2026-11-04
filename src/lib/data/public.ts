@@ -59,6 +59,8 @@ export type PublicOpportunity = {
   responseType: "email" | "link";
   /** Null unless the opportunity is open. */
   responseDestination: string | null;
+  /** The founder's button text, or empty for the default. */
+  responseLabel: string;
   project: {
     id: string;
     slug: string;
@@ -111,6 +113,7 @@ export const opportunity = (r: OpportunityRow): PublicOpportunity => ({
   deadline: r.deadline,
   responseType: r.response_type as "email" | "link",
   responseDestination: r.response_destination,
+  responseLabel: r.response_label ?? "",
   project: r.project_id
     ? {
         id: r.project_id,

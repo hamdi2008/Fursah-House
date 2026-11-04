@@ -4,8 +4,8 @@ import { trackRespond } from "@/lib/track";
 import { useEffect, useState } from "react";
 import {
   CATEGORY_STYLE,
-  COMPENSATION,
   NO_GUARANTEE,
+  RESPOND_LABEL,
   firstName,
   firstSentence,
   formatDate,
@@ -17,7 +17,7 @@ import { opportunityLocation } from "./Cards";
 import { CopyLink } from "./CopyLink";
 import styles from "./Detail.module.css";
 
-/** The Respond card: an outbound email or link. Fursah House never receives the response. */
+/** The response card: an outbound email or link. Fursah House never receives the response. */
 export function RespondCard({
   opportunity: o,
   founderName,
@@ -42,6 +42,7 @@ export function RespondCard({
   const href = isEmail
     ? `mailto:${dest}?subject=${encodeURIComponent(`Re: ${o.title} (Fursah House)`)}`
     : dest;
+  const label = o.responseLabel || RESPOND_LABEL;
   const loc = opportunityLocation(o);
   const soft = CATEGORY_STYLE[o.category]?.soft ?? "#F4EDE0";
 
@@ -62,7 +63,7 @@ export function RespondCard({
     >
       <div className={styles.respondHead}>
         <h2 id="respond-title" className={styles.respondTitle}>
-          Respond
+          Take the next step
         </h2>
         <StatusPill status={o.status} />
       </div>
@@ -72,9 +73,6 @@ export function RespondCard({
           {o.compensation && <CompensationPill compensation={o.compensation} />}
         </p>
         <p className={styles.receiveText}>{firstSentence(o.gain)}</p>
-        {o.compensation && (
-          <p className={styles.receiveNote}>{COMPENSATION[o.compensation].definition}</p>
-        )}
       </div>
       <dl className={styles.facts}>
         {loc && (
@@ -91,7 +89,7 @@ export function RespondCard({
         )}
         <div>
           <dt>Respond by</dt>
-          <dd>{isEmail ? "Email" : "External link"}</dd>
+          <dd>{isEmail ? "Email" : "External website"}</dd>
         </div>
       </dl>
 
@@ -99,24 +97,32 @@ export function RespondCard({
         <div className={styles.respondAction}>
           {preview ? (
             <span className={`btn btn-primary ${styles.respondButton}`}>
-              Respond to Opportunity <span aria-hidden="true">↗</span>
+              {label} <span aria-hidden="true">↗</span>
             </span>
           ) : (
             <a
               className={`btn btn-primary ${styles.respondButton}`}
               href={href}
-              {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              {...(isEmail ? {} : { target: "_blank", rel: "noopener noreferrer nofollow" })}
               onClick={() => trackRespond(o.id, isEmail ? "email" : "link")}
             >
-              Respond to Opportunity <span aria-hidden="true">↗</span>
+              {label} <span aria-hidden="true">↗</span>
               <span className="visually-hidden">
                 {isEmail ? " (opens your email app)" : ` (opens ${host(dest)} in a new tab)`}
               </span>
             </a>
           )}
           <p className={styles.respondLine}>
-            {isEmail ? "Opens your email app, addressed to " : "Opens a new tab at "}
-            <strong>{isEmail ? dest : host(dest)}</strong>
+            {isEmail ? (
+              <>
+                Opens your email app with a message addressed to <strong>{dest}</strong>
+              </>
+            ) : (
+              <>
+                You&rsquo;ll continue to an external website, <strong>{host(dest)}</strong>, in a
+                new tab
+              </>
+            )}
           </p>
           {isEmail && !preview && (
             <button type="button" className={styles.copyEmail} onClick={copyEmail}>
@@ -127,8 +133,9 @@ export function RespondCard({
             {emailCopied === "failed" ? `Couldn’t copy. The address is ${dest}.` : ""}
           </p>
           <p className={styles.small}>
-            No account needed. Your response goes straight to {first}; Fursah House doesn&rsquo;t
-            receive it.
+            {isEmail
+              ? `No account needed. Your email goes straight to ${first}; Fursah House doesn’t receive it.`
+              : `No account needed. ${first} chose this website, and Fursah House doesn’t receive what you send there.`}
           </p>
         </div>
       ) : (

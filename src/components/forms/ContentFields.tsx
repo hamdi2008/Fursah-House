@@ -609,7 +609,7 @@ export function OpportunitySections({
       </Section>
       <Section
         title={`${prefix}Compensation`}
-        description="Pick the closest match. Give the details (amount, share, benefit) in question 3. The label and its meaning are shown with your answer."
+        description="Pick the closest match. Give the details (amount, share, benefit) in question 3. The label is shown with your answer."
         shownOn="Opportunity page, cards, Respond card"
       >
         <ChoiceGroup
@@ -711,6 +711,19 @@ export function OpportunitySections({
           required
         />
         {needsVerification && <VerifyResponseEmail email={dest} />}
+        <TextField
+          id="o-resplabel"
+          label="Button text"
+          marker="optional"
+          hint="Leave empty for “Respond to Opportunity”. For example: Become a Tester, Submit Your Business, Get in Touch."
+          value={o.responseLabel}
+          onChange={(v) => onChange({ responseLabel: v })}
+          onBlur={ui.blur("o-resplabel")}
+          error={e.responseLabel}
+          showError={ui.show("o-resplabel")}
+          placeholder="Respond to Opportunity"
+          maxLength={LIMITS.responseLabel}
+        />
       </Section>
     </>
   );

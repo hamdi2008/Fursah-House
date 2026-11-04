@@ -14,6 +14,7 @@ export const LIMITS = {
   about: 1200,
   title: 100,
   answer: 600,
+  responseLabel: 40,
 } as const;
 
 export function isEmail(v: string): boolean {
@@ -110,6 +111,8 @@ export type OpportunityFields = {
   deadline: string;
   responseType: "email" | "link";
   responseDestination: string;
+  /** Optional button text; empty means "Respond to Opportunity". */
+  responseLabel: string;
 };
 
 /**
@@ -137,6 +140,10 @@ export function opportunityErrors(
     gain: o.gain.trim() ? undefined : "Say what someone receives or gains.",
     compensation: o.compensation ? undefined : "Choose how this is compensated.",
     responseDestination: resp,
+    responseLabel:
+      o.responseLabel.trim().length > LIMITS.responseLabel
+        ? `Keep the button text to ${LIMITS.responseLabel} characters.`
+        : undefined,
   };
 }
 

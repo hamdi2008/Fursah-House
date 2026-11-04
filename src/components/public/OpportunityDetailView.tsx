@@ -1,4 +1,4 @@
-import { CATEGORY_STYLE, COMPENSATION, firstName, formatDate, toneFor } from "@/lib/content";
+import { CATEGORY_STYLE, firstName, formatDate, toneFor } from "@/lib/content";
 import type { PublicFounder, PublicOpportunity } from "@/lib/data/public";
 import {
   Avatar,
@@ -133,7 +133,6 @@ export function OpportunityDetailView({
                         <span className={styles.compLabel}>Compensation</span>
                         <CompensationPill compensation={o.compensation} />
                       </p>
-                      <p className={styles.compDef}>{COMPENSATION[o.compensation].definition}</p>
                       <p className={styles.small}>
                         Fursah House doesn&rsquo;t set, hold or guarantee any payment, ownership or
                         other benefit. Confirm terms directly with {first}.

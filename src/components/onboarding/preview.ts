@@ -90,6 +90,7 @@ export function previewOpportunity(
       o.responseType === "link"
         ? link(o.responseDestination) || null
         : o.responseDestination.trim() || null,
+    responseLabel: o.responseLabel.trim(),
     project: project
       ? {
           id: project.id,

@@ -98,6 +98,7 @@ const OPP_LABELS: Record<keyof OpportunityFields, string> = {
   deadline: "Deadline",
   responseType: "Response method",
   responseDestination: "Response email or link",
+  responseLabel: "Button text",
 };
 
 function missingFrom<K extends string>(errors: Errors<K>, labels: Record<K, string>) {

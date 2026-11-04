@@ -24,6 +24,7 @@ const opp: OpportunityFields = {
   deadline: "",
   responseType: "email",
   responseDestination: "me@example.com",
+  responseLabel: "",
 };
 
 describe("validation", () => {

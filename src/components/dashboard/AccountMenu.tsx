@@ -12,12 +12,14 @@ export function AccountMenu({
   tone,
   photoUrl,
   publicUrl,
+  admin,
 }: {
   email: string;
   name: string;
   tone: number;
   photoUrl: string | null;
   publicUrl: string | null;
+  admin: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -78,6 +80,11 @@ export function AccountMenu({
           >
             Account settings
           </Link>
+          {admin && (
+            <Link href="/admin" className={styles.menuItem} onClick={() => setOpen(false)}>
+              Admin
+            </Link>
+          )}
           <form action={logOut}>
             <button type="submit" className={styles.menuItem}>
               Log out
