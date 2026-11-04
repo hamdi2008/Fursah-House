@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalDocument, Placeholder, type LegalSection } from "@/components/public/LegalDocument";
+import { LegalDocument, type LegalSection } from "@/components/public/LegalDocument";
 import { CONTACT_EMAIL, NO_GUARANTEE, POLICY_DATE, VERIFIED_NOTE } from "@/lib/content";
 
 // Reflects how the product works. Indexing follows the site-wide setting (ALLOW_INDEXING).
@@ -21,9 +21,9 @@ const sections: LegalSection[] = [
           House isn&rsquo;t part of what happens next.
         </p>
         <p>
-          Fursah House is operated by <Placeholder>operator&rsquo;s full legal name</Placeholder>, a
-          sole proprietor based in Minnesota, United States (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By
-          using Fursah House you agree to these terms.
+          Fursah House is operated by Hamdi Hassan, a sole proprietor based in Minnesota, United
+          States (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By using Fursah House you agree to these
+          terms.
         </p>
       </>
     ),
@@ -235,7 +235,6 @@ export default function TermsPage() {
     <LegalDocument
       title="Terms of Use"
       updated={POLICY_DATE}
-      pending
       intro={
         <p>These terms explain how Fursah House works and what we ask of everyone who uses it.</p>
       }

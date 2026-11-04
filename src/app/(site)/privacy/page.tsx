@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalDocument, Placeholder, type LegalSection } from "@/components/public/LegalDocument";
+import { LegalDocument, type LegalSection } from "@/components/public/LegalDocument";
 import { CONTACT_EMAIL, POLICY_DATE } from "@/lib/content";
 
 // Describes what the app actually does. Indexing follows the site-wide setting (ALLOW_INDEXING).
@@ -15,15 +15,11 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Fursah House (fursahhouse.com) is operated by{" "}
-          <Placeholder>operator&rsquo;s full legal name</Placeholder>, a sole proprietor based in
+          Fursah House (fursahhouse.com) is operated by Hamdi Hassan, a sole proprietor based in
           Minnesota, United States. Fursah House is used by people around the world. We decide how
           the personal data described here is used (we&rsquo;re its &ldquo;controller&rdquo;).
         </p>
-        <p>
-          Contact us about anything in this policy at {contact}. Postal address:{" "}
-          <Placeholder>operator&rsquo;s mailing address</Placeholder>.
-        </p>
+        <p>Contact us about anything in this policy at {contact}.</p>
       </>
     ),
   },
@@ -350,7 +346,6 @@ export default function PrivacyPage() {
     <LegalDocument
       title="Privacy Policy"
       updated={POLICY_DATE}
-      pending
       intro={
         <p>
           Fursah House collects as little as it can. Visitors can browse, report and respond without

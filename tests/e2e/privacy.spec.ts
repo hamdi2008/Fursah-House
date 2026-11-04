@@ -79,7 +79,7 @@ test("after the grace period the account is permanently deleted", async ({ brows
   await context.close();
 });
 
-test("the policy pages are final apart from the operator's details", async ({ page }) => {
+test("the policy pages are final and name the operator", async ({ page }) => {
   for (const [path, title] of [
     ["/privacy", "Privacy Policy"],
     ["/terms", "Terms of Use"],
@@ -87,8 +87,9 @@ test("the policy pages are final apart from the operator's details", async ({ pa
     await page.goto(path);
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
     await expect(page.getByText("Draft for review")).toHaveCount(0);
-    await expect(page.getByRole("note").filter({ hasText: "Before launch" })).toBeVisible();
-    await expect(page.getByText("[operator’s full legal name]")).toBeVisible();
+    await expect(page.getByRole("note").filter({ hasText: "Before launch" })).toHaveCount(0);
+    await expect(page.getByText(/\[operator/)).toHaveCount(0);
+    await expect(page.getByText(/operated by Hamdi Hassan/)).toBeVisible();
     await expect(page.getByRole("link", { name: "hello@fursahhouse.com" }).first()).toBeVisible();
     // Indexing stays off until launch (ALLOW_INDEXING).
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
