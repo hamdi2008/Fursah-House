@@ -114,8 +114,10 @@
     bottom: 0;
     z-index: 45;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    /* Sized by label so "Opportunities" fits on 320px phones. */
+    grid-template-columns: auto auto auto auto auto;
+    justify-content: space-around;
+    padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
     background: var(--white);
     box-shadow: 0 -8px 24px rgba(27, 23, 54, 0.1);
   }
@@ -132,6 +134,7 @@
   justify-content: center;
   gap: 4px;
   min-height: 52px;
+  padding: 0 6px;
   border-radius: 10px;
   font-size: 11px;
   font-weight: 600;
@@ -452,6 +455,7 @@
 
 .pageRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px 0;
@@ -465,8 +469,9 @@
   border-radius: 2px;
 }
 
+/* Narrow screens put Copy link and View on their own line rather than squeezing the name. */
 .pageText {
-  flex: 1;
+  flex: 1 1 180px;
   min-width: 0;
 }
 
@@ -1099,6 +1104,50 @@
 
 .table td {
   font-variant-numeric: tabular-nums;
+}
+
+/* Phones: each page becomes a card of labelled numbers instead of a six-column table. */
+@media (max-width: 560px) {
+  .stackOnPhone thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .stackOnPhone tr,
+  .stackOnPhone th,
+  .stackOnPhone td {
+    display: block;
+  }
+
+  .stackOnPhone tr {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .stackOnPhone th,
+  .stackOnPhone td {
+    border-bottom: 0;
+  }
+
+  .stackOnPhone tbody th {
+    padding-bottom: 6px;
+  }
+
+  .stackOnPhone td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .stackOnPhone td::before {
+    content: attr(data-label);
+    color: var(--ink-2);
+  }
 }
 
 /* ---------- settings */

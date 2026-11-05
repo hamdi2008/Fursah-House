@@ -89,7 +89,7 @@ export default async function ActivityPage() {
         </div>
       ) : (
         <div className={styles.tableWrap}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stackOnPhone}`}>
             <caption className="visually-hidden">
               Views, visitors and Respond clicks for each of your pages
             </caption>
@@ -110,11 +110,15 @@ export default async function ActivityPage() {
                     <span className={styles.rowKind}>{r.kind}</span>
                     <Link href={r.href}>{r.title}</Link>
                   </th>
-                  <td>{r.recent.views}</td>
-                  <td>{r.recent.visitors}</td>
-                  <td>{r.type === "opportunity" ? r.recent.respondClicks : "—"}</td>
-                  <td>{r.all.views}</td>
-                  <td>{r.type === "opportunity" ? r.all.respondClicks : "—"}</td>
+                  <td data-label="Views · 30 days">{r.recent.views}</td>
+                  <td data-label="Visitors · 30 days">{r.recent.visitors}</td>
+                  <td data-label="Respond clicks · 30 days">
+                    {r.type === "opportunity" ? r.recent.respondClicks : "—"}
+                  </td>
+                  <td data-label="Views · all time">{r.all.views}</td>
+                  <td data-label="Respond clicks · all time">
+                    {r.type === "opportunity" ? r.all.respondClicks : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

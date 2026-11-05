@@ -171,9 +171,21 @@
 
 @media (max-width: 760px) {
   .stepper {
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
+    display: flex;
     gap: 8px;
+  }
+
+  .stepItem {
+    min-width: 0;
+  }
+
+  /* The current step takes the room that's left, and its title wraps on the narrowest phones. */
+  .stepCurrent {
+    flex: 0 1 auto;
+  }
+
+  .stepCurrent > span:last-child {
+    min-width: 0;
   }
 
   .stepItem:not(.stepCurrent) .stepTitle,

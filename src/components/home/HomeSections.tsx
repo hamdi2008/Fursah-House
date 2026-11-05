@@ -414,9 +414,11 @@ const STARTS = [
 
 export function Join() {
   const [start, setStart] = useState<string | null>(null);
-  const [doorHot, setDoorHot] = useState(false);
+  // The door opens with a tap, click or Enter on it, or by choosing where you're starting from.
+  // (Not on hover: on touch screens a hover ends as the finger lifts, and a click would undo it.)
+  const [doorOpen, setDoorOpen] = useState(false);
   const [ref, shown] = useReveal<HTMLHeadingElement>();
-  const open = doorHot || !!start;
+  const open = doorOpen || !!start;
   const line = STARTS.find((s) => s.id === start)?.line ?? "Every stage is welcome.";
 
   return (
@@ -456,11 +458,7 @@ export function Join() {
           ))}
         </div>
       </div>
-      <div
-        className={styles.doorWrap}
-        onPointerEnter={() => setDoorHot(true)}
-        onPointerLeave={() => setDoorHot(false)}
-      >
+      <div className={styles.doorWrap}>
         <div className={styles.doorArch}>
           <div className={styles.doorway}>
             <div className={styles.doorContent}>
@@ -481,13 +479,19 @@ export function Join() {
               className={`${styles.leaf} ${styles.leafR}`}
               style={{ transform: open ? "translateX(100%)" : "translateX(0)" }}
             />
+            <button
+              type="button"
+              aria-pressed={open}
+              className={styles.doorKnock}
+              onClick={() => {
+                setDoorOpen(!open);
+                if (open) setStart(null);
+              }}
+            >
+              <span className="visually-hidden">Open the door</span>
+            </button>
             <div className={styles.doorCtaRow}>
-              <Link
-                href="/join"
-                className={`btn btn-primary ${styles.doorCta}`}
-                onFocus={() => setDoorHot(true)}
-                onBlur={() => setDoorHot(false)}
-              >
+              <Link href="/join" className={`btn btn-primary ${styles.doorCta}`}>
                 Join as a Founder{" "}
                 <span aria-hidden="true" className={styles.arrowMove}>
                   →

@@ -16,6 +16,33 @@ type Common = {
   onBlur?: () => void;
 };
 
+// Showing an error on blur moves everything below the field. When the blur comes from tapping
+// or clicking something further down (the next field, a checkbox, Submit), that shift would land
+// the tap on the wrong spot, so the error waits until the tap or click has finished.
+let pointerDown = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", () => (pointerDown = true), true);
+  for (const type of ["pointerup", "pointercancel"])
+    window.addEventListener(type, () => setTimeout(() => (pointerDown = false)), true);
+}
+
+function afterGesture(fn?: () => void) {
+  if (!fn) return undefined;
+  return () => {
+    if (!pointerDown) return void setTimeout(fn);
+    let waiting = true;
+    const done = () => {
+      if (!waiting) return;
+      waiting = false;
+      for (const type of ["click", "pointercancel"]) window.removeEventListener(type, done, true);
+      setTimeout(fn);
+    };
+    for (const type of ["click", "pointercancel"]) window.addEventListener(type, done, true);
+    // A press that ends without a click (dragged away) still shows the error soon after.
+    setTimeout(done, 1500);
+  };
+}
+
 function describedBy(...ids: unknown[]) {
   const v = ids.filter((x): x is string => typeof x === "string" && x !== "").join(" ");
   return v || undefined;
@@ -84,7 +111,7 @@ export function TextField(p: TextFieldProps) {
           type={isPassword ? (reveal ? "text" : "password") : (p.type ?? "text")}
           value={p.value}
           onChange={(e) => p.onChange(e.target.value)}
-          onBlur={p.onBlur}
+          onBlur={afterGesture(p.onBlur)}
           placeholder={p.placeholder}
           autoComplete={p.autoComplete}
           inputMode={p.inputMode}
@@ -139,7 +166,7 @@ export function TextArea(p: TextAreaProps) {
         rows={p.rows ?? 3}
         value={p.value}
         onChange={(e) => p.onChange(e.target.value)}
-        onBlur={p.onBlur}
+        onBlur={afterGesture(p.onBlur)}
         placeholder={p.placeholder}
         aria-required={p.required || undefined}
         aria-invalid={invalid || undefined}
@@ -211,7 +238,7 @@ export function ChoiceGroup(p: ChoiceGroupProps) {
                 onClick={() => {
                   if (checked && p.allowClear) p.onChange("");
                 }}
-                onBlur={p.onBlur}
+                onBlur={afterGesture(p.onBlur)}
                 required={p.required}
               />
               <span className={styles.choiceBody}>

@@ -974,6 +974,7 @@ a:focus-visible > .arrowMove {
 }
 
 .doorWrap {
+  width: 100%;
   display: flex;
   justify-content: center;
 }
@@ -1041,6 +1042,21 @@ a:focus-visible > .arrowMove {
   border-left: 1px solid rgba(251, 245, 234, 0.14);
 }
 
+.doorKnock {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.doorKnock:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: -6px;
+}
+
 .doorCtaRow {
   position: absolute;
   left: 0;
@@ -1049,9 +1065,11 @@ a:focus-visible > .arrowMove {
   display: flex;
   justify-content: center;
   padding: 0 12px;
+  pointer-events: none;
 }
 
 .doorCta {
+  pointer-events: auto;
   min-height: 54px;
   padding: 0 26px;
   font-size: 17px;

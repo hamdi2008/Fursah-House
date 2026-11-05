@@ -7,6 +7,11 @@
 }
 
 .switchLink {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
   font-weight: 600;
   text-decoration: none;
   padding: 0 4px;
