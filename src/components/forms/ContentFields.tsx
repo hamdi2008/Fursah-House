@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { removeImage, sendResponseEmailVerification, uploadImage } from "@/app/dashboard/actions";
+import { IMAGE_MESSAGES, prepareImage } from "@/lib/media/prepareImage";
 import { ChoiceGroup, SelectField, TextArea, TextField } from "@/components/forms/Field";
 import { StageShape } from "@/components/public/Bits";
 import {
@@ -103,30 +104,43 @@ export function ImageField({
   const input = useRef<HTMLInputElement>(null);
   const [bg, fg] = TONES[tone % TONES.length];
 
+  // A failed upload only shows a message: the current image and everything typed stay as they were.
   function upload(file: File) {
-    const form = new FormData();
-    form.set("file", file);
+    setMessage("");
     start(async () => {
-      const res = await uploadImage(target, form);
-      if (res.ok) {
-        setCurrent(res.url);
-        setMessage("Image saved. It goes public when you publish.");
-        onChange?.(res.url, res.path);
-        // The server decides whether this is an unpublished change.
-        router.refresh();
-      } else setMessage(res.message);
+      try {
+        const prepared = await prepareImage(file);
+        if (!prepared.ok) return setMessage(prepared.message);
+        const form = new FormData();
+        form.set("file", prepared.file, "image");
+        const res = await uploadImage(target, form);
+        if (res.ok) {
+          setCurrent(res.url);
+          setMessage("Image saved. It goes public when you publish.");
+          onChange?.(res.url, res.path);
+          // The server decides whether this is an unpublished change.
+          router.refresh();
+        } else setMessage(res.message);
+      } catch {
+        // A rejected request (too large, offline, server error) must not take down the page.
+        setMessage(IMAGE_MESSAGES.failed);
+      }
     });
   }
 
   function remove() {
     start(async () => {
-      const res = await removeImage(target);
-      if (res.ok) {
-        setCurrent(null);
-        setMessage("Image removed. Publish to update your public page.");
-        onChange?.(null, null);
-        router.refresh();
-      } else setMessage(res.message);
+      try {
+        const res = await removeImage(target);
+        if (res.ok) {
+          setCurrent(null);
+          setMessage("Image removed. Publish to update your public page.");
+          onChange?.(null, null);
+          router.refresh();
+        } else setMessage(res.message);
+      } catch {
+        setMessage("We couldn’t remove the image. Check your connection and try again.");
+      }
     });
   }
 
@@ -153,7 +167,7 @@ export function ImageField({
         <input
           ref={input}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
           className="visually-hidden"
           tabIndex={-1}
           aria-hidden="true"

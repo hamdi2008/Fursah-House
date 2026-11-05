@@ -16,6 +16,10 @@ const securityHeaders = [
 // disappears immediately and missing or non-public pages return a real 404 status.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Image uploads go through a Server Action; the default 1 MB limit rejected phone photos
+  // before our own checks could answer. Browsers shrink photos first (prepareImage.ts). 4 MB
+  // (4,194,304 bytes) stays below Vercel's 4.5 MB request limit, which can't be raised.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
