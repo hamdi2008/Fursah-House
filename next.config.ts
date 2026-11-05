@@ -21,7 +21,19 @@ const nextConfig: NextConfig = {
   // (4,194,304 bytes) stays below Vercel's 4.5 MB request limit, which can't be raised.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The service worker must never be cached, so new deploys reach installed apps promptly.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+      { source: "/offline.html", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    ];
   },
 };
 

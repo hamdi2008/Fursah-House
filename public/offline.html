@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#FBF5EA" />
+    <title>You’re offline · Fursah House</title>
+    <!-- Shown by the service worker when a page can't load. Self-contained: no network needed. -->
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #fbf5ea;
+        color: #1b1736;
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 420px;
+      }
+      svg {
+        width: 64px;
+        height: auto;
+        display: block;
+        margin: 0 auto 28px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0 0 28px;
+        color: #3d3858;
+      }
+      button {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: #cf432e;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #3a4bdb;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 64 70" aria-hidden="true">
+        <path d="M0 32A32 32 0 0 1 64 32H45A13 13 0 0 0 19 32Z" fill="#E5533D" />
+        <rect x="0" y="36" width="19" height="16" rx="3" fill="#F6B43C" />
+        <rect x="45" y="36" width="19" height="16" rx="3" fill="#3A4BDB" />
+        <rect x="0" y="56" width="64" height="14" rx="3" fill="#1B1736" />
+      </svg>
+      <h1>You’re offline</h1>
+      <p>
+        Fursah House needs a connection to show this page. Check your Wi-Fi or mobile data, then try
+        again. Anything you’d already saved is safe.
+      </p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      // Come back by itself as soon as the connection returns.
+      window.addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

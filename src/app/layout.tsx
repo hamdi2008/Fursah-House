@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Readex_Pro, Reem_Kufi, Unbounded } from "next/font/google";
 import { Analytics } from "@/components/analytics/Analytics";
+import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import { ToastProvider } from "@/components/ui/Toast";
 import { measurementId } from "@/lib/analytics";
 import { NOINDEX, indexingAllowed } from "@/lib/seo";
@@ -33,11 +34,17 @@ export const metadata: Metadata = {
   },
   description:
     "A place where founders share what they're building and people discover opportunities to connect, contribute, and grow together.",
+  applicationName: "Fursah House",
+  // Installed to an iPhone home screen: the app's name under the icon, and a normal status bar.
+  appleWebApp: { capable: true, title: "Fursah", statusBarStyle: "default" },
   openGraph: { siteName: "Fursah House", type: "website", locale: "en" },
   twitter: { card: "summary_large_image" },
   // Nothing is indexable until launch (ALLOW_INDEXING=true). Private routes are always noindex.
   robots: indexingAllowed() ? undefined : NOINDEX,
 };
+
+// Browser and installed-app chrome in the site's cream, matching the header.
+export const viewport: Viewport = { themeColor: "#FBF5EA" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const gaId = measurementId();
@@ -54,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ToastProvider>
           {children}
           {gaId && <Analytics measurementId={gaId} />}
+          <ServiceWorker />
         </ToastProvider>
       </body>
     </html>
