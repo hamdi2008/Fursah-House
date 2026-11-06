@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SaveResult } from "@/app/onboarding/actions";
 
-export type SaveStatus = "idle" | "saving" | "saved" | "error" | "conflict" | "signed_out";
+export type SaveStatus =
+  "idle" | "saving" | "saved" | "error" | "too_long" | "conflict" | "signed_out";
 
 /**
  * Debounced autosave for one draft. Saves are serialized (one request at a time), each one
@@ -56,7 +57,7 @@ export function useAutosave<T>(opts: {
         setConflictVersion(result.currentVersion);
         setStatus("conflict");
       } else {
-        setStatus(result.kind === "signed_out" ? "signed_out" : "error");
+        setStatus(result.kind);
       }
     })();
     inFlight.current = attempt;
@@ -125,8 +126,9 @@ const RANK: Record<SaveStatus, number> = {
   saved: 1,
   saving: 2,
   error: 3,
-  signed_out: 4,
-  conflict: 5,
+  too_long: 4,
+  signed_out: 5,
+  conflict: 6,
 };
 
 /** The most important status across several drafts, for the header indicator. */

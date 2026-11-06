@@ -149,8 +149,14 @@ type TextAreaProps = Common & {
 export function TextArea(p: TextAreaProps) {
   const auto = useId();
   const id = p.id ?? auto;
-  const invalid = !!(p.showError && p.error);
   const over = p.max !== undefined && p.value.length > p.max;
+  // Too long is shown straight away: nothing saves until it's shortened.
+  const message = over
+    ? `Too long to save. Remove ${p.value.length - p.max!} character${p.value.length - p.max! === 1 ? "" : "s"}.`
+    : p.showError
+      ? p.error
+      : undefined;
+  const invalid = !!message;
   return (
     <div className={styles.field}>
       <Label htmlFor={id} label={p.label} marker={p.marker} />
@@ -177,7 +183,7 @@ export function TextArea(p: TextAreaProps) {
         )}
       />
       <div className={styles.under}>
-        <FieldError id={`${id}-error`} message={invalid ? p.error : undefined} />
+        <FieldError id={`${id}-error`} message={message} />
         {p.max !== undefined && (
           <p id={`${id}-count`} className={`${styles.counter} ${over ? styles.counterOver : ""}`}>
             {p.value.length} / {p.max}

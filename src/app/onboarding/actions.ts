@@ -16,7 +16,7 @@ import {
 export type SaveResult =
   | { ok: true; version: number }
   | { ok: false; kind: "conflict"; currentVersion: number }
-  | { ok: false; kind: "signed_out" | "error" };
+  | { ok: false; kind: "signed_out" | "error" | "too_long" };
 
 type RpcError = { code?: string; message?: string } | null;
 
@@ -41,6 +41,8 @@ async function toResult(
   if (error?.code === "FH409")
     return { ok: false, kind: "conflict", currentVersion: await currentVersion(table, key, id) };
   if (error?.code === "FH401") return { ok: false, kind: "signed_out" };
+  // A text over its length limit (the page shows which one); retrying can't help.
+  if (error?.code === "23514") return { ok: false, kind: "too_long" };
   return { ok: false, kind: "error" };
 }
 

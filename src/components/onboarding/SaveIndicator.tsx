@@ -8,6 +8,7 @@ const TEXT: Record<SaveStatus, string> = {
   saved: "Saved",
   saving: "Saving…",
   error: "Couldn’t save",
+  too_long: "Too long to save",
   signed_out: "You’ve been signed out",
   conflict: "Changed elsewhere",
 };

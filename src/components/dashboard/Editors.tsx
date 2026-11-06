@@ -83,7 +83,7 @@ const PROJECT_LABELS: Record<keyof ProjectFields, string> = {
   category: "Category",
   location: "Location",
   websiteUrl: "Website address",
-  about: "Additional description",
+  about: "More about it",
 };
 const OPP_LABELS: Record<keyof OpportunityFields, string> = {
   projectId: "Part of",

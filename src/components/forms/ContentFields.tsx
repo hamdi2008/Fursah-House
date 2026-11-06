@@ -241,7 +241,7 @@ export function ProfileSections({
           id="f-bio"
           label="Short bio"
           marker="publish"
-          hint="One or two sentences about you and what you care about. Not a résumé."
+          hint="About you, the person: who you are and what you care about. Your business or project gets its own description."
           value={f.bio}
           onChange={(v) => onChange({ bio: v })}
           onBlur={ui.blur("f-bio")}
@@ -492,9 +492,9 @@ export function ProjectSections({
         />
         <TextArea
           id="p-about"
-          label="Additional description"
+          label="More about it"
           marker="optional"
-          hint="Shown as “About” on the business or project page."
+          hint="Only if there’s more to say than the one sentence above, like who it’s for or how it started. Skip it otherwise. Shown as “About” on its page."
           value={p.about}
           onChange={(v) => onChange({ about: v })}
           max={LIMITS.about}
@@ -592,7 +592,7 @@ export function OpportunitySections({
         <TextArea
           id="o-what"
           label="1. What is the opportunity?"
-          hint="What you’re looking for or offering, and why. For example: “We’re a two-person bakery looking for someone to run our Saturday market stall.”"
+          hint="What you’re looking for or offering, and why. Focus on the opportunity itself: your profile already describes you and your work. For example: “We’re a two-person bakery looking for someone to run our Saturday market stall.”"
           value={o.what}
           onChange={(v) => onChange({ what: v })}
           onBlur={ui.blur("o-what")}
