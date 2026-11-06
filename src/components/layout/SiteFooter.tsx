@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConsentSettingsButton } from "@/components/analytics/Analytics";
 import { Logo } from "@/components/brand/Logo";
 import { measurementId } from "@/lib/analytics";
+import { CONTACT_EMAIL } from "@/lib/content";
 import styles from "./SiteFooter.module.css";
 
 const exploreLinks = [
@@ -54,6 +55,16 @@ export function SiteFooter() {
               Terms
             </Link>
             {measurementId() && <ConsentSettingsButton />}
+          </nav>
+          <nav aria-label="Contact" className={styles.column}>
+            <p className={styles.heading}>Contact us</p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={`${styles.link} ${styles.email}`}>
+              {/* On narrow phones it breaks after the @, never mid-word. */}
+              <span>
+                {CONTACT_EMAIL.split("@")[0]}@<wbr />
+                {CONTACT_EMAIL.split("@")[1]}
+              </span>
+            </a>
           </nav>
         </div>
       </div>

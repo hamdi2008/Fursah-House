@@ -80,8 +80,15 @@
       <button type="button" onclick="location.reload()">Try again</button>
     </main>
     <script>
-      // Come back by itself as soon as the connection returns.
+      // Come back by itself as soon as the connection returns. Some browsers miss the "online"
+      // event, so also check every few seconds.
       window.addEventListener("online", () => location.reload());
+      setInterval(() => {
+        if (!navigator.onLine) return;
+        fetch(location.href, { method: "HEAD", cache: "no-store" })
+          .then((r) => r.ok && location.reload())
+          .catch(() => undefined);
+      }, 3000);
     </script>
   </body>
 </html>

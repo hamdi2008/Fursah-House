@@ -49,6 +49,12 @@ jobs:
             echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
             echo "MAILPIT_URL=$MAILPIT_URL"
             echo "FINGERPRINT_SECRET=ci-only-$(openssl rand -hex 16)"
+            echo "EMAIL_FROM=Fursah House <no-reply@fursahhouse.test>"
+            echo "ADMIN_ALERT_EMAIL=admin-alerts@fursahhouse.test"
+            echo "CRON_SECRET=ci-only-$(openssl rand -hex 16)"
+            echo "APPEAL_LINK_SECRET=ci-only-$(openssl rand -hex 32)"
+            # A placeholder ID: tests intercept every request to Google.
+            echo "NEXT_PUBLIC_GA_MEASUREMENT_ID=G-CITEST0000"
           } > .env.local
       - run: npx playwright install --with-deps chromium
       - run: npm run build
