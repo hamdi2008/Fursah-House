@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s · Fursah House",
   },
   description:
-    "A place where founders share what they're building and people discover opportunities to connect, contribute, and grow together.",
+    "Fursah House is a Muslim-rooted home where founders share what they're building and people discover opportunities to connect, contribute, and grow together. Open to everyone.",
   applicationName: "Fursah House",
   // Installed to an iPhone home screen: the app's name under the icon, and a normal status bar.
   appleWebApp: { capable: true, title: "Fursah", statusBarStyle: "default" },

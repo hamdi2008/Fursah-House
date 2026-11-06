@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FounderProfileView } from "@/components/public/FounderProfileView";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { publicEnv } from "@/lib/env";
 import {
   getFounderBySlug,
@@ -37,13 +38,31 @@ export default async function FounderPage({ params }: PageProps<"/founders/[slug
     listFounderProjects(founder.id),
   ]);
   const openCounts = await openCountsByProject(projects.map((p) => p.id));
+  const site = publicEnv().siteUrl;
   return (
-    <FounderProfileView
-      founder={founder}
-      opportunities={opportunities}
-      projects={projects}
-      openCounts={openCounts}
-      siteUrl={publicEnv().siteUrl}
-    />
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          url: `${site}/founders/${founder.slug}`,
+          mainEntity: {
+            "@type": "Person",
+            name: founder.name,
+            description: founder.bio,
+            ...(founder.location && { homeLocation: { "@type": "Place", name: founder.location } }),
+            ...(founder.photoUrl && { image: founder.photoUrl }),
+            ...(founder.links.length > 0 && { sameAs: founder.links.map((l) => l.url) }),
+          },
+        }}
+      />
+      <FounderProfileView
+        founder={founder}
+        opportunities={opportunities}
+        projects={projects}
+        openCounts={openCounts}
+        siteUrl={site}
+      />
+    </>
   );
 }
