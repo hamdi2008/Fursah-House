@@ -110,7 +110,7 @@ test("Journey E: manage a published page from the dashboard", async ({ page, bro
   // Unpublishing the project keeps the opportunity public, without the project link.
   await page.goto("/dashboard/projects");
   await page.getByRole("link", { name: new RegExp(`^Edit ${f.project}`) }).click();
-  await page.getByRole("button", { name: "Unpublish project" }).click();
+  await page.getByRole("button", { name: "Unpublish business or project" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Unpublish" }).click();
   await expect(page.getByRole("heading", { name: "Not public" })).toBeVisible();
   expect((await visitor.request.get(projectUrl)).status()).toBe(404);

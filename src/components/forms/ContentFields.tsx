@@ -252,12 +252,12 @@ export function ProfileSections({
         />
         <TextField
           id="f-loc"
-          label="Location"
+          label="Where are you based?"
           marker="optional"
+          hint={LOCATION_HINT}
           value={f.location}
           onChange={(v) => onChange({ location: v })}
-          placeholder="e.g. Minneapolis, MN"
-          autoComplete="address-level2"
+          placeholder={LOCATION_PLACEHOLDER}
           maxLength={LIMITS.location}
         />
       </Section>
@@ -271,6 +271,10 @@ export function ProfileSections({
     </>
   );
 }
+
+// One free-text location for founders and for businesses and projects: a place, or "Online".
+const LOCATION_PLACEHOLDER = "e.g. Minnesota, USA or Online";
+const LOCATION_HINT = "Enter a location, or use Online if your work isn’t tied to one place.";
 
 const LINK_EXAMPLES = [
   { label: "Website", url: "example.com" },
@@ -403,10 +407,10 @@ export function ProjectSections({
 }) {
   return (
     <>
-      <Section title={`${prefix}The basics`} shownOn="Project page and project cards">
+      <Section title={`${prefix}The basics`} shownOn="Business or project page and cards">
         <TextField
           id="p-name"
-          label="Project name"
+          label="Business or project name"
           value={p.name}
           onChange={(v) => onChange({ name: v })}
           onBlur={ui.blur("p-name")}
@@ -418,8 +422,8 @@ export function ProjectSections({
         />
         <TextArea
           id="p-desc"
-          label="Short description"
-          hint="One sentence about what it is. A product, business, service, initiative or idea."
+          label="What does your business or project offer?"
+          hint="One sentence. A product, service, brand, studio, shop, initiative or idea."
           value={p.shortDescription}
           onChange={(v) => onChange({ shortDescription: v })}
           onBlur={ui.blur("p-desc")}
@@ -451,7 +455,7 @@ export function ProjectSections({
       <Section
         title={`${prefix}More details`}
         description="All optional. Leave out anything that doesn’t apply."
-        shownOn="Project page"
+        shownOn="Business or project page"
       >
         {logo}
         <TextField
@@ -465,11 +469,12 @@ export function ProjectSections({
         />
         <TextField
           id="p-loc"
-          label="Location or service area"
+          label="Where is your business or project based?"
           marker="optional"
+          hint={LOCATION_HINT}
           value={p.location}
           onChange={(v) => onChange({ location: v })}
-          placeholder="e.g. Minnesota, or Online"
+          placeholder={LOCATION_PLACEHOLDER}
           maxLength={LIMITS.location}
         />
         <TextField
@@ -489,7 +494,7 @@ export function ProjectSections({
           id="p-about"
           label="Additional description"
           marker="optional"
-          hint="Shown as “About” on the project page."
+          hint="Shown as “About” on the business or project page."
           value={p.about}
           onChange={(v) => onChange({ about: v })}
           max={LIMITS.about}
@@ -539,7 +544,7 @@ export function OpportunitySections({
         <TextField
           id="o-title"
           label="Title"
-          hint="A few words saying who or what you’re looking for. Lead with the role or thing, not your project name."
+          hint="A few words saying who or what you’re looking for. Lead with the role or thing, not your business name."
           value={o.title}
           onChange={(v) => onChange({ title: v })}
           onBlur={ui.blur("o-title")}
@@ -569,11 +574,11 @@ export function OpportunitySections({
             id="o-proj"
             label="Part of"
             marker="optional"
-            hint="Linking a project shows this opportunity on that project’s page too."
+            hint="Linking a business or project shows this opportunity on its page too."
             value={o.projectId}
             onChange={(v) => onChange({ projectId: v })}
             options={[
-              { value: "", label: "No project · show on my founder profile" },
+              { value: "", label: "Not linked · show on my founder profile" },
               ...projectOptions,
             ]}
           />

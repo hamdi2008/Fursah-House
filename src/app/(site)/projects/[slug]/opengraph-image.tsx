@@ -10,5 +10,5 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const r = await getProjectBySlug(slug).catch(() => null);
   if (!r) return brandImage({ title: "Where founders and opportunities meet." });
-  return brandImage({ eyebrow: "Project", title: r.name, sub: r.shortDescription });
+  return brandImage({ eyebrow: "Business or project", title: r.name, sub: r.shortDescription });
 }

@@ -66,7 +66,7 @@ test("a photo added during setup is public everywhere the founder appears", asyn
   await expectSaved(page);
 
   await page.getByRole("button", { name: /Next: what you’re building/ }).click();
-  await page.getByRole("radio", { name: /^Add a project/ }).check();
+  await page.getByRole("radio", { name: /^Add a business or project/ }).check();
   await page.locator("#p-name").fill(`Candles ${unique}`);
   await page.locator("#p-desc").fill("Hand-poured candles.");
   await page.getByRole("radio", { name: /^Idea/ }).check();
@@ -188,9 +188,9 @@ test("the Overview shows the last 30 days, without the founder's own visits", as
   await expect(last30.getByRole("listitem").filter({ hasText: "Profile views" })).toContainText(
     /^1Profile views1 visitor$/,
   );
-  await expect(last30.getByRole("listitem").filter({ hasText: "Project views" })).toContainText(
-    /^1Project views1 visitor$/,
-  );
+  await expect(
+    last30.getByRole("listitem").filter({ hasText: "Business & project views" }),
+  ).toContainText(/^1Business & project views1 visitor$/);
   await expect(last30.getByText("Clicks, not confirmed contacts")).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("link", { name: /See each page in Activity/ }).click();

@@ -51,7 +51,7 @@ async function invitationOnly(browser: Browser, admin: Page) {
   // Without an invitation: a clear explanation, browsing still available.
   await page.goto("/join");
   await expect(page.getByText(/welcoming its first founders by invitation/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /browse founders, projects and/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /browse founders, businesses and/ })).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel("Email").fill(uniqueEmail("noinvite"));
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);

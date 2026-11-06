@@ -48,6 +48,21 @@ function likePattern(q: string) {
   return `%${cleaned}%`;
 }
 
+/** A case-insensitive exact match for ilike (wildcards escaped). */
+function exactPattern(value: string) {
+  return value.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+/** Distinct values ignoring case and spacing, keeping the first spelling, sorted. */
+function distinctText(values: string[]) {
+  const seen = new Map<string, string>();
+  for (const v of values) {
+    const t = v.trim();
+    if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
 async function openCounts(column: "project_id" | "founder_id", ids: string[]) {
   const counts = new Map<string, number>();
   if (ids.length === 0) return counts;
@@ -96,7 +111,8 @@ export async function searchExplore(
 
   if (q.tab === "founders") {
     let query = db.from("public_founders").select("*", { count: "exact" });
-    if (q.floc !== "any") query = query.eq("location", q.floc);
+    // Locations are free text: "Minnesota" and "minnesota" are the same choice.
+    if (q.floc !== "any") query = query.ilike("location", exactPattern(q.floc));
     if (text) query = query.ilike("search_text", text);
     const res = await query.order("first_published_at", { ascending: false }).range(from, to);
     const rows = check(res);
@@ -120,7 +136,7 @@ export async function searchExplore(
         openCount: counts.get(r.id!) ?? 0,
       })),
       total: res.count ?? rows.length,
-      options: [...new Set(check(locs).map((l) => l.location!))].sort(),
+      options: distinctText(check(locs).map((l) => l.location!)),
     };
   }
 

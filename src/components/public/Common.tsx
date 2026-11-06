@@ -53,7 +53,7 @@ export function Breadcrumbs({
 const EXPLORE = [
   { href: "/?tab=opportunities#explore", label: "Browse opportunities", color: "var(--coral)" },
   { href: "/?tab=founders#explore", label: "Meet more founders", color: "var(--yellow)" },
-  { href: "/?tab=projects#explore", label: "See projects", color: "var(--cobalt)" },
+  { href: "/?tab=projects#explore", label: "See businesses and projects", color: "var(--cobalt)" },
 ];
 
 export function KeepExploring() {

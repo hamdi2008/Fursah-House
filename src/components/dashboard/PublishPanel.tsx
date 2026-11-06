@@ -67,7 +67,7 @@ export function PublishPanel({
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
   const live = publication === "published";
   const isOpp = item.kind === "opportunity";
-  const noun = item.kind === "profile" ? "profile" : item.kind;
+  const noun = item.kind === "project" ? "business or project" : item.kind;
 
   const badge: BadgeKind = removed
     ? "removed"
@@ -261,7 +261,7 @@ export function PublishPanel({
           <NewOpportunityButton
             projectId={item.id}
             className={styles.panelLinkBtn}
-            label="+ Post an opportunity for this project"
+            label="+ Post an opportunity for this business or project"
           />
         </div>
       )}
@@ -275,7 +275,7 @@ export function PublishPanel({
             className={styles.quietLink}
             onClick={() => setConfirm("unpublish")}
           >
-            Unpublish {item.kind}
+            Unpublish {noun}
           </button>
         )}
         {item.kind !== "profile" && publication === "never" && (
@@ -288,7 +288,7 @@ export function PublishPanel({
       {item.kind !== "profile" && (
         <ConfirmDialog
           open={confirm !== null}
-          title={confirm === "delete" ? "Delete this draft?" : `Unpublish this ${item.kind}?`}
+          title={confirm === "delete" ? "Delete this draft?" : `Unpublish this ${noun}?`}
           body={
             confirm === "delete" ? (
               <p>
@@ -300,7 +300,7 @@ export function PublishPanel({
                 Its page will stop being public and it will leave Explore. Nothing is deleted, and
                 you can publish it again at the same link.
                 {item.kind === "project" &&
-                  " Its opportunities stay on your profile without the project link."}
+                  " Its opportunities stay on your profile without the link."}
               </p>
             )
           }

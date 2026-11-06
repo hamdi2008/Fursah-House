@@ -88,7 +88,7 @@ export type ProjectFields = {
 
 export function projectErrors(p: ProjectFields): Errors<keyof ProjectFields> {
   return {
-    name: p.name.trim() ? undefined : "Add a project name.",
+    name: p.name.trim() ? undefined : "Add a business or project name.",
     shortDescription: p.shortDescription.trim() ? undefined : "Add a short description.",
     stage: p.stage ? undefined : "Choose a stage.",
     websiteUrl:

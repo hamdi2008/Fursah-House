@@ -82,7 +82,11 @@ export function ExploreCard({ item }: { item: ExploreItem }) {
           </div>
         )}
         <CardFooter
-          title={plural(item.openCount, "open opportunity", "open opportunities")}
+          title={
+            item.openCount
+              ? plural(item.openCount, "open opportunity", "open opportunities")
+              : "See what they’re building"
+          }
           sub="View profile"
         />
       </article>
@@ -117,7 +121,7 @@ export function ExploreCard({ item }: { item: ExploreItem }) {
         sub={
           item.openCount
             ? plural(item.openCount, "open opportunity", "open opportunities")
-            : "No open opportunities"
+            : "Founder"
         }
       />
     </article>

@@ -17,7 +17,7 @@ test.describe.configure({ mode: "parallel" });
 const ACCOUNT_LINKS = [
   "Dashboard",
   "My Profile",
-  "My Projects",
+  "My Businesses & Projects",
   "My Opportunities",
   "Account Settings",
 ];
@@ -40,7 +40,7 @@ test("signed-in founders get Dashboard and an account menu on public pages", asy
   const menu = page.locator("#account-menu");
   for (const name of ACCOUNT_LINKS) await expect(menu.getByRole("link", { name })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Admin" })).toHaveCount(0);
-  await menu.getByRole("link", { name: "My Projects" }).click();
+  await menu.getByRole("link", { name: "My Businesses & Projects" }).click();
   await expect(page).toHaveURL(/\/dashboard\/projects$/);
 
   // Back on a public page, Dashboard returns to the dashboard.

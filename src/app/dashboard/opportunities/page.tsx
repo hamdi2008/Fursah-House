@@ -37,7 +37,7 @@ export default async function OpportunitiesPage({
   const filter = FILTERS.some((f) => f.id === status) ? (status as string) : "all";
   const shown = d.opportunities.filter((o) => matches(o, filter));
   const projectName = new Map(
-    d.projects.map((p) => [p.id, p.draft.fields.name.trim() || "Untitled project"]),
+    d.projects.map((p) => [p.id, p.draft.fields.name.trim() || "Untitled business or project"]),
   );
 
   return (
@@ -77,7 +77,8 @@ export default async function OpportunitiesPage({
           </p>
           <p className={styles.muted}>
             An opportunity is something you&rsquo;re looking for or offering: help, a collaborator,
-            early users, customers or support. It can be linked to a project or stand on its own.
+            early users, customers or support. It can be linked to a business or project, or stand
+            on its own.
           </p>
           {d.opportunities.length === 0 && <NewOpportunityButton />}
         </div>
@@ -88,7 +89,7 @@ export default async function OpportunitiesPage({
             const title = opportunityTitle(o);
             const live = o.publication === "published";
             const part = f.projectId
-              ? `Part of ${projectName.get(f.projectId) ?? "a project"}`
+              ? `Part of ${projectName.get(f.projectId) ?? "a business or project"}`
               : "Founder opportunity";
             return (
               <li key={o.id} className={styles.row}>

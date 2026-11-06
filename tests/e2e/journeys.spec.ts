@@ -26,9 +26,11 @@ test("Journey C: a new founder publishes a project-only page (verifying at the e
   await page.getByRole("button", { name: /Next: what you’re building/ }).click();
 
   await expect(page.getByRole("heading", { name: "Share what you’re building" })).toBeVisible();
-  await page.getByRole("radio", { name: /^Add a project/ }).check();
-  await page.getByLabel("Project name").fill(`Cart ${name}`);
-  await page.getByLabel("Short description").fill("A small coffee cart for weekend markets.");
+  await page.getByRole("radio", { name: /^Add a business or project/ }).check();
+  await page.getByLabel("Business or project name").fill(`Cart ${name}`);
+  await page
+    .getByLabel("What does your business or project offer?")
+    .fill("A small coffee cart for weekend markets.");
   await page.getByRole("radio", { name: /^Idea/ }).check();
   await expectSaved(page);
   await page.getByRole("button", { name: /Next: preview and publish/ }).click();

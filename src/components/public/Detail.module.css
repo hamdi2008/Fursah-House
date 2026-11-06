@@ -402,6 +402,7 @@
 
 .sectionHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
@@ -568,14 +569,6 @@
   flex-direction: column;
   gap: 48px;
   min-width: 0;
-}
-
-.emptyNote {
-  margin: 0;
-  padding: 24px;
-  border-radius: 20px;
-  background: var(--white);
-  color: var(--ink-2);
 }
 
 /* Project */

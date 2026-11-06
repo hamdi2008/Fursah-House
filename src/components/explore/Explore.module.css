@@ -79,13 +79,44 @@
   border-radius: 3px;
 }
 
+.tabShort {
+  display: none;
+}
+
 @media (max-width: 480px) {
   .tabDot {
     display: none;
   }
 
+  /* "Businesses & Projects" becomes "Businesses"; the full name stays for screen readers. */
+  .tabLong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tabShort {
+    display: inline;
+  }
+
+  /* One row on phones: the three tabs share the width. */
+  .tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 4px;
+  }
+
   .tab {
-    padding: 0 14px;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 15px;
+    white-space: nowrap;
   }
 }
 
@@ -493,5 +524,12 @@
   .card:has(a:hover),
   .card:has(a:hover) .arrow {
     transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .tab {
+    padding: 0 6px;
+    font-size: 14px;
   }
 }

@@ -41,7 +41,9 @@ export default async function ActivityPage() {
       : []),
     ...d.projects
       .filter((p) => p.publication !== "never")
-      .map((p) => row("project", p.id, projectTitle(p), "Project", `/dashboard/projects/${p.id}`)),
+      .map((p) =>
+        row("project", p.id, projectTitle(p), "Business or project", `/dashboard/projects/${p.id}`),
+      ),
     ...d.opportunities
       .filter((o) => o.publication !== "never")
       .map((o) =>

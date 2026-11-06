@@ -114,7 +114,9 @@ export function FounderProfileView({
               <h2 id="building" className={styles.h2}>
                 What {first} is building
               </h2>
-              <p className={styles.count}>{plural(projects.length, "project", "projects")}</p>
+              <p className={styles.count}>
+                {plural(projects.length, "business or project", "businesses and projects")}
+              </p>
             </div>
             <div className={styles.rowList}>
               {projects.map((p) => (
@@ -127,9 +129,6 @@ export function FounderProfileView({
               ))}
             </div>
           </section>
-        )}
-        {opportunities.length === 0 && (
-          <p className={styles.emptyNote}>{first} has no open opportunities right now.</p>
         )}
         {!preview && <KeepExploring />}
         {!preview && <ReportLink kind="founder" id={f.id} />}

@@ -12,7 +12,7 @@ import { getDashboardAfterSetup } from "@/lib/data/dashboard";
 import { projectTitle } from "@/lib/dashboardItems";
 import { publicEnv } from "@/lib/env";
 
-export const metadata = { title: "My Projects" };
+export const metadata = { title: "My Businesses & Projects" };
 
 export default async function ProjectsPage() {
   const d = await getDashboardAfterSetup();
@@ -21,19 +21,20 @@ export default async function ProjectsPage() {
     <div className={styles.page}>
       <div className={styles.listHead}>
         <div>
-          <h1 className={styles.h1}>My Projects</h1>
+          <h1 className={styles.h1}>My Businesses &amp; Projects</h1>
           <p className={styles.lead}>
-            Each published project has its own page and appears in Explore.
+            Each published business or project has its own page and appears in Explore.
           </p>
         </div>
         <NewProjectButton />
       </div>
       {d.projects.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.emptyTitle}>No projects yet</p>
+          <p className={styles.emptyTitle}>No businesses or projects yet</p>
           <p className={styles.muted}>
-            A project is anything you&rsquo;re building: a product, business, service or community
-            effort. Ideas are welcome. You don&rsquo;t need a project to post an opportunity.
+            Add anything you&rsquo;re building or offering: a business, brand, studio, product,
+            service or community effort. Ideas are welcome. You don&rsquo;t need one to post an
+            opportunity.
           </p>
           <NewProjectButton />
         </div>

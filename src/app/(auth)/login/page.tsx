@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     >
       <AuthHeading
         title="Welcome back"
-        lead="Log in to manage your page, projects and opportunities."
+        lead="Log in to manage your page, businesses, projects and opportunities."
       />
       <AuthForm mode="login" next={typeof next === "string" ? next : undefined} />
     </AuthShell>

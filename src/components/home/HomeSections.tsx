@@ -55,7 +55,7 @@ export function Hero() {
 const HOW = {
   founder: [
     ["Introduce yourself", "Add your name and a short bio."],
-    ["Add what you’re building", "A project, an opportunity, or both."],
+    ["Add what you’re building", "A business or project, an opportunity, or both."],
     ["Verify and publish", "Confirm your email and your page goes live."],
   ],
   visitor: [
@@ -166,7 +166,7 @@ function HowStage({ mode, step }: { mode: "founder" | "visitor"; step: number })
           <div className={styles.slotRow}>
             <div className={styles.slotTile}>
               <div className={`${styles.tile} ${styles.tileCobalt} ${styles.piece} ${on(1)}`}>
-                <strong>Project</strong>
+                <strong>Business or project</strong>
                 <span>Name, description and stage</span>
               </div>
             </div>
@@ -195,7 +195,7 @@ function HowStage({ mode, step }: { mode: "founder" | "visitor"; step: number })
         <div className={`${styles.miniTabs} ${styles.piece} ${styles.pieceOn}`}>
           <span className={styles.miniTabOn}>Opportunities</span>
           <span>Founders</span>
-          <span>Projects</span>
+          <span>Businesses</span>
         </div>
         <div className={`${styles.miniPage} ${styles.piece} ${on(1)}`}>
           <div className={styles.miniTags}>

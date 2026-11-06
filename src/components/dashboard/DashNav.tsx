@@ -7,7 +7,12 @@ import styles from "./Dashboard.module.css";
 const ITEMS = [
   { href: "/dashboard", label: "Overview", short: "Overview", color: "var(--ink)" },
   { href: "/dashboard/profile", label: "My Profile", short: "Profile", color: "var(--yellow)" },
-  { href: "/dashboard/projects", label: "My Projects", short: "Projects", color: "var(--cobalt)" },
+  {
+    href: "/dashboard/projects",
+    label: "My Businesses & Projects",
+    short: "Businesses",
+    color: "var(--cobalt)",
+  },
   {
     href: "/dashboard/opportunities",
     label: "My Opportunities",

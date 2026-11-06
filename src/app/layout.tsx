@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Readex_Pro, Reem_Kufi, Unbounded } from "next/font/google";
 import { Analytics } from "@/components/analytics/Analytics";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import { ToastProvider } from "@/components/ui/Toast";
 import { measurementId } from "@/lib/analytics";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           {gaId && <Analytics measurementId={gaId} />}
           <ServiceWorker />
+          <InstallPrompt />
         </ToastProvider>
       </body>
     </html>

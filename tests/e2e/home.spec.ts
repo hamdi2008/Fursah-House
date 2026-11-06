@@ -55,7 +55,7 @@ test.describe("homepage", () => {
 
   test("is accessible after interacting with Explore", async ({ page }) => {
     await page.goto("/?tab=projects");
-    await expect(page.getByRole("tab", { name: "Projects" })).toHaveAttribute(
+    await expect(page.getByRole("tab", { name: "Businesses & Projects" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -118,7 +118,7 @@ test.describe("Explore", () => {
 
   test("a shared filtered URL restores its view", async ({ page }) => {
     await page.goto("/?tab=projects&stage=Idea");
-    await expect(page.getByRole("tab", { name: "Projects" })).toHaveAttribute(
+    await expect(page.getByRole("tab", { name: "Businesses & Projects" })).toHaveAttribute(
       "aria-selected",
       "true",
     );

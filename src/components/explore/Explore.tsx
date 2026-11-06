@@ -207,7 +207,16 @@ export function Explore({
               onKeyDown={(e) => onTabKey(e, i)}
             >
               <span aria-hidden="true" className={styles.tabDot} style={{ background: t.color }} />
-              {t.label}
+              {t.short === t.label ? (
+                t.label
+              ) : (
+                <>
+                  <span className={styles.tabLong}>{t.label}</span>
+                  <span className={styles.tabShort} aria-hidden="true">
+                    {t.short}
+                  </span>
+                </>
+              )}
             </button>
           );
         })}
@@ -301,7 +310,7 @@ export function Explore({
           <div className={styles.state}>
             <EmptyMark />
             <p className={styles.stateTitle}>
-              {active ? `No ${tab.noun} match your search.` : `No ${tab.label2} published yet.`}
+              {active ? `No ${tab.noun} match your search.` : `${tab.none} published yet.`}
             </p>
             <p className={styles.stateBody}>
               {active

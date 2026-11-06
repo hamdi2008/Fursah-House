@@ -7,7 +7,7 @@ import styles from "./SiteFooter.module.css";
 const exploreLinks = [
   { href: "/?tab=opportunities#explore", label: "Opportunities", color: "var(--coral)" },
   { href: "/?tab=founders#explore", label: "Founders", color: "var(--yellow)" },
-  { href: "/?tab=projects#explore", label: "Projects", color: "var(--cobalt)" },
+  { href: "/?tab=projects#explore", label: "Businesses & Projects", color: "var(--cobalt)" },
 ];
 
 // The approved footer's "Connect" column is a placeholder until real contacts exist,

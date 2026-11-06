@@ -187,7 +187,7 @@ export function OpportunityDetailView({
               <div className={styles.personHead}>
                 <Monogram name={o.project.name} tone={toneFor(o.project.id)} size={52} />
                 <div>
-                  <Eyebrow>Project</Eyebrow>
+                  <Eyebrow>Business or project</Eyebrow>
                   <p className={styles.personName}>{o.project.name}</p>
                 </div>
               </div>
@@ -200,7 +200,7 @@ export function OpportunityDetailView({
                 preview={preview}
                 className={styles.cardLink}
               >
-                View project <span aria-hidden="true">→</span>
+                View page <span aria-hidden="true">→</span>
               </MaybeLink>
             </article>
           )}

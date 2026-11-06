@@ -17,7 +17,7 @@ export default async function PublishedPage({ searchParams }: PageProps<"/onboar
   const site = publicEnv().siteUrl;
   const pages = [
     ws.publishedProjectSlug && {
-      label: "Project",
+      label: "Business or project",
       title: ws.project?.fields.name,
       url: `${site}/projects/${ws.publishedProjectSlug}`,
     },

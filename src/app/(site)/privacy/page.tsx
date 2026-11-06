@@ -104,7 +104,9 @@ const sections: LegalSection[] = [
         <p>
           <strong>Necessary cookies</strong> keep founders and administrators signed in, and one
           cookie (<code>fh_analytics</code>, kept for 6 months) remembers your analytics choice.
-          These are always on.
+          These are always on. On phones, your browser also keeps a small note (in its local
+          storage, never sent to us) of how many days you&rsquo;ve visited and whether you closed
+          our &ldquo;Add to Home Screen&rdquo; tip, so it isn&rsquo;t shown again.
         </p>
         <p>
           <strong>Google Analytics (optional).</strong> If you choose &ldquo;Allow analytics&rdquo;,

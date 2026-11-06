@@ -15,7 +15,11 @@ type Props = {
 
 const STEPS = [
   { n: "01", title: "Introduce yourself", text: "Your name and a short bio" },
-  { n: "02", title: "Share what you’re building", text: "A project, an opportunity, or both" },
+  {
+    n: "02",
+    title: "Share what you’re building",
+    text: "A business or project, an opportunity, or both",
+  },
   { n: "03", title: "Preview and publish", text: "Check it, verify your email, go live" },
 ];
 

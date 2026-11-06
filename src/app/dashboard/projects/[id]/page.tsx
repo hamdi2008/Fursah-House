@@ -5,7 +5,7 @@ import { opportunityTitle } from "@/lib/dashboardItems";
 import { editorCommon } from "@/lib/dashboardCommon";
 import { publicEnv } from "@/lib/env";
 
-export const metadata = { title: "Edit project" };
+export const metadata = { title: "Edit business or project" };
 
 export default async function ProjectEditPage({ params }: PageProps<"/dashboard/projects/[id]">) {
   const { id } = await params;

@@ -97,7 +97,7 @@ export function ProjectCard({
       <div className={styles.projectMain}>
         <h3 className={styles.title}>
           <MaybeLink href={`/projects/${p.slug}`} preview={preview} className={styles.stretched}>
-            {p.name || "Your project name"}
+            {p.name || "Your business or project name"}
           </MaybeLink>
         </h3>
         {founderName && <p className={styles.by}>By {founderName}</p>}
@@ -105,11 +105,10 @@ export function ProjectCard({
       </div>
       <div className={styles.projectSide}>
         {p.stage && <StagePill stage={p.stage} />}
-        {openCount !== undefined && (
+        {/* No line at all without openings: a business doesn't need one to be complete. */}
+        {!!openCount && (
           <p className={styles.oppLine}>
-            {openCount
-              ? plural(openCount, "open opportunity", "open opportunities")
-              : "No open opportunities"}
+            {plural(openCount, "open opportunity", "open opportunities")}
           </p>
         )}
       </div>

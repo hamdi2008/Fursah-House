@@ -29,7 +29,8 @@ const MESSAGES: Record<string, string> = {
   project_incomplete: "Finish the missing items first.",
   opportunity_incomplete: "Finish the missing items first.",
   response_email_not_verified: "Verify the response email first. We’ll email it a link.",
-  linked_project_not_published: "Publish the linked project first, or choose “No project”.",
+  linked_project_not_published:
+    "Publish the linked business or project first, or choose “Not linked”.",
   too_many_drafts: "You have a lot of unfinished drafts. Finish or delete some first.",
   not_found: "We couldn’t find that. It may have been deleted.",
   rate_limited: "Too many attempts. Wait a little, then try again.",

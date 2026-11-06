@@ -227,7 +227,7 @@ export function StatusActions({
 
 export function NewProjectButton({
   className,
-  label = "+ Add Project",
+  label = "+ Add Business or Project",
 }: {
   className?: string;
   label?: string;

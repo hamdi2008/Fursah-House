@@ -110,7 +110,7 @@ test("a shortened response link holds the opportunity for review", async ({ brow
   await page.getByLabel(/Short bio/).fill("Testing holds.");
   await expectSaved(page);
   await page.getByRole("button", { name: /Next: what you’re building/ }).click();
-  await page.getByRole("radio", { name: /^Add a project/ }).check();
+  await page.getByRole("radio", { name: /^Add a business or project/ }).check();
   await page.locator("#p-name").fill(`Held project ${Date.now()}`);
   await page.locator("#p-desc").fill("A project.");
   await page.getByRole("radio", { name: /^Idea/ }).check();

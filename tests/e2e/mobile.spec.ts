@@ -253,7 +253,39 @@ test("a founder signs up and publishes everything on a 320px phone", async ({ br
   // The account menu on a phone.
   await p.goto(founderPath);
   await p.getByRole("button", { name: /menu/i }).tap();
-  await expect(p.locator("#mobile-menu").getByRole("link", { name: "My Projects" })).toBeVisible();
+  await expect(
+    p.locator("#mobile-menu").getByRole("link", { name: "My Businesses & Projects" }),
+  ).toBeVisible();
   await expectFits(p);
   await ctx.close();
+});
+
+test("Explore's three tabs stay on one row on phones, with the full name on computers", async ({
+  page,
+}) => {
+  test.skip(test.info().project.name === "mobile", "sets its own sizes");
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/?tab=projects#explore");
+    const tabs = page.getByRole("tablist", { name: "What to explore" }).getByRole("tab");
+    await expect(tabs).toHaveCount(3);
+    const boxes = await tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+    expect(new Set(boxes.map((b) => Math.round(b.top))).size, `one row at ${width}px`).toBe(1);
+    for (const b of boxes)
+      expect(b.right, `inside the screen at ${width}px`).toBeLessThanOrEqual(width);
+    // Phones show the short name; the full one is visually hidden.
+    await expect(tabs.nth(2).getByText("Businesses", { exact: true })).toBeVisible();
+    const full = await tabs.nth(2).getByText("Businesses & Projects").boundingBox();
+    expect(full!.width).toBeLessThanOrEqual(1);
+    // The full name stays for screen readers.
+    await expect(tabs.nth(2)).toHaveAccessibleName(/Businesses & Projects/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const third = page.getByRole("tablist", { name: "What to explore" }).getByRole("tab").nth(2);
+  expect(await third.evaluate((e) => (e as HTMLElement).innerText.trim())).toBe(
+    "Businesses & Projects",
+  );
 });

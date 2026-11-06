@@ -24,7 +24,7 @@ export function ProjectDetailView({
   return (
     <div className={styles.page}>
       <Breadcrumbs
-        back={{ label: "Explore projects", href: "/?tab=projects#explore" }}
+        back={{ label: "Explore businesses and projects", href: "/?tab=projects#explore" }}
         items={[
           { label: founder.name, href: `/founders/${founder.slug}`, color: "var(--yellow)" },
           { label: p.name, color: "var(--cobalt)" },
@@ -37,7 +37,7 @@ export function ProjectDetailView({
             <Monogram name={p.name} tone={toneFor(p.id)} imageUrl={p.logoUrl} size={72} />
             <div>
               <div className={styles.projectEyebrow}>
-                <Eyebrow>Project</Eyebrow>
+                <Eyebrow>Business or project</Eyebrow>
                 <StagePill stage={p.stage} />
               </div>
               <h1 className={styles.h1}>{p.name}</h1>
@@ -131,7 +131,7 @@ export function ProjectDetailView({
             <div className={styles.respondShare}>
               <CopyLink
                 url={`${siteUrl}/projects/${p.slug}`}
-                label="Share this project"
+                label="Share this page"
                 disabled={preview}
               />
             </div>

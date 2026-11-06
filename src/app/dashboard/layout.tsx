@@ -61,9 +61,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         {d.profile.removed && !d.restricted && (
           <div className={styles.alert} role="note">
             <p>
-              <strong>Fursah House removed your profile.</strong> Your profile, projects and
-              opportunities are hidden. You can still edit; nothing shows until it&rsquo;s restored.
-              We&rsquo;ve emailed you the reason.{" "}
+              <strong>Fursah House removed your profile.</strong> Your profile, businesses, projects
+              and opportunities are hidden. You can still edit; nothing shows until it&rsquo;s
+              restored. We&rsquo;ve emailed you the reason.{" "}
               <Link href={`/dashboard/reconsider/${d.profile.removed.decisionId}`}>
                 {d.profile.removed.appealStatus
                   ? "See your reconsideration request"

@@ -82,7 +82,7 @@ export default async function DashboardOverview() {
                 {liveProjects.length}
               </span>
               <span>
-                <span className={styles.countLabel}>Projects</span>
+                <span className={styles.countLabel}>Businesses & Projects</span>
                 <span className={styles.countSub}>
                   {d.projects.filter((p) => p.publication === "never").length} drafts
                 </span>
@@ -123,7 +123,7 @@ export default async function DashboardOverview() {
               />
               <Stat
                 num={last30.project.views}
-                label="Project views"
+                label="Business & project views"
                 sub={plural(last30.project.visitors, "visitor", "visitors")}
               />
               <Stat
@@ -146,7 +146,7 @@ export default async function DashboardOverview() {
                   Add something new
                 </h2>
                 <div className={styles.quick}>
-                  <NewProjectButton className={styles.quickBtn} label="+ Add Project" />
+                  <NewProjectButton className={styles.quickBtn} label="+ Add Business or Project" />
                   <NewOpportunityButton className={styles.quickBtn} label="+ Post Opportunity" />
                   <Link href="/dashboard/profile" className={styles.quickBtn}>
                     + Edit profile
@@ -201,7 +201,7 @@ export default async function DashboardOverview() {
                     {liveProjects.map((p) => (
                       <PageRow
                         key={p.id}
-                        kind="Project"
+                        kind="Business or project"
                         color="var(--cobalt)"
                         title={p.published?.name ?? projectTitle(p)}
                         url={`${site}/projects/${p.slug}`}

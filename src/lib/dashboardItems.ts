@@ -13,7 +13,8 @@ export const opportunityMissing = (o: DashOpportunity, d: Dashboard) =>
   missingCount(opportunityErrors(o.draft.fields, allowedEmails(d)));
 export const profileMissing = (d: Dashboard) => missingCount(profileErrors(d.profile.draft.fields));
 
-export const projectTitle = (p: DashProject) => p.draft.fields.name.trim() || "Untitled project";
+export const projectTitle = (p: DashProject) =>
+  p.draft.fields.name.trim() || "Untitled business or project";
 export const opportunityTitle = (o: DashOpportunity) =>
   o.draft.fields.title.trim() || "Untitled opportunity";
 
@@ -109,7 +110,7 @@ export function attentionItems(d: Dashboard) {
         key: p.id,
         badge: "draft",
         title: projectTitle(p),
-        note: `Project draft · ${n ? `${n} item${n === 1 ? "" : "s"} to finish` : "Ready to publish"}`,
+        note: `Business or project draft · ${n ? `${n} item${n === 1 ? "" : "s"} to finish` : "Ready to publish"}`,
         href: `/dashboard/projects/${p.id}`,
         action: "Finish draft",
       });

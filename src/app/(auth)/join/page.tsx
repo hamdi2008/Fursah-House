@@ -36,7 +36,7 @@ export default async function JoinPage({ searchParams }: PageProps<"/join">) {
       {!open && (
         <p className={styles.small}>
           No invitation yet? You can still{" "}
-          <Link href="/#explore">browse founders, projects and opportunities</Link>. Registration
+          <Link href="/#explore">browse founders, businesses and opportunities</Link>. Registration
           opens to everyone soon.
         </p>
       )}

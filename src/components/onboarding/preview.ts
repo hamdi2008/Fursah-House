@@ -53,7 +53,7 @@ export function previewProject(
     slug: previewSlug(p.name, "your-project"),
     founderId: "preview",
     founderSlug,
-    name: p.name.trim() || "Your project name",
+    name: p.name.trim() || "Your business or project name",
     shortDescription: p.shortDescription.trim() || "Your short description appears here.",
     stage: (p.stage || "Idea") as Stage,
     category: p.category.trim(),

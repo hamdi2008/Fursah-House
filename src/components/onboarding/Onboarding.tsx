@@ -342,9 +342,9 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
             <div className={styles.editor}>
               <PageHeading
                 title="Share what you’re building"
-                lead="Add a project, post an opportunity, or both. You can add more later from your dashboard."
+                lead="Add a business or project, post an opportunity, or both. You can add more later from your dashboard."
               />
-              <Section description="You can add more projects and opportunities later from your dashboard. No project is needed to post an opportunity.">
+              <Section description="You can add more later from your dashboard. You don’t need a business or project to post an opportunity.">
                 <ChoiceGroup
                   id="ob-path"
                   label="What would you like to share first?"
@@ -357,8 +357,9 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
                   options={[
                     {
                       value: "project",
-                      label: "Add a project",
-                      description: "Something you’re building, even if it’s just an idea.",
+                      label: "Add a business or project",
+                      description:
+                        "A business, brand, product or service you’re building, even if it’s just an idea.",
                       swatch: <Swatch color="#3A4BDB" />,
                     },
                     {
@@ -370,7 +371,7 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
                     {
                       value: "both",
                       label: "Add both",
-                      description: "A project, with an opportunity linked to it.",
+                      description: "A business or project, with an opportunity linked to it.",
                       swatch: <Swatch color="#F6B43C" />,
                     },
                   ]}
@@ -388,7 +389,7 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
                   onChange={updateProject}
                   errors={prErr}
                   ui={ui}
-                  prefix="Project · "
+                  prefix="Business or project · "
                   logo={
                     <ImageField
                       target={{ projectId }}
@@ -411,8 +412,8 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
                   prefix="Opportunity · "
                   basicsDescription={
                     path === "both"
-                      ? `This opportunity will be linked to ${project.name.trim() || "your project"}. You can change that later.`
-                      : "Shown on your founder profile. You can link it to a project later."
+                      ? `This opportunity will be linked to ${project.name.trim() || "your business or project"}. You can change that later.`
+                      : "Shown on your founder profile. You can link it to a business or project later."
                   }
                   accountEmail={ws.user.email}
                   allowedEmails={allowedEmails}
@@ -447,7 +448,10 @@ export function Onboarding({ ws, step, siteUrl }: { ws: Workspace; step: Step; s
             </div>
             <div className={styles.previewStack}>
               {pPreview && (
-                <PreviewPanel label="Project card" url={`${siteUrl}/projects/${pPreview.slug}`}>
+                <PreviewPanel
+                  label="Business or project card"
+                  url={`${siteUrl}/projects/${pPreview.slug}`}
+                >
                   <ProjectCard project={pPreview} preview layout="card" />
                 </PreviewPanel>
               )}
@@ -562,7 +566,7 @@ function ReviewStep({
 }) {
   const tabs = [
     { id: "founder", label: "Founder Profile", color: "#F6B43C" },
-    ...(project ? [{ id: "project", label: "Project page", color: "#3A4BDB" }] : []),
+    ...(project ? [{ id: "project", label: "Business page", color: "#3A4BDB" }] : []),
     ...(opportunity ? [{ id: "opportunity", label: "Opportunity page", color: "#E5533D" }] : []),
   ];
   const [tab, setTab] = useState("founder");
@@ -598,7 +602,7 @@ function ReviewStep({
           {
             key: "project",
             ok: checks.projectMissing === 0,
-            label: "Your project",
+            label: "Your business or project",
             detail:
               checks.projectMissing === 0
                 ? projectName
@@ -626,7 +630,7 @@ function ReviewStep({
           {
             key: "content",
             ok: false,
-            label: "A project or an opportunity",
+            label: "A business, project or opportunity",
             detail: "Add at least one",
             fix: "/onboarding/2#ob-path",
           },
@@ -776,7 +780,7 @@ function ReviewStep({
             Edit your details
           </Link>
           <Link href="/onboarding/2" className="btn btn-quiet">
-            Edit project or opportunity
+            Edit business, project or opportunity
           </Link>
         </div>
       </div>

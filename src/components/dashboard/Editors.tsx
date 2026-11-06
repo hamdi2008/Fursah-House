@@ -77,8 +77,8 @@ const PROFILE_LABELS: Record<keyof ProfileFields, string> = {
   links: "Links",
 };
 const PROJECT_LABELS: Record<keyof ProjectFields, string> = {
-  name: "Project name",
-  shortDescription: "Short description",
+  name: "Business or project name",
+  shortDescription: "What it offers",
   stage: "Stage",
   category: "Category",
   location: "Location",
@@ -365,9 +365,9 @@ export function ProjectEditor({
 
   return (
     <EditorFrame
-      back={{ href: "/dashboard/projects", label: "My Projects" }}
-      title={fields.name.trim() || "New project"}
-      lead="Your Project page is built from these details."
+      back={{ href: "/dashboard/projects", label: "My Businesses & Projects" }}
+      title={fields.name.trim() || "New business or project"}
+      lead="Your business or project page is built from these details."
       status={save.status}
       onRetry={save.retry}
       conflict={save.status === "conflict" ? save : null}
@@ -386,7 +386,7 @@ export function ProjectEditor({
             removed={project.removed}
           />
           <PreviewBox
-            label="Project card"
+            label="Business or project card"
             url={url}
             state={previewState(project.publication, projectDirty)}
             full={
@@ -454,7 +454,7 @@ export function OpportunityEditor({
   const linked = projects.find((p) => p.id === fields.projectId) ?? null;
   const missing = missingFrom(errors, OPP_LABELS);
   if (linked && !linked.live)
-    missing.push(`Publish “${linked.name}” first, or choose “No project”`);
+    missing.push(`Publish “${linked.name}” first, or choose “Not linked”`);
   const slug = common.founderSlug ?? "you";
   const linkedPreview = linked
     ? previewProject(

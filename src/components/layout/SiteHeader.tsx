@@ -13,7 +13,7 @@ const EXPLORE = "/?tab=opportunities#explore";
 const ACCOUNT_LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/dashboard/profile", label: "My Profile" },
-  { href: "/dashboard/projects", label: "My Projects" },
+  { href: "/dashboard/projects", label: "My Businesses & Projects" },
   { href: "/dashboard/opportunities", label: "My Opportunities" },
   { href: "/dashboard/settings", label: "Account Settings" },
 ];

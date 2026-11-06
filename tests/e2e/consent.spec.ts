@@ -125,3 +125,75 @@ test("private pages never ask and are never measured", async ({ page, context })
   await expect(page.getByRole("region", { name: "Help us improve Fursah House?" })).toHaveCount(0);
   expect(requests).toEqual([]);
 });
+
+test("the choice is saved by the server, so Safari keeps it for six months", async ({
+  page,
+  context,
+  request,
+}) => {
+  await interceptGoogle(context);
+  await page.goto("/");
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/consent"));
+  await page.getByRole("button", { name: "No thanks" }).click();
+  const res = await saved;
+  expect(res.status()).toBe(204);
+  const cookie = (await res.headerValue("set-cookie")) ?? "";
+  expect(cookie).toMatch(/^fh_analytics=denied;/);
+  expect(cookie).toContain("Max-Age=15552000");
+  expect(cookie).toMatch(/SameSite=lax/i);
+  expect(cookie).not.toMatch(/HttpOnly/i);
+  // Only the two choices are accepted, and only from this site.
+  expect((await request.post("/api/consent", { data: { value: "maybe" } })).status()).toBe(400);
+  expect(
+    (
+      await request.post("/api/consent", {
+        data: { value: "granted" },
+        headers: { origin: "https://example.com" },
+      })
+    ).status(),
+  ).toBe(403);
+  // Fresh visits after that never ask again.
+  await page.goto("/founders/sample-amina");
+  await expect(page.getByRole("region", { name: "Help us improve Fursah House?" })).toHaveCount(0);
+});
+
+for (const [button, value] of [
+  ["Allow analytics", "granted"],
+  ["No thanks", "denied"],
+] as const) {
+  test(`"${button}" is remembered for six months, across pages and visits`, async ({
+    page,
+    context,
+  }) => {
+    const requests = await interceptGoogle(context);
+    await page.goto("/");
+    const saved = page.waitForResponse((r) => r.url().endsWith("/api/consent"));
+    await page.getByRole("button", { name: button }).click();
+    expect((await saved).status()).toBe(204);
+    const cookie = (await context.cookies()).find((c) => c.name === "fh_analytics")!;
+    expect(cookie).toMatchObject({ value, path: "/", sameSite: "Lax", httpOnly: false });
+    expect(cookie.domain).toBe("localhost"); // this host only, no parent domain
+    expect(cookie.expires * 1000).toBeGreaterThan(Date.now() + 179 * 24 * 3600 * 1000);
+
+    // A later visit in a new tab, and other public pages: never asked again.
+    const later = await context.newPage();
+    for (const path of [
+      "/",
+      "/founders/sample-amina",
+      "/projects/sample-amina-project",
+      "/privacy",
+    ]) {
+      await later.goto(path);
+      await expect(
+        later.getByRole("region", { name: "Help us improve Fursah House?" }),
+      ).toHaveCount(0);
+    }
+    if (value === "denied") {
+      expect(requests).toEqual([]);
+      expect(await later.evaluate(() => typeof window.gtag)).toBe("undefined");
+      expect((await context.cookies()).some((c) => c.name.startsWith("_ga"))).toBe(false);
+    } else {
+      expect(requests.some((u) => u.includes("googletagmanager.com/gtag/js"))).toBe(true);
+    }
+  });
+}

@@ -28,6 +28,13 @@ function saveConsent(value: Consent) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${CONSENT_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
   listeners.forEach((l) => l());
+  // The same cookie again from the server, so Safari keeps it for the full six months.
+  void fetch("/api/consent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ value }),
+    keepalive: true,
+  }).catch(() => undefined);
 }
 
 /** Removes Google Analytics cookies (on this host and its parent domain) after a "no". */

@@ -39,7 +39,7 @@ export const COMPENSATION: Record<Compensation, { swatch: string; definition: st
   "Equity only": {
     swatch: "#FDF0D5",
     definition:
-      "No money now. A possible ownership share (equity) in the project, agreed directly with the founder.",
+      "No money now. A possible ownership share (equity) in the business or project, agreed directly with the founder.",
   },
   "Other benefit": {
     swatch: "#FCE9F1",

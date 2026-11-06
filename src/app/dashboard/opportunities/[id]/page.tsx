@@ -21,7 +21,7 @@ export default async function OpportunityEditPage({
       opportunity={opportunity}
       projects={d.projects.map((p) => ({
         id: p.id,
-        name: p.draft.fields.name.trim() || "Untitled project",
+        name: p.draft.fields.name.trim() || "Untitled business or project",
         live: p.publication === "published",
         stage: p.draft.fields.stage,
         shortDescription: p.draft.fields.shortDescription,

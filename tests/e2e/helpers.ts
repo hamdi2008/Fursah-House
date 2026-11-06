@@ -139,7 +139,7 @@ export async function publishedFounder(page: Page, tag: string) {
   await page.getByLabel(/Short bio/).fill("Testing the dashboard.");
   await expectSaved(page);
   await page.getByRole("button", { name: /Next: what you’re building/ }).click();
-  await page.getByRole("radio", { name: /^Add a project/ }).check();
+  await page.getByRole("radio", { name: /^Add a business or project/ }).check();
   await page.locator("#p-name").fill(project);
   await page.locator("#p-desc").fill("A project for testing.");
   await page.getByRole("radio", { name: /^Idea/ }).check();
