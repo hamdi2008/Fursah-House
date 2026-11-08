@@ -70,12 +70,15 @@ export function SiteFooter() {
       </div>
       <div className={styles.bottom}>
         <div className={styles.legal}>
-          <p className={styles.copyright}>
-            © {new Date().getFullYear()} Fursah House · fursahhouse.com
-          </p>
+          <p className={styles.copyright}>© {new Date().getFullYear()} Fursah House</p>
           <p className={styles.credit}>
             A product by{" "}
-            <a href="https://byhamdi.com" className={styles.creditLink}>
+            <a
+              href="https://byhamdi.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.creditLink}
+            >
               By Hamdi
             </a>
           </p>
