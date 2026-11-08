@@ -41,7 +41,8 @@
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.2fr);
+  /* min-content keeps the longest word inside its column, so the gap always holds. */
+  grid-template-columns: repeat(3, minmax(min-content, 1fr)) minmax(max-content, 1.2fr);
   gap: 36px 32px;
 }
 
@@ -96,6 +97,17 @@
   }
 }
 
+/* Tablets can't fit the brand beside four columns, so it sits above them. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand {
+    max-width: 380px;
+  }
+}
+
 .bottom {
   max-width: var(--content-max);
   margin: 0 auto;
@@ -108,10 +120,32 @@
   gap: 12px;
 }
 
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .copyright {
   margin: 0;
   font-size: 14px;
   color: #d9d4e8;
+}
+
+.credit {
+  margin: 0;
+  font-size: 13px;
+  color: #d9d4e8;
+}
+
+.creditLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.creditLink:hover {
+  color: var(--yellow);
 }
 
 .backTop {
